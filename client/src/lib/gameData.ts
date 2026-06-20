@@ -1,0 +1,285 @@
+// CyberShield Academy — central placeholder data + asset URLs.
+// NOTE: All course/lesson copy here is PLACEHOLDER content for the prototype.
+
+export const ASSETS = {
+  mascotWave:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-wave-eUzATYfSAnRpaaJrDtF2it.webp",
+  mascotCheer:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-cheer-YkHGYuPQVje2gmNHnjFahJ.webp",
+  mascotThink:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-think-bdmgdyVnc92nVZeG7wrCwC.webp",
+  mascotSad:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-sad-8td4BoGdzbDKFpiFsmGurr.webp",
+  logo:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/logo-mark-74yqByWNph3srQ5Q2twwr8.webp",
+  bgTech:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/bg-tech-fUNXnMzmdzBmQCRdHG8Vib.webp",
+  bgSpy:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/bg-spy-jUWSRr4HwQUN4tLXP7wuKw.webp",
+  bgCyber:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/bg-cyber-ZiaiLmrPYGRJnsMWWSsSyv.webp",
+  bgLogin:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/bg-login-L6taRyZrJoKpJ7yCGcRCT9.webp",
+  colKey:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-key-37PKfiJ4UN4SC9CtquuWCG.webp",
+  colGem:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-gem-R8hiRLjatLJnoXXbLD4bjn.webp",
+  colChip:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-chip-XLAZ4S6w4SuGxmvPpGEcsn.webp",
+  colRobot:
+    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-robot-6TdSwsWKQzfKyVgYCkESky.webp",
+};
+
+export type ThemeKey = "tech" | "spy" | "cyber";
+
+export interface WorldTheme {
+  bg: string;
+  accent: string;
+  accentDark: string;
+  panel: string; // tailwind classes for header band
+  text: string;
+  glow: string;
+}
+
+export const WORLD_THEMES: Record<ThemeKey, WorldTheme> = {
+  tech: {
+    bg: ASSETS.bgTech,
+    accent: "#17b8c9",
+    accentDark: "#0e8a98",
+    panel: "from-[#17b8c9] to-[#5fd6e3]",
+    text: "#15294d",
+    glow: "rgba(23,184,201,0.35)",
+  },
+  spy: {
+    bg: ASSETS.bgSpy,
+    accent: "#3aa0d6",
+    accentDark: "#1f5f86",
+    panel: "from-[#15294d] to-[#2a4474]",
+    text: "#eaf7f9",
+    glow: "rgba(58,160,214,0.4)",
+  },
+  cyber: {
+    bg: ASSETS.bgCyber,
+    accent: "#9bd42b",
+    accentDark: "#5f8a14",
+    panel: "from-[#0c1a14] to-[#14351f]",
+    text: "#d8ffb0",
+    glow: "rgba(155,212,43,0.45)",
+  },
+};
+
+export interface QuizQuestion {
+  q: string;
+  options: string[];
+  answer: number;
+  explain: string;
+}
+
+export interface Lesson {
+  id: string;
+  title: string;
+  kind: "lesson" | "quiz" | "boss";
+  xp: number;
+  cards: { heading: string; body: string; emoji: string }[];
+  quiz: QuizQuestion[];
+}
+
+export interface World {
+  id: string;
+  name: string;
+  tagline: string;
+  theme: ThemeKey;
+  icon: string;
+  unlocked: boolean;
+  lessons: Lesson[];
+}
+
+// ---- Placeholder lesson factory ----
+const ph = (heading: string, body: string, emoji: string) => ({ heading, body, emoji });
+
+const samplePlaceholderCards = (topic: string) => [
+  ph(
+    `What is ${topic}?`,
+    `[Placeholder lesson text] This is where the lesson for "${topic}" will go. You can swap this for your own kid-friendly explanation later. For now, imagine Bolt explaining ${topic} in a simple, fun way with a short story and a clear example.`,
+    "📘",
+  ),
+  ph(
+    "Why it matters",
+    `[Placeholder] A couple of sentences on why ${topic} keeps you safe online. Moderate reading length — just enough for a 7–13 year old to follow without getting bored.`,
+    "🛡️",
+  ),
+  ph(
+    "Bolt's Top Tip",
+    `[Placeholder] One memorable rule kids can repeat. Example: "When in doubt, ask a grown-up!" Replace with your real tip for ${topic}.`,
+    "💡",
+  ),
+];
+
+const sampleQuiz = (topic: string): QuizQuestion[] => [
+  {
+    q: `[Placeholder] Quick check: which one is the smart choice about ${topic}?`,
+    options: [
+      "The safe, smart option (correct)",
+      "A tricky-looking wrong option",
+      "Another wrong option",
+      "A silly wrong option",
+    ],
+    answer: 0,
+    explain: `[Placeholder explanation] The first option is correct because it's the safe choice for ${topic}. Replace this with the real reason so kids learn from their mistake.`,
+  },
+  {
+    q: `[Placeholder] True or false — Bolt always double-checks before clicking links about ${topic}?`,
+    options: ["True (correct)", "False"],
+    answer: 0,
+    explain:
+      "[Placeholder] True! Double-checking links helps you avoid traps. Swap in your real explanation here.",
+  },
+  {
+    q: `[Placeholder] What should you do if something about ${topic} feels weird?`,
+    options: [
+      "Keep it secret",
+      "Tell a trusted grown-up (correct)",
+      "Click everything",
+      "Ignore it forever",
+    ],
+    answer: 1,
+    explain:
+      "[Placeholder] Telling a trusted grown-up is always a strong move. Replace with your real guidance.",
+  },
+];
+
+const makeLesson = (
+  id: string,
+  title: string,
+  kind: Lesson["kind"],
+  xp: number,
+  topic: string,
+): Lesson => ({
+  id,
+  title,
+  kind,
+  xp,
+  cards: samplePlaceholderCards(topic),
+  quiz: sampleQuiz(topic),
+});
+
+export const WORLDS: World[] = [
+  {
+    id: "tech-town",
+    name: "Tech Town",
+    tagline: "Learn the basics of staying safe online.",
+    theme: "tech",
+    icon: "🏙️",
+    unlocked: true,
+    lessons: [
+      makeLesson("t1", "Strong Passwords", "lesson", 15, "Strong Passwords"),
+      makeLesson("t2", "Password Quiz", "quiz", 20, "Strong Passwords"),
+      makeLesson("t3", "Personal Info", "lesson", 15, "Personal Information"),
+      makeLesson("t4", "Safe Sharing", "lesson", 15, "Safe Sharing"),
+      makeLesson("t5", "Town Boss: Vault Lock", "boss", 40, "Online Safety Basics"),
+    ],
+  },
+  {
+    id: "spy-hq",
+    name: "Spy Agency HQ",
+    tagline: "Become a secret agent and spot the tricks.",
+    theme: "spy",
+    icon: "🕵️",
+    unlocked: true,
+    lessons: [
+      makeLesson("s1", "Spot the Phish", "lesson", 15, "Phishing Scams"),
+      makeLesson("s2", "Phishing Mission", "quiz", 20, "Phishing Scams"),
+      makeLesson("s3", "Secret Messages", "lesson", 15, "Encryption Basics"),
+      makeLesson("s4", "Trust No Stranger", "lesson", 15, "Online Strangers"),
+      makeLesson("s5", "HQ Boss: The Imposter", "boss", 40, "Spotting Scams"),
+    ],
+  },
+  {
+    id: "cyber-core",
+    name: "Cyber Core",
+    tagline: "Enter the hacker grid. For top agents only!",
+    theme: "cyber",
+    icon: "💾",
+    unlocked: false,
+    lessons: [
+      makeLesson("c1", "Malware Monsters", "lesson", 20, "Malware & Viruses"),
+      makeLesson("c2", "Firewall Defense", "quiz", 25, "Firewalls"),
+      makeLesson("c3", "Hacker Tricks", "lesson", 20, "Social Engineering"),
+      makeLesson("c4", "Core Boss: System Breach", "boss", 50, "Cyber Defense"),
+    ],
+  },
+];
+
+export interface Badge {
+  id: string;
+  name: string;
+  desc: string;
+  icon: string; // emoji
+  earned: boolean;
+}
+
+export const BADGES: Badge[] = [
+  { id: "b1", name: "First Steps", desc: "Finish your first lesson", icon: "👣", earned: true },
+  { id: "b2", name: "Password Pro", desc: "Master strong passwords", icon: "🔑", earned: true },
+  { id: "b3", name: "Phish Spotter", desc: "Catch 5 phishing tricks", icon: "🎣", earned: false },
+  { id: "b4", name: "Streak Star", desc: "Reach a 3-day streak", icon: "🔥", earned: true },
+  { id: "b5", name: "Quiz Whiz", desc: "Ace a quiz with no mistakes", icon: "🧠", earned: false },
+  { id: "b6", name: "Agent Rank", desc: "Unlock Spy Agency HQ", icon: "🕵️", earned: true },
+  { id: "b7", name: "Code Breaker", desc: "Solve a secret message", icon: "🔐", earned: false },
+  { id: "b8", name: "Cyber Hero", desc: "Unlock Cyber Core", icon: "🦸", earned: false },
+  { id: "b9", name: "Collector", desc: "Find 4 collectibles", icon: "💎", earned: false },
+];
+
+export interface Achievement {
+  id: string;
+  name: string;
+  desc: string;
+  progress: number; // 0-100
+  icon: string;
+}
+
+export const ACHIEVEMENTS: Achievement[] = [
+  { id: "a1", name: "Lesson Marathon", desc: "Complete 10 lessons", progress: 40, icon: "🏃" },
+  { id: "a2", name: "Perfect Week", desc: "7-day streak", progress: 43, icon: "📅" },
+  { id: "a3", name: "XP Champion", desc: "Earn 1000 XP", progress: 24, icon: "⭐" },
+  { id: "a4", name: "World Explorer", desc: "Unlock all worlds", progress: 66, icon: "🗺️" },
+];
+
+export interface Collectible {
+  id: string;
+  name: string;
+  img: string;
+  owned: boolean;
+}
+
+export const COLLECTIBLES: Collectible[] = [
+  { id: "col1", name: "Cyber Key", img: ASSETS.colKey, owned: true },
+  { id: "col2", name: "Data Gem", img: ASSETS.colGem, owned: true },
+  { id: "col3", name: "Chip Buddy", img: ASSETS.colChip, owned: false },
+  { id: "col4", name: "Guardian Bot", img: ASSETS.colRobot, owned: false },
+];
+
+export interface LeaderEntry {
+  rank: number;
+  name: string;
+  xp: number;
+  avatar: string; // emoji
+  isMe?: boolean;
+}
+
+export const LEADERBOARD: LeaderEntry[] = [
+  { rank: 1, name: "PixelNinja", xp: 1420, avatar: "🦊" },
+  { rank: 2, name: "CaptainByte", xp: 1180, avatar: "🐯" },
+  { rank: 3, name: "You", xp: 240, avatar: "🛡️", isMe: true },
+  { rank: 4, name: "LunaCode", xp: 990, avatar: "🦉" },
+  { rank: 5, name: "ZapDragon", xp: 870, avatar: "🐉" },
+  { rank: 6, name: "MintFox", xp: 760, avatar: "🦝" },
+  { rank: 7, name: "SkyWolf", xp: 640, avatar: "🐺" },
+  { rank: 8, name: "BsubZero", xp: 520, avatar: "🐧" },
+].sort((a, b) => b.xp - a.xp).map((e, i) => ({ ...e, rank: i + 1 }));
+
+export function levelFromXp(xp: number) {
+  const level = Math.floor(xp / 100) + 1;
+  const into = xp % 100;
+  return { level, into, need: 100 };
+}
