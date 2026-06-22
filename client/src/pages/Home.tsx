@@ -3,7 +3,7 @@ import { ASSETS, WORLDS, WORLD_THEMES } from "@/lib/gameData";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton, StatPill, SectionTitle, MascotBubble } from "@/components/cyber/UI";
 import { useGame } from "@/contexts/GameContext";
-import { Flame, Star, Gem, Heart, ChevronRight, Lock, Target, Play } from "lucide-react";
+import { Flame, Star, Heart, ChevronRight, Lock, Target, Play } from "lucide-react";
 
 export default function Home() {
   const { name, xp, gems, streak, hearts, level, levelInto, levelNeed } = useGame();
@@ -23,7 +23,7 @@ export default function Home() {
           </div>
           <div className="flex gap-1.5">
             <StatPill icon={<Flame size={15} className="text-[#ff7a59]" />} value={streak} color="#ff7a59" />
-            <StatPill icon={<Gem size={15} className="text-[#17b8c9]" />} value={gems} color="#0e8a98" />
+            <StatPill icon={<img src="/manus-storage/gem-badge_f680dabb.png" alt="gems" className="w-[22px] h-[22px] object-contain drop-shadow-sm" />} value={gems} color="#0e8a98" />
             <StatPill icon={<Heart size={15} className="text-[#ff5a5f]" />} value={hearts} color="#ff5a5f" />
           </div>
         </div>
