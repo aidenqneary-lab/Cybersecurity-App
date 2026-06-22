@@ -221,6 +221,10 @@
   0% { transform: translateX(-100%); }
   100% { transform: translateX(250%); }
 }
+@keyframes row-in {
+  0% { transform: translateX(-26px) scale(0.96); opacity: 0; }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
+}
 
 .animate-mascot-run { animation: mascotRun 0.7s var(--ease-in-out) infinite; }
 .animate-pop-in { animation: pop-in 0.35s var(--ease-out) both; }
@@ -229,6 +233,7 @@
 .animate-float-y { animation: float-y 3s var(--ease-in-out) infinite; }
 .animate-flicker { animation: flicker 0.9s var(--ease-in-out) infinite; }
 .animate-spin-slow { animation: spin-slow 10s linear infinite; }
+.animate-row-in { animation: row-in 0.5s var(--ease-out) both; }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-mascot-run, .animate-float-y, .animate-flicker, .animate-spin-slow {

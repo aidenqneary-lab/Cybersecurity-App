@@ -55,7 +55,7 @@ function WingedShield({ rank }: { rank: number }) {
   const m = MEDALS[rank];
   const gid = `sh${rank}`;
   return (
-    <svg width="62" height="56" viewBox="0 0 62 56" className="shrink-0 drop-shadow-[0_2px_2px_rgba(0,0,0,0.18)]">
+    <svg width="40" height="36" viewBox="0 0 62 56" className="shrink-0 drop-shadow-[0_2px_2px_rgba(0,0,0,0.18)]">
       <defs>
         <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={m.shield.match(/#[0-9a-f]{6}/gi)?.[0]} />
@@ -100,17 +100,18 @@ export default function Leaderboard() {
         </div>
         <p className="px-5 text-xs font-bold text-white/70 mt-1">Cyber League • This week</p>
 
-        <div className="px-5 mt-5 space-y-3 pb-4">
-          {LEADERBOARD.map((e) => {
+        <div className="px-5 mt-5 space-y-2 pb-4">
+          {LEADERBOARD.map((e, i) => {
             const medal = MEDALS[e.rank];
+            const delay = { animationDelay: `${i * 70}ms` };
 
             // ---- TOP 3: glossy winged-shield ribbon banner ----
             if (medal) {
               return (
-                <div key={e.rank} className="relative animate-rise-in">
+                <div key={e.rank} className="relative animate-row-in" style={delay}>
                   {/* ribbon tails */}
                   <span
-                    className="absolute left-[-6px] top-1/2 -translate-y-1/2 w-4 h-7"
+                    className="absolute left-[-6px] top-1/2 -translate-y-1/2 w-3.5 h-6"
                     style={{
                       background: medal.banner,
                       clipPath: "polygon(0 50%, 100% 0, 100% 100%)",
@@ -118,7 +119,7 @@ export default function Leaderboard() {
                     }}
                   />
                   <span
-                    className="absolute right-[-6px] top-1/2 -translate-y-1/2 w-4 h-7"
+                    className="absolute right-[-6px] top-1/2 -translate-y-1/2 w-3.5 h-6"
                     style={{
                       background: medal.banner,
                       clipPath: "polygon(0 0, 100% 50%, 0 100%)",
@@ -127,26 +128,26 @@ export default function Leaderboard() {
                   />
                   <div
                     className={cn(
-                      "relative rounded-2xl px-3 py-2.5 flex items-center gap-3 border-2",
+                      "relative rounded-xl px-4 py-3 flex items-center gap-3 border-2",
                       e.isMe && "ring-4 ring-[#9bd42b]",
                     )}
                     style={{
                       background: medal.banner,
                       borderColor: medal.edge,
-                      boxShadow: `0 5px 0 ${medal.edge}, inset 0 2px 4px rgba(255,255,255,0.6)`,
+                      boxShadow: `0 4px 0 ${medal.edge}, inset 0 2px 4px rgba(255,255,255,0.6)`,
                     }}
                   >
                     <WingedShield rank={e.rank} />
-                    <span className="text-3xl leading-none">{e.avatar}</span>
+                    <span className="text-2xl leading-none">{e.avatar}</span>
                     <span
-                      className="flex-1 font-display font-extrabold text-lg leading-tight"
+                      className="flex-1 font-extrabold leading-tight"
                       style={{ color: medal.name }}
                     >
                       {e.name}
-                      {e.isMe && <span className="ml-1 text-[11px] text-[#5a7d10]">(You)</span>}
+                      {e.isMe && <span className="ml-1 text-[10px] text-[#5a7d10]">(You)</span>}
                     </span>
-                    <span className="flex items-center gap-1 font-display font-extrabold text-[#0e8a98] text-lg">
-                      <Star size={18} className="fill-[#ffc93c] text-[#e0a800]" />
+                    <span className="flex items-center gap-1 font-display font-extrabold text-[#0e8a98]">
+                      <Star size={15} className="fill-[#ffc93c] text-[#e0a800]" />
                       {e.xp}
                     </span>
                   </div>
@@ -159,9 +160,10 @@ export default function Leaderboard() {
               <div
                 key={e.rank}
                 className={cn(
-                  "card-chunky px-4 py-3 flex items-center gap-3",
+                  "card-chunky px-4 py-3 flex items-center gap-3 animate-row-in",
                   e.isMe && "ring-4 ring-[#9bd42b] border-[#9bd42b]",
                 )}
+                style={delay}
               >
                 <span className="w-7 flex items-center justify-center font-display font-extrabold text-[#5b6b85] text-lg">
                   {e.rank}
