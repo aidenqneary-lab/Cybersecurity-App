@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation, useRoute } from "wouter";
-import { WORLDS, WORLD_THEMES, ASSETS, type World } from "@/lib/gameData";
+import { WORLDS, WORLD_THEMES, type World } from "@/lib/gameData";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { useGame } from "@/contexts/GameContext";
 import { Lock, Check, Star, Crown, BookOpen, HelpCircle, ChevronLeft } from "lucide-react";
@@ -92,13 +92,6 @@ export default function Learn() {
                   className="relative flex flex-col items-center animate-rise-in"
                   style={{ transform: `translateX(${dx}px)`, animationDelay: `${i * 40}ms` }}
                 >
-                  {current && (
-                    <img
-                      src={ASSETS.mascotWave}
-                      alt=""
-                      className="absolute -top-16 w-16 h-16 animate-float-y drop-shadow-lg"
-                    />
-                  )}
                   <button
                     disabled={locked}
                     onClick={() => navigate(`/lesson/${world.id}/${l.id}`)}
