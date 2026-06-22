@@ -1,13 +1,16 @@
+import { useState } from "react";
 import { useLocation } from "wouter";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton } from "@/components/cyber/UI";
+import { CharacterShop } from "@/components/cyber/CharacterShop";
 import { useGame } from "@/contexts/GameContext";
 import { ASSETS, BADGES, COLLECTIBLES } from "@/lib/gameData";
-import { Flame, Gem, Star, Trophy, Users, LogOut, BookOpenCheck } from "lucide-react";
+import { Flame, Gem, Star, Trophy, Users, LogOut, BookOpenCheck, Pencil } from "lucide-react";
 
 export default function Profile() {
   const [, navigate] = useLocation();
-  const { name, xp, gems, streak, level, levelInto, levelNeed, completed, logout } = useGame();
+  const { name, xp, gems, streak, level, levelInto, levelNeed, completed, logout, characterImg } = useGame();
+  const [shopOpen, setShopOpen] = useState(false);
   const earnedBadges = BADGES.filter((b) => b.earned);
   const owned = COLLECTIBLES.filter((c) => c.owned);
 
@@ -32,17 +35,30 @@ export default function Profile() {
             <LogOut size={18} />
           </button>
         </div>
-        {/* avatar */}
+        {/* avatar — tap to open the Character Shop */}
         <div className="absolute left-1/2 -translate-x-1/2 -bottom-10">
-          <div className="w-24 h-24 rounded-full bg-white border-4 border-white shadow-[0_6px_0_#dce7ea] flex items-center justify-center overflow-hidden">
-            <img src={ASSETS.mascotWave} alt="" className="w-20 h-20" />
-          </div>
+          <button
+            onClick={() => setShopOpen(true)}
+            aria-label="Change character"
+            className="relative w-24 h-24 rounded-full bg-white border-4 border-white shadow-[0_6px_0_#dce7ea] flex items-center justify-center overflow-hidden active:scale-95 transition-transform"
+          >
+            <img src={characterImg} alt="Your character" className="w-20 h-20 object-contain" />
+            <span className="absolute -bottom-0.5 -right-0.5 bg-[#9bd42b] text-[#15294d] rounded-full p-1.5 border-2 border-white shadow">
+              <Pencil size={13} strokeWidth={3} />
+            </span>
+          </button>
         </div>
       </div>
 
       <div className="px-5 pt-12 text-center">
         <h1 className="font-display font-extrabold text-2xl text-[#15294d]">{name}</h1>
         <p className="text-sm font-bold text-[#5b6b85]">Cyber Agent • Level {level}</p>
+        <button
+          onClick={() => setShopOpen(true)}
+          className="mt-1 text-xs font-extrabold text-[#17b8c9] inline-flex items-center gap-1"
+        >
+          <Pencil size={11} strokeWidth={3} /> Tap your avatar to change character
+        </button>
 
         {/* level bar */}
         <div className="mt-3 card-chunky p-3">
@@ -118,6 +134,8 @@ export default function Profile() {
           <Users size={18} /> Parent Dashboard
         </ChunkyButton>
       </div>
+
+      <CharacterShop open={shopOpen} onOpenChange={setShopOpen} />
     </AppLayout>
   );
 }

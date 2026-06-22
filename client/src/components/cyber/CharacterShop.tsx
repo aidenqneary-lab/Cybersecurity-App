@@ -1,0 +1,202 @@
+/**
+ * CharacterShop — CyberShield Academy
+ * A fun bottom-sheet "shield character" shop that opens when the kid taps their
+ * profile picture. Shows rarity, a short fun description, unlock cost
+ * (Cyber Keys, or Badges for rare characters), and Owned / Select / Locked states.
+ *
+ * Brand: teal #17b8c9, lime #9bd42b, navy #15294d, sun #ffc93c. Display font: Baloo 2.
+ */
+import { useState } from "react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import { CHARACTERS, RARITY, ASSETS, type Character } from "@/lib/gameData";
+import { useGame } from "@/contexts/GameContext";
+import { ChunkyButton, Confetti } from "@/components/cyber/UI";
+import { Lock, Check, Award, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+
+export function CharacterShop({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+}) {
+  const {
+    gems,
+    badgeCount,
+    selectedCharacter,
+    ownedCharacters,
+    selectCharacter,
+    unlockCharacter,
+  } = useGame();
+  const [burst, setBurst] = useState(false);
+
+  const handlePrimary = (c: Character) => {
+    const isOwned = ownedCharacters.includes(c.id);
+    const isSelected = selectedCharacter === c.id;
+    if (isSelected) return;
+
+    if (isOwned) {
+      selectCharacter(c.id);
+      toast.success(`${c.name} equipped!`, { description: "Looking sharp, Agent." });
+      return;
+    }
+    // Try to unlock
+    const res = unlockCharacter(c.id);
+    if (res.ok) {
+      setBurst(true);
+      setTimeout(() => setBurst(false), 1600);
+      toast.success(`Unlocked ${c.name}! 🎉`, { description: "New character equipped." });
+    } else {
+      toast.error("Not yet, Agent!", { description: res.reason });
+    }
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="bottom"
+        className="rounded-t-[1.8rem] border-t-4 border-[#15294d] bg-[#f4fafb] p-0 max-h-[88dvh] overflow-hidden sm:max-w-[460px] sm:mx-auto"
+      >
+        {burst && <Confetti />}
+        {/* Header */}
+        <div className="relative bg-gradient-to-br from-[#15294d] to-[#1c3766] px-5 pt-5 pb-4 text-white overflow-hidden">
+          <span className="absolute right-4 top-4 w-3 h-3 bg-[#9bd42b] rounded-[3px] rotate-12" />
+          <span className="absolute right-10 top-9 w-2.5 h-2.5 bg-[#17b8c9] rounded-[3px]" />
+          <span className="absolute right-2 top-12 w-2 h-2 bg-[#5fd6e3] rounded-[2px]" />
+          <SheetHeader className="space-y-1 text-left">
+            <SheetTitle className="font-display font-extrabold text-2xl text-white flex items-center gap-2">
+              <Sparkles className="text-[#ffc93c]" size={22} /> Character Shop
+            </SheetTitle>
+            <SheetDescription className="text-white/70 font-bold text-sm">
+              Unlock new shield heroes with your Cyber Keys & Badges!
+            </SheetDescription>
+          </SheetHeader>
+          {/* wallet */}
+          <div className="mt-3 flex gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 font-extrabold text-sm border border-white/15">
+              <img src={ASSETS.colKey} alt="" className="w-4 h-4" />
+              {gems} <span className="text-white/60 font-bold">Keys</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 font-extrabold text-sm border border-white/15">
+              <Award size={15} className="text-[#ffc93c]" />
+              {badgeCount} <span className="text-white/60 font-bold">Badges</span>
+            </span>
+          </div>
+        </div>
+
+        {/* Character grid */}
+        <div className="px-4 py-4 overflow-y-auto app-scroll" style={{ maxHeight: "calc(88dvh - 150px)" }}>
+          <div className="grid grid-cols-2 gap-3">
+            {CHARACTERS.map((c) => {
+              const r = RARITY[c.rarity];
+              const isOwned = ownedCharacters.includes(c.id);
+              const isSelected = selectedCharacter === c.id;
+              const affordable =
+                c.currency === "keys" ? gems >= c.cost : badgeCount >= c.cost;
+
+              return (
+                <div
+                  key={c.id}
+                  className={cn(
+                    "relative rounded-2xl bg-white p-3 flex flex-col items-center text-center border-2 transition-transform",
+                    isSelected ? "border-[#9bd42b]" : "border-[#e4edf0]",
+                  )}
+                  style={{
+                    boxShadow: isSelected
+                      ? "0 4px 0 #76a716"
+                      : "0 4px 0 #dce7ea",
+                  }}
+                >
+                  {/* rarity ribbon */}
+                  <span
+                    className="absolute left-2 top-2 text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-full border"
+                    style={{ color: r.color, background: r.bg, borderColor: r.border }}
+                  >
+                    {r.label}
+                  </span>
+
+                  {isSelected && (
+                    <span className="absolute right-2 top-2 bg-[#9bd42b] text-[#15294d] rounded-full p-1 shadow">
+                      <Check size={12} strokeWidth={3.5} />
+                    </span>
+                  )}
+
+                  {/* portrait */}
+                  <div
+                    className="mt-4 w-24 h-24 rounded-2xl flex items-center justify-center relative"
+                    style={{ background: r.bg }}
+                  >
+                    <img
+                      src={c.img}
+                      alt={c.name}
+                      className={cn(
+                        "w-20 h-20 object-contain drop-shadow-[0_4px_5px_rgba(21,41,77,0.18)] transition",
+                        !isOwned && "grayscale opacity-50",
+                      )}
+                    />
+                    {!isOwned && (
+                      <span className="absolute inset-0 flex items-center justify-center">
+                        <span className="bg-[#15294d]/80 text-white rounded-full p-2">
+                          <Lock size={18} />
+                        </span>
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="font-display font-extrabold text-[#15294d] text-sm mt-2 leading-tight">
+                    {c.name}
+                  </h3>
+                  <p className="text-[11px] font-bold text-[#5b6b85] leading-snug mt-1 min-h-[44px]">
+                    {c.desc}
+                  </p>
+
+                  {/* action */}
+                  {isSelected ? (
+                    <div className="mt-1 w-full py-2 rounded-xl bg-[#eef8df] text-[#5f8a14] font-extrabold text-xs">
+                      Equipped
+                    </div>
+                  ) : isOwned ? (
+                    <ChunkyButton
+                      color="teal"
+                      className="mt-1 w-full py-2 text-xs"
+                      onClick={() => handlePrimary(c)}
+                    >
+                      Select
+                    </ChunkyButton>
+                  ) : (
+                    <ChunkyButton
+                      color={affordable ? "lime" : "white"}
+                      className={cn("mt-1 w-full py-2 text-xs", !affordable && "opacity-90")}
+                      onClick={() => handlePrimary(c)}
+                    >
+                      {c.currency === "keys" ? (
+                        <>
+                          <img src={ASSETS.colKey} alt="" className="w-4 h-4" /> {c.cost}
+                        </>
+                      ) : (
+                        <>
+                          <Award size={13} className="text-[#b07700]" /> {c.cost} badges
+                        </>
+                      )}
+                    </ChunkyButton>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-center text-[11px] font-bold text-[#9aa7bd] mt-4 pb-2">
+            More heroes coming soon — keep learning to earn Cyber Keys! 🔑
+          </p>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

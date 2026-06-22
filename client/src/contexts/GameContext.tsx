@@ -5,7 +5,7 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { levelFromXp } from "@/lib/gameData";
+import { levelFromXp, CHARACTERS, BADGES } from "@/lib/gameData";
 
 export type AccountType = "kid" | "parent";
 
@@ -18,6 +18,12 @@ interface GameState {
   streak: number;
   hearts: number;
   completed: string[]; // lesson ids
+  badgeCount: number;
+  selectedCharacter: string;
+  ownedCharacters: string[];
+  characterImg: string; // resolved avatar image for the selected character
+  selectCharacter: (id: string) => void;
+  unlockCharacter: (id: string) => { ok: boolean; reason?: string };
   login: (name: string, type: AccountType) => void;
   logout: () => void;
   completeLesson: (id: string, xp: number) => void;
@@ -38,6 +44,50 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [streak] = useState(3);
   const [hearts] = useState(5);
   const [completed, setCompleted] = useState<string[]>(["t1", "t2"]);
+  const [selectedCharacter, setSelectedCharacter] = useState("bolt");
+  const [ownedCharacters, setOwnedCharacters] = useState<string[]>(
+    CHARACTERS.filter((c) => c.owned).map((c) => c.id),
+  );
+
+  // Badges currency = number of earned badges (placeholder count).
+  const badgeCount = BADGES.filter((b) => b.earned).length;
+
+  const selectCharacter = useCallback(
+    (id: string) => {
+      setOwnedCharacters((owned) => {
+        if (owned.includes(id)) setSelectedCharacter(id);
+        return owned;
+      });
+    },
+    [],
+  );
+
+  const unlockCharacter = useCallback(
+    (id: string): { ok: boolean; reason?: string } => {
+      const char = CHARACTERS.find((c) => c.id === id);
+      if (!char) return { ok: false, reason: "Not found" };
+      if (ownedCharacters.includes(id)) {
+        setSelectedCharacter(id);
+        return { ok: true };
+      }
+      if (char.currency === "keys") {
+        if (gems < char.cost)
+          return { ok: false, reason: `You need ${char.cost - gems} more Cyber Keys!` };
+        setGems((g) => g - char.cost);
+      } else {
+        if (badgeCount < char.cost)
+          return { ok: false, reason: `You need ${char.cost - badgeCount} more Badges!` };
+        // Badges are not spent (they represent achievement tier), just required.
+      }
+      setOwnedCharacters((o) => [...o, id]);
+      setSelectedCharacter(id);
+      return { ok: true };
+    },
+    [ownedCharacters, gems, badgeCount],
+  );
+
+  const characterImg =
+    CHARACTERS.find((c) => c.id === selectedCharacter)?.img ?? CHARACTERS[0].img;
 
   const login = useCallback((n: string, t: AccountType) => {
     setName(n.trim() || (t === "parent" ? "Parent" : "Agent"));
@@ -70,6 +120,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
         streak,
         hearts,
         completed,
+        badgeCount,
+        selectedCharacter,
+        ownedCharacters,
+        characterImg,
+        selectCharacter,
+        unlockCharacter,
         login,
         logout,
         completeLesson,

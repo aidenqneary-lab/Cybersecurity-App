@@ -28,7 +28,78 @@ export const ASSETS = {
     "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-chip-XLAZ4S6w4SuGxmvPpGEcsn.webp",
   colRobot:
     "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-robot-6TdSwsWKQzfKyVgYCkESky.webp",
+  charScout: "/manus-storage/char-detective-point_c77b9738.png",
+  charSleuth: "/manus-storage/char-sleuth-hat_c0175753.png",
+  charChampion: "/manus-storage/char-champion_ad244a51.png",
 };
+
+// ---- Character Shop ----
+export type Rarity = "common" | "rare" | "epic" | "legendary";
+
+export interface Character {
+  id: string;
+  name: string;
+  img: string;
+  desc: string; // fun, very short
+  rarity: Rarity;
+  cost: number; // 0 = free/starter
+  currency: "keys" | "badges";
+  owned: boolean; // owned by default (starter)
+}
+
+export const RARITY: Record<
+  Rarity,
+  { label: string; color: string; bg: string; border: string }
+> = {
+  common: { label: "Common", color: "#5b6b85", bg: "#eef3f5", border: "#cfdae2" },
+  rare: { label: "Rare", color: "#0e8a98", bg: "#dff6f9", border: "#7fd6e0" },
+  epic: { label: "Epic", color: "#7a3ad6", bg: "#efe6ff", border: "#c3a6f0" },
+  legendary: { label: "Legendary", color: "#b07700", bg: "#fff4d6", border: "#ffd86b" },
+};
+
+// The starter mascot is owned & selected by default.
+export const CHARACTERS: Character[] = [
+  {
+    id: "bolt",
+    name: "Bolt the Guardian",
+    img: ASSETS.mascotWave,
+    desc: "Your trusty starter shield. Friendly, brave, always ready!",
+    rarity: "common",
+    cost: 0,
+    currency: "keys",
+    owned: true,
+  },
+  {
+    id: "scout",
+    name: "Scout the Detective",
+    img: ASSETS.charScout,
+    desc: "Spots sneaky scams with a magnifying glass. Nothing gets past Scout!",
+    rarity: "rare",
+    cost: 50,
+    currency: "keys",
+    owned: false,
+  },
+  {
+    id: "sleuth",
+    name: "Sleuth the Thinker",
+    img: ASSETS.charSleuth,
+    desc: "Cool detective hat, even cooler brain. Solves every cyber mystery.",
+    rarity: "epic",
+    cost: 120,
+    currency: "keys",
+    owned: false,
+  },
+  {
+    id: "champion",
+    name: "Champion the Hero",
+    img: ASSETS.charChampion,
+    desc: "A legendary fist-pumping defender. Only top agents can unlock it!",
+    rarity: "legendary",
+    cost: 5,
+    currency: "badges",
+    owned: false,
+  },
+];
 
 export type ThemeKey = "tech" | "spy" | "cyber";
 
