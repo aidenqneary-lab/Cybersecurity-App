@@ -54,14 +54,20 @@ export default function Badges() {
                   )}
                   style={{ animationDelay: `${i * 30}ms` }}
                 >
-                  <div
-                    className={cn(
-                      "w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl",
-                      b.earned ? "bg-[#fff4d6]" : "bg-[#eef3f5]",
-                    )}
-                  >
-                    {b.earned ? b.icon : <Lock className="text-[#aab6c7]" size={20} />}
-                  </div>
+                  {b.earned && b.img ? (
+                    <div className="w-16 h-16 mx-auto flex items-center justify-center">
+                      <img src={b.img} alt={b.name} className="w-full h-full object-contain drop-shadow-[0_2px_3px_rgba(0,0,0,0.12)]" />
+                    </div>
+                  ) : (
+                    <div
+                      className={cn(
+                        "w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl",
+                        b.earned ? "bg-[#fff4d6]" : "bg-[#eef3f5]",
+                      )}
+                    >
+                      {b.earned ? b.icon : <Lock className="text-[#aab6c7]" size={20} />}
+                    </div>
+                  )}
                   <p className="mt-1.5 font-display font-extrabold text-[11px] text-[#15294d] leading-tight">
                     {b.name}
                   </p>

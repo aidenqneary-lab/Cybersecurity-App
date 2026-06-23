@@ -327,12 +327,13 @@ export interface Badge {
   id: string;
   name: string;
   desc: string;
-  icon: string; // emoji
+  icon: string; // emoji fallback
+  img?: string; // optional custom badge image
   earned: boolean;
 }
 
 export const BADGES: Badge[] = [
-  { id: "b1", name: "First Steps", desc: "Finish your first lesson", icon: "👣", earned: true },
+  { id: "b1", name: "First Steps", desc: "Finish your first lesson", icon: "👣", img: "/manus-storage/badge-first-steps_clean_57a19d86.png", earned: true },
   { id: "b2", name: "Password Pro", desc: "Master strong passwords", icon: "🔑", earned: true },
   { id: "b3", name: "Phish Spotter", desc: "Catch 5 phishing tricks", icon: "🎣", earned: false },
   { id: "b4", name: "Streak Star", desc: "Reach a 3-day streak", icon: "🔥", earned: true },
