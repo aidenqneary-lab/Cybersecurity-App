@@ -14,7 +14,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
-import { CHARACTERS, RARITY, ASSETS, type Character } from "@/lib/gameData";
+import { CHARACTERS, RARITY, RARITY_ORDER, ASSETS, type Character, type Rarity } from "@/lib/gameData";
 import { useGame } from "@/contexts/GameContext";
 import { ChunkyButton, Confetti } from "@/components/cyber/UI";
 import { Lock, Check, Award, Sparkles, Star } from "lucide-react";
@@ -38,8 +38,19 @@ export function CharacterShop({
   } = useGame();
   const [burst, setBurst] = useState(false);
 
-  const commons = CHARACTERS.filter((c) => c.rarity === "common");
-  const locked = CHARACTERS.filter((c) => c.rarity !== "common");
+  // Group characters by rarity, ordered common -> mythical
+  const sections: { rarity: Rarity; title: string; sub: string; items: Character[] }[] =
+    RARITY_ORDER.map((rarity) => ({
+      rarity,
+      title: rarity === "common" ? "Starter Heroes" : `${RARITY[rarity].label} Heroes`,
+      sub:
+        rarity === "common"
+          ? "Free for every agent"
+          : rarity === "mythical"
+            ? "The rarest hero of all — only true legends earn this!"
+            : "Earn Keys & Badges to claim these",
+      items: CHARACTERS.filter((c) => c.rarity === rarity),
+    })).filter((s) => s.items.length > 0);
 
   const handlePrimary = (c: Character) => {
     const isOwned = ownedCharacters.includes(c.id);
@@ -95,32 +106,31 @@ export function CharacterShop({
           </div>
         </div>
 
-        {/* Character sections */}
+        {/* Character sections grouped by rarity */}
         <div className="px-4 py-4 overflow-y-auto app-scroll" style={{ maxHeight: "calc(88dvh - 150px)" }}>
-          {/* Starter Heroes — all free commons grouped together */}
-          <SectionLabel
-            icon={<Star size={13} className="text-[#9bd42b] fill-[#9bd42b]" />}
-            title="Starter Heroes"
-            sub="Free for every agent"
-          />
-          <div className="grid grid-cols-2 gap-3">
-            {commons.map((c) => (
-              <CharacterCard key={c.id} c={c} onPrimary={handlePrimary} />
-            ))}
-          </div>
-
-          {/* Unlock More — rarer characters */}
-          <SectionLabel
-            className="mt-5"
-            icon={<Sparkles size={13} className="text-[#ffc93c]" />}
-            title="Unlock More"
-            sub="Earn Keys & Badges to claim these"
-          />
-          <div className="grid grid-cols-2 gap-3">
-            {locked.map((c) => (
-              <CharacterCard key={c.id} c={c} onPrimary={handlePrimary} />
-            ))}
-          </div>
+          {sections.map((s, i) => (
+            <div key={s.rarity} className={i > 0 ? "mt-5" : undefined}>
+              <SectionLabel
+                icon={
+                  s.rarity === "common" ? (
+                    <Star size={13} className="text-[#9bd42b] fill-[#9bd42b]" />
+                  ) : s.rarity === "mythical" ? (
+                    <Sparkles size={13} className="text-[#a01ad6]" />
+                  ) : (
+                    <Sparkles size={13} className="text-[#ffc93c]" />
+                  )
+                }
+                title={s.title}
+                sub={s.sub}
+                accent={RARITY[s.rarity].color}
+              />
+              <div className="grid grid-cols-2 gap-3">
+                {s.items.map((c) => (
+                  <CharacterCard key={c.id} c={c} onPrimary={handlePrimary} />
+                ))}
+              </div>
+            </div>
+          ))}
 
           <p className="text-center text-[11px] font-bold text-[#9aa7bd] mt-5 pb-2">
             More heroes coming soon — keep learning to earn Cyber Keys! 🔑
@@ -142,16 +152,25 @@ export function CharacterShop({
     const isOwned = ownedCharacters.includes(c.id);
     const isSelected = selectedCharacter === c.id;
     const isFree = c.cost === 0;
+    const isMythical = c.rarity === "mythical";
     const affordable = c.currency === "keys" ? gems >= c.cost : badgeCount >= c.cost;
 
     return (
       <div
         className={cn(
-          "relative rounded-2xl bg-white p-3 flex flex-col items-center text-center border-2 transition-transform",
-          isSelected ? "border-[#9bd42b]" : "border-[#e4edf0]",
+          "relative rounded-2xl p-3 flex flex-col items-center text-center border-2 transition-transform overflow-hidden",
+          isSelected ? "border-[#9bd42b]" : isMythical ? "border-[#e08bff]" : "border-[#e4edf0]",
+          isMythical ? "char-mythic" : "bg-white",
         )}
-        style={{ boxShadow: isSelected ? "0 4px 0 #76a716" : "0 4px 0 #dce7ea" }}
+        style={{
+          boxShadow: isSelected
+            ? "0 4px 0 #76a716"
+            : isMythical
+              ? "0 4px 0 #c46be0"
+              : "0 4px 0 #dce7ea",
+        }}
       >
+        {isMythical && <span className="char-mythic-shine" aria-hidden />}
         <span
           className="absolute left-2 top-2 text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-full border"
           style={{ color: r.color, background: r.bg, borderColor: r.border }}
@@ -230,15 +249,20 @@ function SectionLabel({
   title,
   sub,
   className,
+  accent,
 }: {
   icon: React.ReactNode;
   title: string;
   sub: string;
   className?: string;
+  accent?: string;
 }) {
   return (
     <div className={cn("mb-2 flex items-center gap-2", className)}>
-      <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#eef3f5] border border-[#dce7ea]">
+      <span
+        className="inline-flex items-center justify-center w-6 h-6 rounded-lg border"
+        style={{ background: accent ? `${accent}1a` : "#eef3f5", borderColor: accent ? `${accent}44` : "#dce7ea" }}
+      >
         {icon}
       </span>
       <div className="leading-tight">

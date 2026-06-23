@@ -256,3 +256,56 @@
     animation: bob 2.4s ease-in-out infinite;
   }
 }
+
+/* ---- Mythical character card (Character Shop) ---- */
+.char-mythic {
+  background:
+    radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #fbf0ff 55%, #f3dcff 100%);
+  position: relative;
+}
+.char-mythic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    120deg,
+    rgba(160, 26, 214, 0.12),
+    rgba(23, 184, 201, 0.12),
+    rgba(255, 201, 60, 0.14),
+    rgba(160, 26, 214, 0.12)
+  );
+  background-size: 300% 300%;
+  animation: mythicHue 6s ease infinite;
+  pointer-events: none;
+}
+@keyframes mythicHue {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.char-mythic-shine {
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  animation: mythicShine 3.6s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+@keyframes mythicShine {
+  0%, 60% { left: -60%; }
+  100% { left: 130%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .char-mythic::before,
+  .char-mythic-shine { animation: none; }
+}
