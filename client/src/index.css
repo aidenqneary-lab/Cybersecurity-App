@@ -244,3 +244,15 @@
 /* Hide scrollbars within the app shell for an app-like feel */
 .app-scroll::-webkit-scrollbar { width: 0; height: 0; }
 .app-scroll { scrollbar-width: none; }
+
+
+/* Gentle idle bob for hero avatars */
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .animate-bob {
+    animation: bob 2.4s ease-in-out infinite;
+  }
+}

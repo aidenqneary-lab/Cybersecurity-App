@@ -1,8 +1,21 @@
 import { useLocation } from "wouter";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { LEADERBOARD } from "@/lib/gameData";
+import { useGame } from "@/contexts/GameContext";
 import { Trophy, ChevronLeft, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/** Round avatar showing a character-shop shield image. */
+function CharAvatar({ src, ring }: { src: string; ring?: string }) {
+  return (
+    <span
+      className="shrink-0 w-9 h-9 rounded-full bg-white/80 border-2 flex items-center justify-center overflow-hidden"
+      style={{ borderColor: ring ?? "#cfdae2" }}
+    >
+      <img src={src} alt="" className="w-[120%] h-[120%] object-contain" />
+    </span>
+  );
+}
 
 /**
  * Leaderboard — CyberShield Academy
@@ -84,6 +97,7 @@ function WingedShield({ rank }: { rank: number }) {
 
 export default function Leaderboard() {
   const [, navigate] = useLocation();
+  const { characterImg } = useGame();
 
   return (
     <AppLayout bg="#15294d">
@@ -138,7 +152,7 @@ export default function Leaderboard() {
                     }}
                   >
                     <WingedShield rank={e.rank} />
-                    <span className="text-2xl leading-none">{e.avatar}</span>
+                    <CharAvatar src={e.isMe ? characterImg : e.avatar} ring={medal.edge} />
                     <span
                       className="flex-1 font-extrabold leading-tight"
                       style={{ color: medal.name }}
@@ -168,7 +182,7 @@ export default function Leaderboard() {
                 <span className="w-7 flex items-center justify-center font-display font-extrabold text-[#5b6b85] text-lg">
                   {e.rank}
                 </span>
-                <span className="text-2xl">{e.avatar}</span>
+                <CharAvatar src={e.isMe ? characterImg : e.avatar} ring={e.isMe ? "#9bd42b" : undefined} />
                 <span className="flex-1 font-extrabold text-[#15294d]">
                   {e.name} {e.isMe && <span className="text-[10px] text-[#76a716]">(You)</span>}
                 </span>

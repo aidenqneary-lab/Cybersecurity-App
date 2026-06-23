@@ -45,6 +45,7 @@ export interface Character {
   name: string;
   img: string;
   desc: string; // fun, very short
+  catchphrase: string; // short fun greeting shown on Home
   rarity: Rarity;
   cost: number; // 0 = free/starter
   currency: "keys" | "badges";
@@ -68,6 +69,7 @@ export const CHARACTERS: Character[] = [
     name: "Bolt the Guardian",
     img: ASSETS.charBolt,
     desc: "Your trusty starter shield. Friendly, brave, always ready!",
+    catchphrase: "Shields up, Agent! Let's defend the net today! ⚡",
     rarity: "common",
     cost: 0,
     currency: "keys",
@@ -78,6 +80,7 @@ export const CHARACTERS: Character[] = [
     name: "Dash the Caped",
     img: ASSETS.charCape,
     desc: "Cape on, fists up! Zooms in to save your data super fast.",
+    catchphrase: "Cape's on — let's zoom past those cyber baddies! 💨",
     rarity: "common",
     cost: 0,
     currency: "keys",
@@ -88,6 +91,7 @@ export const CHARACTERS: Character[] = [
     name: "Finn the Finder",
     img: ASSETS.charPointer,
     desc: "Points out trouble and shouts 'this way!' A handy little helper.",
+    catchphrase: "This way, Agent! I spotted today's quest! 👉",
     rarity: "common",
     cost: 0,
     currency: "keys",
@@ -98,6 +102,7 @@ export const CHARACTERS: Character[] = [
     name: "Packs the Ready",
     img: ASSETS.charBackpack,
     desc: "Backpack stuffed with cyber-tools. Always prepared for an adventure!",
+    catchphrase: "Packed and ready — adventure awaits, let's go! 🎒",
     rarity: "common",
     cost: 0,
     currency: "keys",
@@ -108,6 +113,7 @@ export const CHARACTERS: Character[] = [
     name: "Scout the Detective",
     img: ASSETS.charScout,
     desc: "Spots sneaky scams with a magnifying glass. Nothing gets past Scout!",
+    catchphrase: "On the case! No sneaky scam escapes me today! 🔍",
     rarity: "rare",
     cost: 50,
     currency: "keys",
@@ -118,6 +124,7 @@ export const CHARACTERS: Character[] = [
     name: "Sleuth the Thinker",
     img: ASSETS.charSleuth,
     desc: "Cool detective hat, even cooler brain. Solves every cyber mystery.",
+    catchphrase: "Hmm... let's crack today's cyber mystery together! 🕵️",
     rarity: "epic",
     cost: 120,
     currency: "keys",
@@ -128,6 +135,7 @@ export const CHARACTERS: Character[] = [
     name: "Champion the Hero",
     img: ASSETS.charChampion,
     desc: "A legendary fist-pumping defender. Only top agents can unlock it!",
+    catchphrase: "Champions never quit — let's win the day, hero! 🏆",
     rarity: "legendary",
     cost: 5,
     currency: "badges",
@@ -368,19 +376,19 @@ export interface LeaderEntry {
   rank: number;
   name: string;
   xp: number;
-  avatar: string; // emoji
+  avatar: string; // character image url
   isMe?: boolean;
 }
 
 export const LEADERBOARD: LeaderEntry[] = [
-  { rank: 1, name: "PixelNinja", xp: 1420, avatar: "🦊" },
-  { rank: 2, name: "CaptainByte", xp: 1180, avatar: "🐯" },
-  { rank: 3, name: "You", xp: 240, avatar: "🛡️", isMe: true },
-  { rank: 4, name: "LunaCode", xp: 990, avatar: "🦉" },
-  { rank: 5, name: "ZapDragon", xp: 870, avatar: "🐉" },
-  { rank: 6, name: "MintFox", xp: 760, avatar: "🦝" },
-  { rank: 7, name: "SkyWolf", xp: 640, avatar: "🐺" },
-  { rank: 8, name: "BsubZero", xp: 520, avatar: "🐧" },
+  { rank: 1, name: "PixelNinja", xp: 1420, avatar: ASSETS.charScout },
+  { rank: 2, name: "CaptainByte", xp: 1180, avatar: ASSETS.charChampion },
+  { rank: 3, name: "You", xp: 240, avatar: ASSETS.charBolt, isMe: true },
+  { rank: 4, name: "LunaCode", xp: 990, avatar: ASSETS.charSleuth },
+  { rank: 5, name: "ZapDragon", xp: 870, avatar: ASSETS.charCape },
+  { rank: 6, name: "MintFox", xp: 760, avatar: ASSETS.charPointer },
+  { rank: 7, name: "SkyWolf", xp: 640, avatar: ASSETS.charBackpack },
+  { rank: 8, name: "BsubZero", xp: 520, avatar: ASSETS.charBolt },
 ].sort((a, b) => b.xp - a.xp).map((e, i) => ({ ...e, rank: i + 1 }));
 
 export function levelFromXp(xp: number) {

@@ -1,13 +1,14 @@
 import { Link, useLocation } from "wouter";
-import { ASSETS, WORLDS, WORLD_THEMES } from "@/lib/gameData";
+import { ASSETS, WORLDS, WORLD_THEMES, CHARACTERS } from "@/lib/gameData";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton, StatPill, SectionTitle, MascotBubble } from "@/components/cyber/UI";
 import { useGame } from "@/contexts/GameContext";
 import { Flame, Star, Heart, ChevronRight, Lock, Target, Play } from "lucide-react";
 
 export default function Home() {
-  const { name, xp, gems, streak, hearts, level, levelInto, levelNeed } = useGame();
+  const { name, xp, gems, streak, hearts, level, levelInto, levelNeed, selectedCharacter, characterImg } = useGame();
   const [, navigate] = useLocation();
+  const hero = CHARACTERS.find((c) => c.id === selectedCharacter) ?? CHARACTERS[0];
 
   return (
     <AppLayout>
@@ -30,6 +31,17 @@ export default function Home() {
       </div>
 
       <div className="px-5 pt-1 space-y-5">
+        {/* Personalized hero greeting */}
+        <div className="flex items-center gap-3 rounded-2xl p-3 bg-white border-2 border-[#dce7ea] shadow-[0_4px_0_#dce7ea] animate-rise-in">
+          <div className="shrink-0 w-14 h-14 rounded-xl bg-[#eef9fb] border-2 border-[#cfeaf0] flex items-center justify-center overflow-hidden">
+            <img src={characterImg} alt={hero.name} className="w-[120%] h-[120%] object-contain animate-bob" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#17b8c9] leading-none">{hero.name}</p>
+            <p className="font-display font-extrabold text-[#15294d] leading-tight mt-1">{hero.catchphrase}</p>
+          </div>
+        </div>
+
         {/* Level / XP card */}
         <div className="card-chunky p-4 animate-rise-in">
           <div className="flex items-center justify-between mb-2">
