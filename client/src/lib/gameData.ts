@@ -31,6 +31,8 @@ export const ASSETS = {
   charScout: "/manus-storage/char-detective-point_c77b9738.png",
   charSleuth: "/manus-storage/char-sleuth-hat_c0175753.png",
   charChampion: "/manus-storage/char-champion_ad244a51.png",
+  charCape: "/manus-storage/char-hero-cape_5704a516.png",
+  charPointer: "/manus-storage/char-pointer_daa2869a.png",
 };
 
 // ---- Character Shop ----
@@ -57,13 +59,33 @@ export const RARITY: Record<
   legendary: { label: "Legendary", color: "#b07700", bg: "#fff4d6", border: "#ffd86b" },
 };
 
-// The starter mascot is owned & selected by default.
+// Common starters are all FREE and owned by default; rarer ones must be unlocked.
 export const CHARACTERS: Character[] = [
   {
     id: "bolt",
     name: "Bolt the Guardian",
     img: ASSETS.mascotWave,
     desc: "Your trusty starter shield. Friendly, brave, always ready!",
+    rarity: "common",
+    cost: 0,
+    currency: "keys",
+    owned: true,
+  },
+  {
+    id: "dash",
+    name: "Dash the Caped",
+    img: ASSETS.charCape,
+    desc: "Cape on, fists up! Zooms in to save your data super fast.",
+    rarity: "common",
+    cost: 0,
+    currency: "keys",
+    owned: true,
+  },
+  {
+    id: "finn",
+    name: "Finn the Finder",
+    img: ASSETS.charPointer,
+    desc: "Points out trouble and shouts 'this way!' A handy little helper.",
     rarity: "common",
     cost: 0,
     currency: "keys",
