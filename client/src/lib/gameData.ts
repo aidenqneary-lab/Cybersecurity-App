@@ -28,11 +28,13 @@ export const ASSETS = {
     "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-chip-XLAZ4S6w4SuGxmvPpGEcsn.webp",
   colRobot:
     "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-robot-6TdSwsWKQzfKyVgYCkESky.webp",
-  charScout: "/manus-storage/char-detective-point_c77b9738.png",
-  charSleuth: "/manus-storage/char-sleuth-hat_c0175753.png",
-  charChampion: "/manus-storage/char-champion_ad244a51.png",
-  charCape: "/manus-storage/char-hero-cape_5704a516.png",
-  charPointer: "/manus-storage/char-pointer_daa2869a.png",
+  charScout: "/manus-storage/char-detective-point_t_ee15d5d9.png",
+  charSleuth: "/manus-storage/char-sleuth-hat_t_ad40cccd.png",
+  charChampion: "/manus-storage/char-champion_t_8828c19a.png",
+  charCape: "/manus-storage/char-hero-cape_t_50d916a3.png",
+  charPointer: "/manus-storage/char-pointer_t_2f9b3fe0.png",
+  charBackpack: "/manus-storage/char-backpack_t_9afdc849.png",
+  charBolt: "/manus-storage/mascot-wave_t_acc50ee0.png",
 };
 
 // ---- Character Shop ----
@@ -64,7 +66,7 @@ export const CHARACTERS: Character[] = [
   {
     id: "bolt",
     name: "Bolt the Guardian",
-    img: ASSETS.mascotWave,
+    img: ASSETS.charBolt,
     desc: "Your trusty starter shield. Friendly, brave, always ready!",
     rarity: "common",
     cost: 0,
@@ -86,6 +88,16 @@ export const CHARACTERS: Character[] = [
     name: "Finn the Finder",
     img: ASSETS.charPointer,
     desc: "Points out trouble and shouts 'this way!' A handy little helper.",
+    rarity: "common",
+    cost: 0,
+    currency: "keys",
+    owned: true,
+  },
+  {
+    id: "packs",
+    name: "Packs the Ready",
+    img: ASSETS.charBackpack,
+    desc: "Backpack stuffed with cyber-tools. Always prepared for an adventure!",
     rarity: "common",
     cost: 0,
     currency: "keys",

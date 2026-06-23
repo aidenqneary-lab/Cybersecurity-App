@@ -1,24 +1,28 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { ASSETS } from "@/lib/gameData";
+import { ASSETS, CHARACTERS } from "@/lib/gameData";
 import { PhoneShell, ChunkyButton, MascotBubble } from "@/components/cyber/UI";
 import { useGame } from "@/contexts/GameContext";
 import { ShieldCheck, UserRound, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const AVATARS = ["🛡️", "🦊", "🐯", "🦉", "🐉", "🦝", "🐺", "🐧"];
+// Free Common starter heroes the kid can pick at sign-up.
+const STARTERS = CHARACTERS.filter((c) => c.rarity === "common" && c.cost === 0);
 
 export default function Login() {
   const [, navigate] = useLocation();
-  const { login } = useGame();
+  const { login, selectCharacter } = useGame();
   const [mode, setMode] = useState<"kid" | "parent">("kid");
   const [name, setName] = useState("");
-  const [avatar, setAvatar] = useState("🛡️");
+  const [hero, setHero] = useState(STARTERS[0]?.id ?? "bolt");
 
   const handleEnter = () => {
     login(name, mode);
+    if (mode === "kid") selectCharacter(hero);
     navigate(mode === "parent" ? "/parent" : "/home");
   };
+
+  const selectedHero = STARTERS.find((s) => s.id === hero);
 
   return (
     <PhoneShell>
@@ -97,24 +101,37 @@ export default function Login() {
           {mode === "kid" && (
             <>
               <p className="mt-4 text-xs font-extrabold uppercase tracking-wider text-[#5b6b85]">
-                Pick an avatar
+                Choose your starter hero
               </p>
-              <div className="mt-2 grid grid-cols-8 gap-1.5">
-                {AVATARS.map((a) => (
+              <div className="mt-2 grid grid-cols-2 gap-2.5">
+                {STARTERS.map((s) => (
                   <button
-                    key={a}
-                    onClick={() => setAvatar(a)}
+                    key={s.id}
+                    onClick={() => setHero(s.id)}
                     className={cn(
-                      "aspect-square rounded-xl text-lg flex items-center justify-center border-2 transition-all duration-150",
-                      avatar === a
-                        ? "bg-[#e6f8ea] border-[#9bd42b] scale-105"
+                      "rounded-2xl p-2 flex flex-col items-center border-2 transition-all duration-150",
+                      hero === s.id
+                        ? "bg-[#e6f8ea] border-[#9bd42b] scale-[1.03] shadow-[0_3px_0_#76a716]"
                         : "bg-white border-[#dce7ea]",
                     )}
                   >
-                    {a}
+                    <div className="w-16 h-16 rounded-xl bg-[#f1f7f9] flex items-center justify-center">
+                      <img src={s.img} alt={s.name} className="w-14 h-14 object-contain" />
+                    </div>
+                    <span className="mt-1 text-[11px] font-extrabold text-[#15294d] leading-tight text-center">
+                      {s.name}
+                    </span>
                   </button>
                 ))}
               </div>
+              {selectedHero && (
+                <p className="mt-2 text-[11px] font-bold text-[#5b6b85] text-center leading-snug">
+                  {selectedHero.desc}
+                </p>
+              )}
+              <p className="mt-1 text-[10px] font-bold text-[#9aa7bd] text-center">
+                You can unlock more heroes later in the shop!
+              </p>
             </>
           )}
 
