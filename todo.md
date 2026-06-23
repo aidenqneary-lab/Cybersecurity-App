@@ -1,8 +1,7 @@
 
-- [x] Add the 11 newly provided characters to the Character Shop as non-starter unlockables.
-- [x] Introduce a new Mythical rarity tier in character data and UI styling.
-- [x] Process and host the new character assets for in-app use.
-- [x] Assign each new character a name, rarity, short description, and unlock cost.
-- [x] Update the Character Shop layout and rarity grouping to support Mythical characters.
-- [x] Verify the expanded shop visually and save a new checkpoint.
-- [x] Record visual notes for the new uploaded character designs so naming and rarity assignments stay consistent.
+- [ ] Rebuild the Home screen to match the new reference: header with stat pills, Daily Mission card, Character Shop "Featured Agent" card, Agent Plus premium card (coming-soon placeholder), streak bar, bottom nav.
+- [ ] Make the Agent Plus "Try Free for 7 Days" button a coming-soon placeholder (no real payment).
+- [ ] Wire the Character Shop card "Visit Shop" to open the Character Shop, featuring a real shop character.
+- [ ] Move the "Our Worlds" section from Home to the Learn page.
+- [ ] On the Learn page, make each world tap-to-expand to reveal its lessons.
+- [ ] Verify Home and Learn visually and save a checkpoint.
