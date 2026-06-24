@@ -31,18 +31,24 @@ export default function Home() {
   const [, navigate] = useLocation();
   const [shopOpen, setShopOpen] = useState(false);
 
-  // The featured agent auto-rotates every 5 seconds with a smooth cross-fade:
-  // fade the card out, swap the featured agent, then fade it back in.
+  // The featured agent auto-rotates every 5 seconds. Only the character-specific
+  // parts (image, glow, name, rarity) cross-fade; the static labels stay visible.
+  // A ref guards the swap so it advances exactly one character per cycle (no
+  // double-advance from StrictMode / overlapping timers).
   const [fade, setFade] = useState(false);
   useEffect(() => {
-    const id = setInterval(() => {
-      setFade(true); // fade out
-      window.setTimeout(() => {
-        rotateFeatured(); // swap while invisible
+    let swapTimer: number | undefined;
+    const id = window.setInterval(() => {
+      setFade(true); // fade out the changing parts
+      swapTimer = window.setTimeout(() => {
+        rotateFeatured(); // advance exactly one while invisible
         setFade(false); // fade back in
-      }, 320);
+      }, 450);
     }, 5000);
-    return () => clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      if (swapTimer) window.clearTimeout(swapTimer);
+    };
   }, [rotateFeatured]);
 
   // Featured agent rotates through the premium roster (shared via context so the
@@ -111,12 +117,12 @@ export default function Home() {
 
         {/* ===== Character Shop — Featured Agent ===== */}
         <div
-          className="w-full text-left rounded-3xl p-5 relative overflow-hidden animate-rise-in transition-all duration-300"
+          className="w-full text-left rounded-3xl p-5 relative overflow-hidden animate-rise-in transition-[background] duration-[450ms] ease-out"
           style={{ background: theme.card }}
         >
-          {/* glow ring behind the character (themed) */}
+          {/* glow ring behind the character (themed) — fades with the character */}
           <div
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-44 h-44 rounded-full pointer-events-none transition-opacity duration-300"
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-44 h-44 rounded-full pointer-events-none transition-opacity duration-[450ms] ease-out"
             style={{ background: `radial-gradient(circle, ${theme.glow}, transparent 65%)`, opacity: fade ? 0 : 1 }}
           />
           {/* tap the character/area to open the shop */}
@@ -125,31 +131,35 @@ export default function Home() {
             className="absolute inset-0 z-10"
             aria-label={`Open shop — featured ${featured.name}`}
           />
+          {/* character image — the only moving picture; cross-fades on rotate */}
           <img
             src={featured.img}
             alt={featured.name}
-            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)] pointer-events-none transition-opacity duration-300"
+            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)] pointer-events-none transition-opacity duration-[450ms] ease-out"
             style={{ opacity: fade ? 0 : 1 }}
           />
-          <div
-            className="relative z-20 max-w-[58%] pointer-events-none transition-opacity duration-300"
-            style={{ opacity: fade ? 0 : 1 }}
-          >
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider" style={{ color: theme.accent }}>
+          <div className="relative z-20 max-w-[58%] pointer-events-none">
+            {/* static label — stays visible through the transition */}
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider transition-colors duration-[450ms] ease-out" style={{ color: theme.accent }}>
               <ShoppingBag size={13} /> Character Shop
             </span>
+            {/* static label — stays visible through the transition */}
             <span
-              className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-extrabold rounded-full px-2.5 py-1"
+              className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-extrabold rounded-full px-2.5 py-1 transition-colors duration-[450ms] ease-out"
               style={{ background: `${theme.accent}22`, color: "#fff", border: `1px solid ${theme.accent}55` }}
             >
               <Star size={11} className="fill-[#ffc93c] text-[#ffc93c]" /> Featured Agent
             </span>
-            <h3 className="font-display font-extrabold text-white text-xl mt-2 leading-tight">
-              {featured.name}
-            </h3>
-            <p className="font-extrabold text-sm mt-0.5" style={{ color: theme.accent }}>
-              {rarity.label} • +{RARITY_BONUS[featured.rarity]}% XP Bonus
-            </p>
+            {/* character name + rarity — fade with the character */}
+            <div className="transition-opacity duration-[450ms] ease-out" style={{ opacity: fade ? 0 : 1 }}>
+              <h3 className="font-display font-extrabold text-white text-xl mt-2 leading-tight">
+                {featured.name}
+              </h3>
+              <p className="font-extrabold text-sm mt-0.5" style={{ color: theme.accent }}>
+                {rarity.label} • +{RARITY_BONUS[featured.rarity]}% XP Bonus
+              </p>
+            </div>
+            {/* static CTA — stays visible through the transition */}
             <span className="mt-4 inline-flex items-center gap-2 bg-white text-[#0e8a98] font-extrabold text-sm rounded-full px-4 py-2 shadow-[0_3px_0_#cfe3e6]">
               <ShoppingBag size={15} /> Visit Shop
             </span>

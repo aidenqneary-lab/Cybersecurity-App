@@ -93,29 +93,27 @@ export function CharacterShop({
           className="relative px-5 pt-5 pb-4 text-white overflow-hidden"
           style={{ background: "linear-gradient(135deg,#15294d,#0e8a98)" }}
         >
-          <span className="absolute right-4 top-4 w-3 h-3 rounded-[3px] rotate-12" style={{ background: "#9bd42b" }} />
-          <span className="absolute right-10 top-9 w-2.5 h-2.5 rounded-[3px]" style={{ background: "#9bd42b", opacity: 0.7 }} />
-          <span className="absolute right-2 top-12 w-2 h-2 rounded-[2px]" style={{ background: "#9bd42b", opacity: 0.5 }} />
           <SheetHeader className="space-y-1 text-left">
-            <SheetTitle className="font-display font-extrabold text-2xl text-white flex items-center gap-2">
-              <Sparkles className="text-[#ffc93c]" size={22} /> Character Shop
-            </SheetTitle>
+            <div className="flex items-center justify-between gap-3 pr-12">
+              <SheetTitle className="font-display font-extrabold text-2xl text-white flex items-center gap-2">
+                <Sparkles className="text-[#ffc93c]" size={22} /> Character Shop
+              </SheetTitle>
+              {/* Wallet — Cyber Keys & Badges, on the title row for clear visibility */}
+              <div className="flex gap-2 shrink-0">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 font-extrabold text-sm border border-white/25 shadow-sm">
+                  <img src={ASSETS.colKey} alt="" className="w-4 h-4" />
+                  {gems}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 font-extrabold text-sm border border-white/25 shadow-sm">
+                  <Award size={15} className="text-[#ffc93c]" />
+                  {badgeCount}
+                </span>
+              </div>
+            </div>
             <SheetDescription className="text-white/70 font-bold text-sm">
               Unlock new shield heroes with your Cyber Keys & Badges!
             </SheetDescription>
           </SheetHeader>
-
-          {/* Wallet — Cyber Keys & Badges */}
-          <div className="mt-3 flex gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 font-extrabold text-sm border border-white/15">
-              <img src={ASSETS.colKey} alt="" className="w-4 h-4" />
-              {gems} <span className="text-white/60 font-bold">Keys</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 font-extrabold text-sm border border-white/15">
-              <Award size={15} className="text-[#ffc93c]" />
-              {badgeCount} <span className="text-white/60 font-bold">Badges</span>
-            </span>
-          </div>
         </div>
 
         {/* Character sections grouped by rarity */}
