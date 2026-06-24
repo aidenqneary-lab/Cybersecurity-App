@@ -31,12 +31,19 @@ export default function Home() {
   const [, navigate] = useLocation();
   const [shopOpen, setShopOpen] = useState(false);
 
-  // The featured agent rotates automatically each time the Home screen opens,
-  // so the spotlight (and the shop's matching theme) keeps changing.
+  // The featured agent auto-rotates every 5 seconds with a smooth cross-fade:
+  // fade the card out, swap the featured agent, then fade it back in.
+  const [fade, setFade] = useState(false);
   useEffect(() => {
-    rotateFeatured();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const id = setInterval(() => {
+      setFade(true); // fade out
+      window.setTimeout(() => {
+        rotateFeatured(); // swap while invisible
+        setFade(false); // fade back in
+      }, 320);
+    }, 5000);
+    return () => clearInterval(id);
+  }, [rotateFeatured]);
 
   // Featured agent rotates through the premium roster (shared via context so the
   // shop opens themed to match). Its rarity drives the card's color theme.
@@ -109,9 +116,8 @@ export default function Home() {
         >
           {/* glow ring behind the character (themed) */}
           <div
-            key={featured.id + "-glow"}
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-44 h-44 rounded-full pointer-events-none transition-all duration-300"
-            style={{ background: `radial-gradient(circle, ${theme.glow}, transparent 65%)` }}
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-44 h-44 rounded-full pointer-events-none transition-opacity duration-300"
+            style={{ background: `radial-gradient(circle, ${theme.glow}, transparent 65%)`, opacity: fade ? 0 : 1 }}
           />
           {/* tap the character/area to open the shop */}
           <button
@@ -120,12 +126,15 @@ export default function Home() {
             aria-label={`Open shop — featured ${featured.name}`}
           />
           <img
-            key={featured.id + "-img"}
             src={featured.img}
             alt={featured.name}
-            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)] pointer-events-none animate-rise-in"
+            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)] pointer-events-none transition-opacity duration-300"
+            style={{ opacity: fade ? 0 : 1 }}
           />
-          <div className="relative z-20 max-w-[58%] pointer-events-none">
+          <div
+            className="relative z-20 max-w-[58%] pointer-events-none transition-opacity duration-300"
+            style={{ opacity: fade ? 0 : 1 }}
+          >
             <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider" style={{ color: theme.accent }}>
               <ShoppingBag size={13} /> Character Shop
             </span>

@@ -6,7 +6,7 @@
  *
  * Brand: teal #17b8c9, lime #9bd42b, navy #15294d, sun #ffc93c. Display font: Baloo 2.
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Sheet,
   SheetContent,
@@ -14,7 +14,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
-import { CHARACTERS, RARITY, RARITY_ORDER, ASSETS, SHOP_THEMES, RARITY_BONUS, type Character, type Rarity } from "@/lib/gameData";
+import { CHARACTERS, RARITY, RARITY_ORDER, ASSETS, type Character, type Rarity } from "@/lib/gameData";
 import { useGame } from "@/contexts/GameContext";
 import { ChunkyButton, Confetti } from "@/components/cyber/UI";
 import { Lock, Check, Award, Sparkles, Star, X } from "lucide-react";
@@ -30,30 +30,13 @@ export function CharacterShop({
 }) {
   const {
     gems,
-    xp,
-    level,
-    levelInto,
-    levelNeed,
     badgeCount,
     selectedCharacter,
     ownedCharacters,
     selectCharacter,
     unlockCharacter,
-    featuredId,
-    rotateFeatured,
   } = useGame();
   const [burst, setBurst] = useState(false);
-
-  // While the shop is open, the featured agent auto-rotates every 10 seconds.
-  useEffect(() => {
-    if (!open) return;
-    const id = setInterval(rotateFeatured, 10000);
-    return () => clearInterval(id);
-  }, [open, rotateFeatured]);
-
-  // The shop header + featured spotlight adapt to the currently featured agent.
-  const featured = CHARACTERS.find((c) => c.id === featuredId) ?? CHARACTERS[0];
-  const theme = SHOP_THEMES[featured.rarity];
 
   // Group characters by rarity, ordered common -> mythical
   const sections: { rarity: Rarity; title: string; sub: string; items: Character[] }[] =
@@ -105,94 +88,38 @@ export function CharacterShop({
         >
           <X size={20} strokeWidth={3} />
         </button>
-        {/* Header — themed to the featured agent */}
+        {/* Header — fixed brand theme */}
         <div
-          className="relative px-5 pt-5 pb-4 text-white overflow-hidden transition-all duration-300"
-          style={{ background: theme.header }}
+          className="relative px-5 pt-5 pb-4 text-white overflow-hidden"
+          style={{ background: "linear-gradient(135deg,#15294d,#0e8a98)" }}
         >
-          <span className="absolute right-4 top-4 w-3 h-3 rounded-[3px] rotate-12" style={{ background: theme.accent }} />
-          <span className="absolute right-10 top-9 w-2.5 h-2.5 rounded-[3px]" style={{ background: theme.accent, opacity: 0.7 }} />
-          <span className="absolute right-2 top-12 w-2 h-2 rounded-[2px]" style={{ background: theme.accent, opacity: 0.5 }} />
+          <span className="absolute right-4 top-4 w-3 h-3 rounded-[3px] rotate-12" style={{ background: "#9bd42b" }} />
+          <span className="absolute right-10 top-9 w-2.5 h-2.5 rounded-[3px]" style={{ background: "#9bd42b", opacity: 0.7 }} />
+          <span className="absolute right-2 top-12 w-2 h-2 rounded-[2px]" style={{ background: "#9bd42b", opacity: 0.5 }} />
           <SheetHeader className="space-y-1 text-left">
-            <SheetTitle className="font-display font-extrabold text-xl text-white flex items-center gap-2">
-              <Sparkles className="text-[#ffc93c]" size={20} /> Character Shop
+            <SheetTitle className="font-display font-extrabold text-2xl text-white flex items-center gap-2">
+              <Sparkles className="text-[#ffc93c]" size={22} /> Character Shop
             </SheetTitle>
+            <SheetDescription className="text-white/70 font-bold text-sm">
+              Unlock new shield heroes with your Cyber Keys & Badges!
+            </SheetDescription>
           </SheetHeader>
-          <SheetDescription className="sr-only">
-            Unlock new shield heroes with your Cyber Keys & Badges.
-          </SheetDescription>
 
-          {/* Featured agent spotlight — image + name + rarity + XP bonus */}
-          <div
-            className="mt-3 flex items-center gap-3 rounded-2xl p-2.5 pr-3.5 transition-all duration-300"
-            style={{ background: "rgba(255,255,255,0.10)", border: `1.5px solid ${theme.accent}66` }}
-          >
-            <div
-              className="relative shrink-0 w-14 h-14 rounded-xl flex items-center justify-center"
-              style={{ background: `${theme.accent}26`, border: `1px solid ${theme.accent}55` }}
-            >
-              <img src={featured.img} alt={featured.name} className="w-12 h-12 object-contain drop-shadow-[0_3px_4px_rgba(0,0,0,0.3)]" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <Star size={11} className="fill-[#ffc93c] text-[#ffc93c] shrink-0" />
-                <span className="text-[10px] font-extrabold uppercase tracking-wide text-white/70">Featured Agent</span>
-              </div>
-              <h3 className="font-display font-extrabold text-white text-base leading-tight truncate">{featured.name}</h3>
-              <div className="mt-0.5 flex items-center gap-1.5">
-                <span
-                  className="text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-full"
-                  style={{ color: "#15294d", background: theme.accent }}
-                >
-                  {RARITY[featured.rarity].label}
-                </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#ffc93c]">
-                  <Sparkles size={10} /> +{RARITY_BONUS[featured.rarity]}% XP
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Wallet — Cyber Keys, XP/Level, Badges */}
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-white/12 px-2.5 py-2 border border-white/15 flex flex-col">
-              <span className="flex items-center gap-1.5 font-display font-extrabold text-lg leading-none">
-                <img src={ASSETS.colKey} alt="" className="w-4 h-4" />
-                {gems}
-              </span>
-              <span className="text-[10px] font-bold text-white/60 mt-0.5">Cyber Keys</span>
-            </div>
-            <div className="rounded-xl bg-white/12 px-2.5 py-2 border border-white/15 flex flex-col">
-              <span className="flex items-center gap-1.5 font-display font-extrabold text-lg leading-none">
-                <Sparkles size={15} className="text-[#9bd42b]" />
-                {xp}
-              </span>
-              <span className="text-[10px] font-bold text-white/60 mt-0.5">XP • Lvl {level}</span>
-            </div>
-            <div className="rounded-xl bg-white/12 px-2.5 py-2 border border-white/15 flex flex-col">
-              <span className="flex items-center gap-1.5 font-display font-extrabold text-lg leading-none">
-                <Award size={15} className="text-[#ffc93c]" />
-                {badgeCount}
-              </span>
-              <span className="text-[10px] font-bold text-white/60 mt-0.5">Badges</span>
-            </div>
-          </div>
-          {/* XP progress to next level */}
-          <div className="mt-2">
-            <div className="h-1.5 rounded-full bg-white/15 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#9bd42b] transition-all duration-500"
-                style={{ width: `${Math.min(100, Math.round((levelInto / levelNeed) * 100))}%` }}
-              />
-            </div>
-            <span className="text-[10px] font-bold text-white/55 mt-1 inline-block">
-              {levelNeed - levelInto} XP to Level {level + 1}
+          {/* Wallet — Cyber Keys & Badges */}
+          <div className="mt-3 flex gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 font-extrabold text-sm border border-white/15">
+              <img src={ASSETS.colKey} alt="" className="w-4 h-4" />
+              {gems} <span className="text-white/60 font-bold">Keys</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 font-extrabold text-sm border border-white/15">
+              <Award size={15} className="text-[#ffc93c]" />
+              {badgeCount} <span className="text-white/60 font-bold">Badges</span>
             </span>
           </div>
         </div>
 
         {/* Character sections grouped by rarity */}
-        <div className="px-4 py-4 overflow-y-auto app-scroll" style={{ maxHeight: "calc(88dvh - 290px)" }}>
+        <div className="px-4 py-4 overflow-y-auto app-scroll" style={{ maxHeight: "calc(88dvh - 150px)" }}>
           {sections.map((s, i) => (
             <div key={s.rarity} className={i > 0 ? "mt-5" : undefined}>
               <SectionLabel
