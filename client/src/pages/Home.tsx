@@ -7,7 +7,7 @@
  *   Character Shop "Featured Agent" card → Agent Plus premium card (coming-soon placeholder)
  *   → streak bar. The "Our Worlds" list now lives on the Learn page.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { ASSETS, CHARACTERS, SHOP_THEMES, RARITY, RARITY_BONUS } from "@/lib/gameData";
 import { AppLayout } from "@/components/cyber/AppLayout";
@@ -31,24 +31,16 @@ export default function Home() {
   const [, navigate] = useLocation();
   const [shopOpen, setShopOpen] = useState(false);
 
-  // The featured agent auto-rotates every 5 seconds. Only the character-specific
-  // parts (image, glow, name, rarity) cross-fade; the static labels stay visible.
-  // A ref guards the swap so it advances exactly one character per cycle (no
-  // double-advance from StrictMode / overlapping timers).
-  const [fade, setFade] = useState(false);
+  // The featured agent no longer rotates on a timer. Instead it advances by one
+  // each time the player lands on Home (navigates away and returns) and each
+  // time the shop is closed. Because the swap happens while the card is
+  // off-screen, there is no on-screen cross-fade to manage — the player simply
+  // returns to find a fresh agent. A ref guards against StrictMode double-mount.
+  const rotatedOnMount = useRef(false);
   useEffect(() => {
-    let swapTimer: number | undefined;
-    const id = window.setInterval(() => {
-      setFade(true); // fade out the changing parts
-      swapTimer = window.setTimeout(() => {
-        rotateFeatured(); // advance exactly one while invisible
-        setFade(false); // fade back in
-      }, 450);
-    }, 5000);
-    return () => {
-      window.clearInterval(id);
-      if (swapTimer) window.clearTimeout(swapTimer);
-    };
+    if (rotatedOnMount.current) return;
+    rotatedOnMount.current = true;
+    rotateFeatured();
   }, [rotateFeatured]);
 
   // Featured agent rotates through the premium roster (shared via context so the
@@ -120,10 +112,10 @@ export default function Home() {
           className="w-full text-left rounded-3xl p-5 relative overflow-hidden animate-rise-in transition-[background] duration-[450ms] ease-out"
           style={{ background: theme.card }}
         >
-          {/* glow ring behind the character (themed) — fades with the character */}
+          {/* glow ring behind the character (themed) */}
           <div
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-44 h-44 rounded-full pointer-events-none transition-opacity duration-[450ms] ease-out"
-            style={{ background: `radial-gradient(circle, ${theme.glow}, transparent 65%)`, opacity: fade ? 0 : 1 }}
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-44 h-44 rounded-full pointer-events-none"
+            style={{ background: `radial-gradient(circle, ${theme.glow}, transparent 65%)` }}
           />
           {/* tap the character/area to open the shop */}
           <button
@@ -131,12 +123,11 @@ export default function Home() {
             className="absolute inset-0 z-10"
             aria-label={`Open shop — featured ${featured.name}`}
           />
-          {/* character image — the only moving picture; cross-fades on rotate */}
+          {/* character image — refreshed when the player returns to Home / closes the shop */}
           <img
             src={featured.img}
             alt={featured.name}
-            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)] pointer-events-none transition-opacity duration-[450ms] ease-out"
-            style={{ opacity: fade ? 0 : 1 }}
+            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)] pointer-events-none"
           />
           <div className="relative z-20 max-w-[58%] pointer-events-none">
             {/* static label — stays visible through the transition */}
@@ -150,8 +141,8 @@ export default function Home() {
             >
               <Star size={11} className="fill-[#ffc93c] text-[#ffc93c]" /> Featured Agent
             </span>
-            {/* character name + rarity — fade with the character */}
-            <div className="transition-opacity duration-[450ms] ease-out" style={{ opacity: fade ? 0 : 1 }}>
+            {/* character name + rarity */}
+            <div>
               <h3 className="font-display font-extrabold text-white text-xl mt-2 leading-tight">
                 {featured.name}
               </h3>
@@ -224,7 +215,15 @@ export default function Home() {
         </div>
       </div>
 
-      <CharacterShop open={shopOpen} onOpenChange={setShopOpen} />
+      <CharacterShop
+        open={shopOpen}
+        onOpenChange={(next) => {
+          // When the shop closes, advance to a fresh featured agent so the
+          // player returns to find a new hero on the card.
+          if (!next && shopOpen) rotateFeatured();
+          setShopOpen(next);
+        }}
+      />
     </AppLayout>
   );
 }
