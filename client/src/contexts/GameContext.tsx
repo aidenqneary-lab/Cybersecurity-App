@@ -5,7 +5,7 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { levelFromXp, CHARACTERS, BADGES } from "@/lib/gameData";
+import { levelFromXp, CHARACTERS, BADGES, FEATURED_POOL } from "@/lib/gameData";
 
 export type AccountType = "kid" | "parent";
 
@@ -24,6 +24,8 @@ interface GameState {
   characterImg: string; // resolved avatar image for the selected character
   selectCharacter: (id: string) => void;
   unlockCharacter: (id: string) => { ok: boolean; reason?: string };
+  featuredId: string; // featured agent shown on Home + theming the shop
+  rotateFeatured: () => void;
   login: (name: string, type: AccountType) => void;
   logout: () => void;
   completeLesson: (id: string, xp: number) => void;
@@ -47,6 +49,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [selectedCharacter, setSelectedCharacter] = useState("bolt");
   const [ownedCharacters, setOwnedCharacters] = useState<string[]>(
     CHARACTERS.filter((c) => c.owned).map((c) => c.id),
+  );
+  // Featured agent rotates through the premium roster (changes over time, and
+  // can be cycled manually via the carousel arrow on the Home shop card).
+  const [featuredIdx, setFeaturedIdx] = useState(() =>
+    Math.floor(Date.now() / (1000 * 60 * 60 * 3)) % Math.max(FEATURED_POOL.length, 1),
+  );
+  const featuredId = (FEATURED_POOL[featuredIdx] ?? CHARACTERS[0]).id;
+  const rotateFeatured = useCallback(
+    () => setFeaturedIdx((i) => (i + 1) % Math.max(FEATURED_POOL.length, 1)),
+    [],
   );
 
   // Badges currency = number of earned badges (placeholder count).
@@ -126,6 +138,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
         characterImg,
         selectCharacter,
         unlockCharacter,
+        featuredId,
+        rotateFeatured,
         login,
         logout,
         completeLesson,

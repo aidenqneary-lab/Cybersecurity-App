@@ -7,9 +7,9 @@
  *   Character Shop "Featured Agent" card → Agent Plus premium card (coming-soon placeholder)
  *   → streak bar. The "Our Worlds" list now lives on the Learn page.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { ASSETS, CHARACTERS } from "@/lib/gameData";
+import { ASSETS, CHARACTERS, SHOP_THEMES, RARITY, RARITY_BONUS } from "@/lib/gameData";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton, StatPill } from "@/components/cyber/UI";
 import { CharacterShop } from "@/components/cyber/CharacterShop";
@@ -22,18 +22,27 @@ import {
   Play,
   ShoppingBag,
   Star,
-  ChevronRight,
   Crown,
   Check,
 } from "lucide-react";
 
 export default function Home() {
-  const { name, gems, streak, hearts } = useGame();
+  const { name, gems, streak, hearts, featuredId, rotateFeatured } = useGame();
   const [, navigate] = useLocation();
   const [shopOpen, setShopOpen] = useState(false);
 
-  // Featured agent shown in the Character Shop card (a premium roster character).
-  const featured = CHARACTERS.find((c) => c.id === "recon") ?? CHARACTERS[0];
+  // The featured agent rotates automatically each time the Home screen opens,
+  // so the spotlight (and the shop's matching theme) keeps changing.
+  useEffect(() => {
+    rotateFeatured();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Featured agent rotates through the premium roster (shared via context so the
+  // shop opens themed to match). Its rarity drives the card's color theme.
+  const featured = CHARACTERS.find((c) => c.id === featuredId) ?? CHARACTERS[0];
+  const theme = SHOP_THEMES[featured.rarity];
+  const rarity = RARITY[featured.rarity];
 
   return (
     <AppLayout>
@@ -94,43 +103,49 @@ export default function Home() {
         </div>
 
         {/* ===== Character Shop — Featured Agent ===== */}
-        <button
-          onClick={() => setShopOpen(true)}
-          className="w-full text-left rounded-3xl p-5 relative overflow-hidden animate-rise-in active:translate-y-[2px] transition-transform duration-150"
-          style={{
-            background:
-              "radial-gradient(120% 140% at 85% 30%, #1c3357 0%, #0c1730 55%, #08101f 100%)",
-          }}
+        <div
+          className="w-full text-left rounded-3xl p-5 relative overflow-hidden animate-rise-in transition-all duration-300"
+          style={{ background: theme.card }}
         >
-          {/* glow ring behind the character */}
+          {/* glow ring behind the character (themed) */}
           <div
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-44 h-44 rounded-full pointer-events-none"
-            style={{ background: "radial-gradient(circle, rgba(23,184,201,0.35), transparent 65%)" }}
+            key={featured.id + "-glow"}
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-44 h-44 rounded-full pointer-events-none transition-all duration-300"
+            style={{ background: `radial-gradient(circle, ${theme.glow}, transparent 65%)` }}
+          />
+          {/* tap the character/area to open the shop */}
+          <button
+            onClick={() => setShopOpen(true)}
+            className="absolute inset-0 z-10"
+            aria-label={`Open shop — featured ${featured.name}`}
           />
           <img
+            key={featured.id + "-img"}
             src={featured.img}
             alt={featured.name}
-            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)]"
+            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)] pointer-events-none animate-rise-in"
           />
-          <div className="relative max-w-[58%]">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#9bd42b]">
+          <div className="relative z-20 max-w-[58%] pointer-events-none">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider" style={{ color: theme.accent }}>
               <ShoppingBag size={13} /> Character Shop
             </span>
-            <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-extrabold bg-white/10 text-white rounded-full px-2.5 py-1">
+            <span
+              className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-extrabold rounded-full px-2.5 py-1"
+              style={{ background: `${theme.accent}22`, color: "#fff", border: `1px solid ${theme.accent}55` }}
+            >
               <Star size={11} className="fill-[#ffc93c] text-[#ffc93c]" /> Featured Agent
             </span>
             <h3 className="font-display font-extrabold text-white text-xl mt-2 leading-tight">
               {featured.name}
             </h3>
-            <p className="text-[#9bd42b] font-extrabold text-sm mt-0.5">+10% XP Bonus</p>
+            <p className="font-extrabold text-sm mt-0.5" style={{ color: theme.accent }}>
+              {rarity.label} • +{RARITY_BONUS[featured.rarity]}% XP Bonus
+            </p>
             <span className="mt-4 inline-flex items-center gap-2 bg-white text-[#0e8a98] font-extrabold text-sm rounded-full px-4 py-2 shadow-[0_3px_0_#cfe3e6]">
               <ShoppingBag size={15} /> Visit Shop
             </span>
           </div>
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center">
-            <ChevronRight size={18} />
-          </span>
-        </button>
+        </div>
 
         {/* ===== Agent Plus — premium (coming-soon placeholder) ===== */}
         <div

@@ -14,7 +14,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
-import { CHARACTERS, RARITY, RARITY_ORDER, ASSETS, type Character, type Rarity } from "@/lib/gameData";
+import { CHARACTERS, RARITY, RARITY_ORDER, ASSETS, SHOP_THEMES, RARITY_BONUS, type Character, type Rarity } from "@/lib/gameData";
 import { useGame } from "@/contexts/GameContext";
 import { ChunkyButton, Confetti } from "@/components/cyber/UI";
 import { Lock, Check, Award, Sparkles, Star } from "lucide-react";
@@ -35,8 +35,13 @@ export function CharacterShop({
     ownedCharacters,
     selectCharacter,
     unlockCharacter,
+    featuredId,
   } = useGame();
   const [burst, setBurst] = useState(false);
+
+  // The shop header + featured spotlight adapt to the currently featured agent.
+  const featured = CHARACTERS.find((c) => c.id === featuredId) ?? CHARACTERS[0];
+  const theme = SHOP_THEMES[featured.rarity];
 
   // Group characters by rarity, ordered common -> mythical
   const sections: { rarity: Rarity; title: string; sub: string; items: Character[] }[] =
@@ -80,11 +85,21 @@ export function CharacterShop({
         className="rounded-t-[1.8rem] border-t-4 border-[#15294d] bg-[#f4fafb] p-0 max-h-[88dvh] overflow-hidden sm:max-w-[460px] sm:mx-auto"
       >
         {burst && <Confetti />}
-        {/* Header */}
-        <div className="relative bg-gradient-to-br from-[#15294d] to-[#1c3766] px-5 pt-5 pb-4 text-white overflow-hidden">
-          <span className="absolute right-4 top-4 w-3 h-3 bg-[#9bd42b] rounded-[3px] rotate-12" />
-          <span className="absolute right-10 top-9 w-2.5 h-2.5 bg-[#17b8c9] rounded-[3px]" />
-          <span className="absolute right-2 top-12 w-2 h-2 bg-[#5fd6e3] rounded-[2px]" />
+        {/* Header — themed to the featured agent */}
+        <div
+          className="relative px-5 pt-5 pb-4 text-white overflow-hidden transition-all duration-300"
+          style={{ background: theme.header }}
+        >
+          <span className="absolute right-4 top-4 w-3 h-3 rounded-[3px] rotate-12" style={{ background: theme.accent }} />
+          <span className="absolute right-10 top-9 w-2.5 h-2.5 rounded-[3px]" style={{ background: theme.accent, opacity: 0.7 }} />
+          <span className="absolute right-2 top-12 w-2 h-2 rounded-[2px]" style={{ background: theme.accent, opacity: 0.5 }} />
+          {/* featured agent peeking in the header */}
+          <img
+            key={featured.id}
+            src={featured.img}
+            alt=""
+            className="absolute -right-3 -bottom-3 w-28 h-28 object-contain opacity-90 drop-shadow-[0_6px_12px_rgba(0,0,0,0.4)] pointer-events-none animate-rise-in"
+          />
           <SheetHeader className="space-y-1 text-left">
             <SheetTitle className="font-display font-extrabold text-2xl text-white flex items-center gap-2">
               <Sparkles className="text-[#ffc93c]" size={22} /> Character Shop
@@ -93,6 +108,14 @@ export function CharacterShop({
               Unlock new shield heroes with your Cyber Keys & Badges!
             </SheetDescription>
           </SheetHeader>
+          {/* featured spotlight chip */}
+          <div
+            className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-extrabold rounded-full px-2.5 py-1 max-w-[60%]"
+            style={{ background: `${theme.accent}26`, border: `1px solid ${theme.accent}55` }}
+          >
+            <Star size={11} className="fill-[#ffc93c] text-[#ffc93c]" />
+            <span className="truncate">Featured: {featured.name} • +{RARITY_BONUS[featured.rarity]}% XP</span>
+          </div>
           {/* wallet */}
           <div className="mt-3 flex gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 font-extrabold text-sm border border-white/15">

@@ -530,3 +530,74 @@ export function levelFromXp(xp: number) {
   const into = xp % 100;
   return { level, into, need: 100 };
 }
+
+/**
+ * Shop theming — the Character Shop header background and the Home "Featured Agent"
+ * card both adapt to the featured character's rarity, so the look changes as the
+ * featured hero rotates.
+ */
+export interface ShopTheme {
+  /** dark gradient for the Character Shop header */
+  header: string;
+  /** dark radial gradient for the Home featured-agent card */
+  card: string;
+  /** glow color behind the character */
+  glow: string;
+  /** small accent (chips, sparkles) */
+  accent: string;
+}
+
+export const SHOP_THEMES: Record<Rarity, ShopTheme> = {
+  common: {
+    header: "linear-gradient(135deg,#15294d,#1c3766)",
+    card: "radial-gradient(120% 140% at 85% 30%, #1c3357 0%, #0c1730 55%, #08101f 100%)",
+    glow: "rgba(23,184,201,0.35)",
+    accent: "#9bd42b",
+  },
+  rare: {
+    header: "linear-gradient(135deg,#06323a,#0e6b78)",
+    card: "radial-gradient(120% 140% at 85% 30%, #0e5b67 0%, #07303a 55%, #04181e 100%)",
+    glow: "rgba(95,214,227,0.45)",
+    accent: "#5fd6e3",
+  },
+  epic: {
+    header: "linear-gradient(135deg,#2a1457,#4a23a0)",
+    card: "radial-gradient(120% 140% at 85% 30%, #3d1f7a 0%, #21114a 55%, #120826 100%)",
+    glow: "rgba(160,90,240,0.5)",
+    accent: "#c3a6f0",
+  },
+  legendary: {
+    header: "linear-gradient(135deg,#4a3206,#8a6310)",
+    card: "radial-gradient(120% 140% at 85% 30%, #6e4f0e 0%, #3a2906 55%, #1e1503 100%)",
+    glow: "rgba(255,200,60,0.5)",
+    accent: "#ffd86b",
+  },
+  mythical: {
+    header: "linear-gradient(135deg,#3a0654,#7a14a6)",
+    card: "radial-gradient(120% 140% at 85% 30%, #5e0d8a 0%, #350650 55%, #1d0330 100%)",
+    glow: "rgba(224,139,255,0.55)",
+    accent: "#e08bff",
+  },
+};
+
+/** XP bonus shown for a featured character, scaled by rarity (fun flavor only). */
+export const RARITY_BONUS: Record<Rarity, number> = {
+  common: 5,
+  rare: 10,
+  epic: 15,
+  legendary: 20,
+  mythical: 25,
+};
+
+/** The pool of characters eligible to be "featured" (everything except free starters). */
+export const FEATURED_POOL: Character[] = CHARACTERS.filter((c) => c.cost > 0);
+
+/**
+ * Pick a featured character that rotates over time. Rotates roughly every few
+ * hours so the shop feels alive without changing on every render.
+ */
+export function getFeaturedCharacter(seed = Date.now()): Character {
+  const pool = FEATURED_POOL.length ? FEATURED_POOL : CHARACTERS;
+  const slot = Math.floor(seed / (1000 * 60 * 60 * 3)); // changes every 3 hours
+  return pool[slot % pool.length];
+}
