@@ -6,7 +6,7 @@
  *
  * Brand: teal #17b8c9, lime #9bd42b, navy #15294d, sun #ffc93c. Display font: Baloo 2.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Sheet,
   SheetContent,
@@ -17,7 +17,7 @@ import {
 import { CHARACTERS, RARITY, RARITY_ORDER, ASSETS, SHOP_THEMES, RARITY_BONUS, type Character, type Rarity } from "@/lib/gameData";
 import { useGame } from "@/contexts/GameContext";
 import { ChunkyButton, Confetti } from "@/components/cyber/UI";
-import { Lock, Check, Award, Sparkles, Star } from "lucide-react";
+import { Lock, Check, Award, Sparkles, Star, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -36,8 +36,16 @@ export function CharacterShop({
     selectCharacter,
     unlockCharacter,
     featuredId,
+    rotateFeatured,
   } = useGame();
   const [burst, setBurst] = useState(false);
+
+  // While the shop is open, the featured agent auto-rotates every 10 seconds.
+  useEffect(() => {
+    if (!open) return;
+    const id = setInterval(rotateFeatured, 10000);
+    return () => clearInterval(id);
+  }, [open, rotateFeatured]);
 
   // The shop header + featured spotlight adapt to the currently featured agent.
   const featured = CHARACTERS.find((c) => c.id === featuredId) ?? CHARACTERS[0];
@@ -82,9 +90,17 @@ export function CharacterShop({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="rounded-t-[1.8rem] border-t-4 border-[#15294d] bg-[#f4fafb] p-0 max-h-[88dvh] overflow-hidden sm:max-w-[460px] sm:mx-auto"
+        className="shop-sheet rounded-t-[1.8rem] border-t-4 border-[#15294d] bg-[#f4fafb] p-0 max-h-[88dvh] overflow-hidden sm:max-w-[460px] sm:mx-auto"
       >
         {burst && <Confetti />}
+        {/* Clear white close button */}
+        <button
+          onClick={() => onOpenChange(false)}
+          aria-label="Close shop"
+          className="absolute right-3 top-3 z-30 w-9 h-9 rounded-full bg-black/30 hover:bg-black/45 text-white flex items-center justify-center backdrop-blur-sm active:scale-95 transition"
+        >
+          <X size={20} strokeWidth={3} />
+        </button>
         {/* Header — themed to the featured agent */}
         <div
           className="relative px-5 pt-5 pb-4 text-white overflow-hidden transition-all duration-300"
@@ -93,13 +109,6 @@ export function CharacterShop({
           <span className="absolute right-4 top-4 w-3 h-3 rounded-[3px] rotate-12" style={{ background: theme.accent }} />
           <span className="absolute right-10 top-9 w-2.5 h-2.5 rounded-[3px]" style={{ background: theme.accent, opacity: 0.7 }} />
           <span className="absolute right-2 top-12 w-2 h-2 rounded-[2px]" style={{ background: theme.accent, opacity: 0.5 }} />
-          {/* featured agent peeking in the header */}
-          <img
-            key={featured.id}
-            src={featured.img}
-            alt=""
-            className="absolute -right-3 -bottom-3 w-28 h-28 object-contain opacity-90 drop-shadow-[0_6px_12px_rgba(0,0,0,0.4)] pointer-events-none animate-rise-in"
-          />
           <SheetHeader className="space-y-1 text-left">
             <SheetTitle className="font-display font-extrabold text-2xl text-white flex items-center gap-2">
               <Sparkles className="text-[#ffc93c]" size={22} /> Character Shop

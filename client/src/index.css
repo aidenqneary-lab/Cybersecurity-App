@@ -309,3 +309,9 @@
   .char-mythic::before,
   .char-mythic-shine { animation: none; }
 }
+
+
+/* Character Shop: hide the Sheet's default close button (we render a clearer white one) */
+.shop-sheet > [data-slot="sheet-close"] {
+  display: none;
+}
