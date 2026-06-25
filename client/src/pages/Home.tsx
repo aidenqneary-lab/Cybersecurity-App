@@ -126,11 +126,13 @@ export default function Home() {
             className="absolute inset-0 z-10"
             aria-label={`Open shop — featured ${featured.name}`}
           />
-          {/* character image — refreshed when the player returns to Home / closes the shop */}
+          {/* character image — refreshed when the player returns to Home / closes the shop.
+             Keyed by featuredId so it re-mounts and fades in smoothly on every change. */}
           <img
+            key={featured.id}
             src={featured.img}
             alt={featured.name}
-            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)] pointer-events-none"
+            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)] pointer-events-none animate-feature-fade"
           />
           <div className="relative z-20 max-w-[58%] pointer-events-none">
             {/* static label — stays visible through the transition */}
@@ -144,8 +146,8 @@ export default function Home() {
             >
               <Star size={11} className="fill-[#ffb300] text-[#ffb300]" /> Featured Agent
             </span>
-            {/* character name + rarity */}
-            <div>
+            {/* character name + rarity — keyed by featuredId so it fades in on each change */}
+            <div key={featured.id} className="animate-feature-fade">
               <h3 className="font-display font-extrabold text-xl mt-2 leading-tight" style={{ color: featInk }}>
                 {featured.name}
               </h3>

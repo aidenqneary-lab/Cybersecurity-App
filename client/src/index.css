@@ -235,10 +235,18 @@
 .animate-spin-slow { animation: spin-slow 10s linear infinite; }
 .animate-row-in { animation: row-in 0.5s var(--ease-out) both; }
 
+/* Smooth fade-in for the featured agent each time it changes (image + name). */
+@keyframes feature-fade {
+  0% { opacity: 0; transform: translateY(8px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-feature-fade { animation: feature-fade 0.5s var(--ease-out) both; }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-mascot-run, .animate-float-y, .animate-flicker, .animate-spin-slow {
     animation: none;
   }
+  .animate-feature-fade { animation: none; }
 }
 
 /* Hide scrollbars within the app shell for an app-like feel */

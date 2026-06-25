@@ -48,10 +48,10 @@ export const ASSETS = {
   charKnight: "/manus-storage/char-knight_t_a940dfa2.png",
   charCogsworth: "/manus-storage/char-cogsworth_t_33409bc6.png",
   // Angelic tier (rarest)
-  charSeraph: "/manus-storage/char-angel_5feb1b61.png",
-  charStarlight: "/manus-storage/char-yellow-star_1efeaaee.png",
-  charSovereign: "/manus-storage/char-king_6b4c620c.png",
-  charNeon: "/manus-storage/char-neon-cyber_b0b399e9.png",
+  charSeraph: "/manus-storage/char-angel_t_26316858.png",
+  charStarlight: "/manus-storage/char-yellow-star_t_1e138d54.png",
+  charSovereign: "/manus-storage/char-king_t_a1be386c.png",
+  charNeon: "/manus-storage/char-neon-cyber_t_83814fc9.png",
 };
 
 // ---- Character Shop ----
