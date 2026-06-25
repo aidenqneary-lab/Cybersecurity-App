@@ -32,8 +32,8 @@ export default function Login() {
       />
       <div className="absolute inset-0 bg-white/30" />
 
-      <div className="relative h-full flex flex-col px-6 pt-10 pb-8 app-scroll overflow-y-auto">
-        <div className="flex flex-col items-center">
+      <div className="relative h-full flex flex-col px-6 pt-16 pb-8 app-scroll overflow-y-auto">
+        <div className="flex flex-col items-center shrink-0">
           <img src={ASSETS.logo} alt="" className="w-16 h-16 animate-float-y" />
           <h1 className="mt-2 font-display font-extrabold text-2xl text-[#15294d]">
             CyberShield Academy
@@ -41,7 +41,7 @@ export default function Login() {
         </div>
 
         {/* Account type toggle */}
-        <div className="mt-6 grid grid-cols-2 gap-3">
+        <div className="mt-8 grid grid-cols-2 gap-3 shrink-0">
           <button
             onClick={() => setMode("kid")}
             className={cn(

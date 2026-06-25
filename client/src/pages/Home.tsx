@@ -41,35 +41,19 @@ export default function Home() {
   const [, navigate] = useLocation();
   const [shopOpen, setShopOpen] = useState(false);
 
-  // The featured agent no longer rotates on a timer. Instead it advances by one
-  // each time the player lands on Home (navigates away and returns) and each
-  // time the shop is closed. A ref guards against StrictMode double-mount.
-  const rotatedOnMount = useRef(false);
+  // The featured agent advances ONLY off-screen, so the player never watches the
+  // transition on Home: once when they leave Home (unmount) and once when they
+  // open the shop. By the time they return, the new hero is already in place.
+  const rotateRef = useRef(rotateFeatured);
+  rotateRef.current = rotateFeatured;
   useEffect(() => {
-    if (rotatedOnMount.current) return;
-    rotatedOnMount.current = true;
-    rotateFeatured();
-  }, [rotateFeatured]);
+    // rotate on unmount (i.e. when navigating away to another tab)
+    return () => rotateRef.current();
+  }, []);
 
-  // ---- Smooth cross-fade for the featured agent ----
-  // `displayId` lags behind the context `featuredId`. When they differ we fade
-  // the card content out, swap to the new agent at full transparency, then fade
-  // back in. CSS transitions (not keyframes) keep the motion interruptible and
-  // buttery even if the agent changes again mid-fade.
-  const [displayId, setDisplayId] = useState(featuredId);
-  const [visible, setVisible] = useState(true);
-  useEffect(() => {
-    if (featuredId === displayId) return;
-    setVisible(false); // start fade-out (whole card)
-    const t = setTimeout(() => {
-      setDisplayId(featuredId); // swap while fully invisible — unseen by the user
-      setVisible(true); // fade the new agent back in
-    }, 380);
-    return () => clearTimeout(t);
-  }, [featuredId, displayId]);
-
-  // Featured agent (cross-fade source) — rarity drives the card's color theme.
-  const featured = CHARACTERS.find((c) => c.id === displayId) ?? CHARACTERS[0];
+  // No cross-fade: the swap happens while Home is unmounted / behind the shop
+  // overlay, so we render the current featured agent directly.
+  const featured = CHARACTERS.find((c) => c.id === featuredId) ?? CHARACTERS[0];
   const theme = SHOP_THEMES[featured.rarity];
   const rarity = RARITY[featured.rarity];
   // The Angelic theme uses a light/shiny-gold card, so text must be dark to stay readable.
@@ -175,11 +159,11 @@ export default function Home() {
         </div>
 
         {/* ===== Character Shop — Featured Agent ===== */}
-        {/* The entire card fades out as one unit, the agent is swapped while fully
-            invisible (unseen), then the card fades back in. ~380ms each way. */}
+        {/* The featured agent only changes off-screen (on leaving Home or opening
+            the shop), so the card simply renders the current hero — no fade. */}
         <div
-          className="w-full text-left rounded-3xl p-5 relative overflow-hidden animate-rise-in transition-opacity duration-[380ms] ease-in-out"
-          style={{ background: theme.card, opacity: visible ? 1 : 0 }}
+          className="w-full text-left rounded-3xl p-5 relative overflow-hidden animate-rise-in transition-[background] duration-[450ms] ease-out"
+          style={{ background: theme.card }}
         >
           {/* glow ring behind the character (themed) */}
           <div
@@ -294,9 +278,10 @@ export default function Home() {
       <CharacterShop
         open={shopOpen}
         onOpenChange={(next) => {
-          // When the shop closes, advance to a fresh featured agent so the
-          // player returns to find a new hero on the card.
-          if (!next && shopOpen) rotateFeatured();
+          // When the shop OPENS, advance to a fresh featured agent. The card is
+          // already covered by the shop overlay, so the change is unseen — the
+          // player simply finds a new hero on the card after closing the shop.
+          if (next && !shopOpen) rotateFeatured();
           setShopOpen(next);
         }}
       />
