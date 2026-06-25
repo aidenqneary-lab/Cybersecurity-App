@@ -661,3 +661,241 @@ export function getFeaturedCharacter(seed = Date.now()): Character {
   const slot = Math.floor(seed / (1000 * 60 * 60 * 3)); // changes every 3 hours
   return pool[slot % pool.length];
 }
+
+
+/* ============================================================
+ * SHIELD LEAGUES — ranked competitive ladder
+ * 10 leagues from Bronze (entry) to Ultimate (top). Each week the
+ * leaderboard resets: the top players promote up a league, the bottom
+ * players demote down a league.
+ * ========================================================== */
+
+export interface League {
+  id: string;
+  name: string;
+  tagline: string;
+  logo: string; // shield emblem image
+  /** primary brand color for the league */
+  color: string;
+  /** lighter accent used for glows/highlights */
+  glow: string;
+  /** deep background base color for the themed animation */
+  bgFrom: string;
+  bgTo: string;
+  /** cyber-themed animation style for the backdrop */
+  bgStyle:
+    | "circuit"
+    | "bricks"
+    | "lock"
+    | "radar"
+    | "binary"
+    | "hood"
+    | "bug"
+    | "crown"
+    | "fingerprint"
+    | "terminal";
+}
+
+export const LEAGUES: League[] = [
+  {
+    id: "bronze",
+    name: "Bronze League",
+    tagline: "Every journey starts here.",
+    logo: "/manus-storage/league-bronze_64afa484.png",
+    color: "#c87f3a",
+    glow: "#f0a958",
+    bgFrom: "#1c1108",
+    bgTo: "#3a2410",
+    bgStyle: "circuit",
+  },
+  {
+    id: "silver",
+    name: "Silver League",
+    tagline: "Build your defenses. Strengthen your skills.",
+    logo: "/manus-storage/league-silver_cc37d185.png",
+    color: "#aab8c6",
+    glow: "#dce6f0",
+    bgFrom: "#10161d",
+    bgTo: "#2a3642",
+    bgStyle: "bricks",
+  },
+  {
+    id: "gold",
+    name: "Gold League",
+    tagline: "Stronger strategies. Higher stakes.",
+    logo: "/manus-storage/league-gold_cf5c76d4.png",
+    color: "#f3b81f",
+    glow: "#ffd95e",
+    bgFrom: "#1c1604",
+    bgTo: "#3d300a",
+    bgStyle: "lock",
+  },
+  {
+    id: "platinum",
+    name: "Platinum League",
+    tagline: "Elite performance. Unstoppable progress.",
+    logo: "/manus-storage/league-platinum_55c23527.png",
+    color: "#34c6c6",
+    glow: "#7defe8",
+    bgFrom: "#041818",
+    bgTo: "#0b3636",
+    bgStyle: "radar",
+  },
+  {
+    id: "diamond",
+    name: "Diamond League",
+    tagline: "Precision. Intelligence. Top of the network.",
+    logo: "/manus-storage/league-diamond_13ee31fd.png",
+    color: "#3b82f6",
+    glow: "#7eb6ff",
+    bgFrom: "#060f24",
+    bgTo: "#0f2350",
+    bgStyle: "binary",
+  },
+  {
+    id: "master",
+    name: "Master League",
+    tagline: "Master the system. Lead with expertise.",
+    logo: "/manus-storage/league-master_482937d0.png",
+    color: "#9a5cf6",
+    glow: "#c79bff",
+    bgFrom: "#120829",
+    bgTo: "#291050",
+    bgStyle: "hood",
+  },
+  {
+    id: "grandmaster",
+    name: "Grandmaster League",
+    tagline: "Outthink. Outmaneuver. Outsecure.",
+    logo: "/manus-storage/league-grandmaster_68f8ab5b.png",
+    color: "#ef3e3e",
+    glow: "#ff7d7d",
+    bgFrom: "#1f0606",
+    bgTo: "#451010",
+    bgStyle: "bug",
+  },
+  {
+    id: "champion",
+    name: "Champion League",
+    tagline: "The best of the best. Champions defend.",
+    logo: "/manus-storage/league-champion_1f6a5031.png",
+    color: "#22a7f1",
+    glow: "#7fd0ff",
+    bgFrom: "#041423",
+    bgTo: "#0b2f4f",
+    bgStyle: "crown",
+  },
+  {
+    id: "legend",
+    name: "Legend League",
+    tagline: "Rare. Skilled. Respected by all.",
+    logo: "/manus-storage/league-legend_19dae0da.png",
+    color: "#b14bf0",
+    glow: "#e29bff",
+    bgFrom: "#160826",
+    bgTo: "#34114f",
+    bgStyle: "fingerprint",
+  },
+  {
+    id: "ultimate",
+    name: "Ultimate League",
+    tagline: "Above the system. Only the elite.",
+    logo: "/manus-storage/league-ultimate_ca7e316f.png",
+    color: "#f5c518",
+    glow: "#ffe680",
+    bgFrom: "#16130a",
+    bgTo: "#1d1a0d",
+    bgStyle: "terminal",
+  },
+];
+
+/** Number of players who promote (top) / demote (bottom) each weekly reset. */
+export const PROMOTE_COUNT = 5;
+export const DEMOTE_COUNT = 5;
+
+export interface LeagueRanker {
+  rank: number;
+  name: string;
+  xp: number;
+  avatar: string;
+  isMe?: boolean;
+}
+
+const RANK_NAMES = [
+  "PixelNinja", "CaptainByte", "LunaCode", "ZapDragon", "MintFox",
+  "SkyWolf", "BsubZero", "NeonHawk", "GlitchCat", "VaultRaven",
+  "CipherOwl", "TurboLynx", "EchoViper", "QuartzFox", "BinaryBear",
+  "DataDingo", "RogueWren", "PatchPanda",
+];
+
+const RANK_AVATARS = [
+  ASSETS.charScout, ASSETS.charChampion, ASSETS.charSleuth, ASSETS.charCape,
+  ASSETS.charPointer, ASSETS.charBackpack, ASSETS.charDj, ASSETS.charBinary,
+  ASSETS.charCash, ASSETS.charBlaze, ASSETS.charRecon, ASSETS.charMecha,
+  ASSETS.charGolden, ASSETS.charSage, ASSETS.charKnight, ASSETS.charCogsworth,
+];
+
+/** Simple deterministic PRNG so each league roster is stable per week. */
+function seeded(seed: number) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+
+/**
+ * Build a 18-agent leaderboard for a given league.
+ * Higher leagues have higher baseline XP. The player ("You") is injected at a
+ * position derived from their XP so promotion/demotion zones are demonstrable.
+ * `myXp` and `myAvatar` describe the current player; `myName` their agent name.
+ */
+export function buildLeagueBoard(
+  leagueIndex: number,
+  opts: { myXp: number; myName: string; myAvatar: string; isCurrent: boolean },
+): LeagueRanker[] {
+  const rng = seeded((leagueIndex + 1) * 9973);
+  const base = 400 + leagueIndex * 650; // baseline XP grows per league
+  const spread = 520;
+
+  // 17 simulated agents
+  const bots: LeagueRanker[] = [];
+  for (let i = 0; i < 17; i++) {
+    const xp = Math.round(base + rng() * spread + (16 - i) * 28);
+    bots.push({
+      rank: 0,
+      name: RANK_NAMES[i % RANK_NAMES.length],
+      xp: Math.max(60, xp),
+      avatar: RANK_AVATARS[i % RANK_AVATARS.length],
+    });
+  }
+
+  // The player: real XP if this is their current league, otherwise a
+  // representative mid-pack XP so other leagues still preview sensibly.
+  const meXp = opts.isCurrent
+    ? opts.myXp
+    : Math.round(base + spread * 0.45);
+  bots.push({
+    rank: 0,
+    name: opts.myName,
+    xp: meXp,
+    avatar: opts.myAvatar,
+    isMe: true,
+  });
+
+  return bots
+    .sort((a, b) => b.xp - a.xp)
+    .map((e, i) => ({ ...e, rank: i + 1 }));
+}
+
+/** Milliseconds until the next weekly reset (Monday 00:00 UTC). */
+export function msUntilWeeklyReset(now = Date.now()): number {
+  const d = new Date(now);
+  const day = d.getUTCDay(); // 0 Sun .. 6 Sat
+  const daysUntilMon = (8 - day) % 7 || 7;
+  const next = Date.UTC(
+    d.getUTCFullYear(),
+    d.getUTCMonth(),
+    d.getUTCDate() + daysUntilMon,
+    0, 0, 0, 0,
+  );
+  return next - now;
+}

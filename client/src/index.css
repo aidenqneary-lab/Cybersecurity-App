@@ -349,3 +349,66 @@
 .shop-sheet > [data-slot="sheet-close"] {
   display: none;
 }
+
+
+/* ============================================================
+ * SHIELD LEAGUES — animated cyber backgrounds
+ * The leaderboard rows keep the standard app design; only the backdrop
+ * behind them changes per league. All motion is GPU-friendly (transform/
+ * opacity) and disabled under prefers-reduced-motion.
+ * ========================================================== */
+
+.league-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.league-bg > * { position: absolute; }
+
+/* Drifting circuit / grid lines */
+@keyframes league-pan {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-80px, -80px, 0); }
+}
+/* Slow radar sweep */
+@keyframes league-sweep {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+/* Falling binary / data rain */
+@keyframes league-rain {
+  0% { transform: translateY(-30%); }
+  100% { transform: translateY(30%); }
+}
+/* Soft pulsing glow */
+@keyframes league-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.06); }
+}
+/* Floating motes */
+@keyframes league-float {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50% { transform: translateY(-22px) translateX(10px); }
+}
+/* Scanline drift for terminal */
+@keyframes league-scan {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(40px); }
+}
+
+.league-anim-pan { animation: league-pan 14s linear infinite; }
+.league-anim-sweep { animation: league-sweep 6s linear infinite; transform-origin: center; }
+.league-anim-rain { animation: league-rain 9s linear infinite; }
+.league-anim-pulse { animation: league-pulse 4.5s ease-in-out infinite; }
+.league-anim-float { animation: league-float 7s ease-in-out infinite; }
+.league-anim-scan { animation: league-scan 5s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .league-anim-pan,
+  .league-anim-sweep,
+  .league-anim-rain,
+  .league-anim-pulse,
+  .league-anim-float,
+  .league-anim-scan { animation: none; }
+}
