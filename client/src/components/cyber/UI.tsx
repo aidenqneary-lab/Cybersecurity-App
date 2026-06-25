@@ -126,21 +126,26 @@ export function MascotBubble({
   src,
   text,
   size = 84,
+  hideImage = false,
 }: {
   src: string;
   text: ReactNode;
   size?: number;
+  /** Hide the mascot agent image (keep just the speech bubble) for a specific page. */
+  hideImage?: boolean;
 }) {
   return (
     <div className="flex items-end gap-2">
-      <img
-        src={src}
-        alt="Bolt the mascot"
-        width={size}
-        height={size}
-        className="shrink-0 drop-shadow-[0_6px_8px_rgba(21,41,77,0.18)] animate-float-y"
-        style={{ width: size, height: size }}
-      />
+      {!hideImage && (
+        <img
+          src={src}
+          alt="Bolt the mascot"
+          width={size}
+          height={size}
+          className="shrink-0 drop-shadow-[0_6px_8px_rgba(21,41,77,0.18)] animate-float-y"
+          style={{ width: size, height: size }}
+        />
+      )}
       <div className="relative card-chunky px-4 py-3 text-sm font-bold text-[#15294d] mb-3">
         <span
           className="absolute -left-2 bottom-3 w-4 h-4 bg-white border-l-2 border-b-2 border-[#dce7ea] rotate-45"

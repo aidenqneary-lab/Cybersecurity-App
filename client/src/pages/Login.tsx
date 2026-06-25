@@ -44,6 +44,7 @@ export default function Login() {
           <MascotBubble
             src={ASSETS.mascotWave}
             size={72}
+            hideImage
             text={
               mode === "kid"
                 ? "Hi Agent! What should I call you?"
