@@ -60,11 +60,11 @@ export default function Home() {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     if (featuredId === displayId) return;
-    setVisible(false); // start fade-out
+    setVisible(false); // start fade-out (whole card)
     const t = setTimeout(() => {
-      setDisplayId(featuredId); // swap while invisible
-      setVisible(true); // fade the new agent in
-    }, 320);
+      setDisplayId(featuredId); // swap while fully invisible — unseen by the user
+      setVisible(true); // fade the new agent back in
+    }, 380);
     return () => clearTimeout(t);
   }, [featuredId, displayId]);
 
@@ -175,9 +175,11 @@ export default function Home() {
         </div>
 
         {/* ===== Character Shop — Featured Agent ===== */}
+        {/* The entire card fades out as one unit, the agent is swapped while fully
+            invisible (unseen), then the card fades back in. ~380ms each way. */}
         <div
-          className="w-full text-left rounded-3xl p-5 relative overflow-hidden animate-rise-in transition-[background] duration-[450ms] ease-out"
-          style={{ background: theme.card }}
+          className="w-full text-left rounded-3xl p-5 relative overflow-hidden animate-rise-in transition-opacity duration-[380ms] ease-in-out"
+          style={{ background: theme.card, opacity: visible ? 1 : 0 }}
         >
           {/* glow ring behind the character (themed) */}
           <div
@@ -190,15 +192,11 @@ export default function Home() {
             className="absolute inset-0 z-10"
             aria-label={`Open shop — featured ${featured.name}`}
           />
-          {/* character image — cross-fades smoothly whenever the featured agent changes */}
+          {/* character image — part of the whole-card fade */}
           <img
             src={featured.img}
             alt={featured.name}
-            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)] pointer-events-none transition-all duration-[320ms] ease-out"
-            style={{
-              opacity: visible ? 1 : 0,
-              transform: visible ? "translateY(0) scale(1)" : "translateY(6px) scale(0.96)",
-            }}
+            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)] pointer-events-none"
           />
           <div className="relative z-20 max-w-[58%] pointer-events-none">
             {/* static label — stays visible through the transition */}
@@ -212,11 +210,8 @@ export default function Home() {
             >
               <Star size={11} className="fill-[#ffb300] text-[#ffb300]" /> Featured Agent
             </span>
-            {/* character name + rarity — cross-fades in sync with the image */}
-            <div
-              className="transition-opacity duration-[320ms] ease-out"
-              style={{ opacity: visible ? 1 : 0 }}
-            >
+            {/* character name + rarity — part of the whole-card fade */}
+            <div>
               <h3 className="font-display font-extrabold text-xl mt-2 leading-tight" style={{ color: featInk }}>
                 {featured.name}
               </h3>
