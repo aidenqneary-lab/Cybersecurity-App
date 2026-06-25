@@ -27,15 +27,23 @@ import {
 } from "lucide-react";
 
 export default function Home() {
-  const { name, gems, streak, hearts, featuredId, rotateFeatured } = useGame();
+  const {
+    name,
+    gems,
+    streak,
+    hearts,
+    featuredId,
+    rotateFeatured,
+    selectedCharacter,
+    characterImg,
+    level,
+  } = useGame();
   const [, navigate] = useLocation();
   const [shopOpen, setShopOpen] = useState(false);
 
   // The featured agent no longer rotates on a timer. Instead it advances by one
   // each time the player lands on Home (navigates away and returns) and each
-  // time the shop is closed. Because the swap happens while the card is
-  // off-screen, there is no on-screen cross-fade to manage — the player simply
-  // returns to find a fresh agent. A ref guards against StrictMode double-mount.
+  // time the shop is closed. A ref guards against StrictMode double-mount.
   const rotatedOnMount = useRef(false);
   useEffect(() => {
     if (rotatedOnMount.current) return;
@@ -43,14 +51,33 @@ export default function Home() {
     rotateFeatured();
   }, [rotateFeatured]);
 
-  // Featured agent rotates through the premium roster (shared via context so the
-  // shop opens themed to match). Its rarity drives the card's color theme.
-  const featured = CHARACTERS.find((c) => c.id === featuredId) ?? CHARACTERS[0];
+  // ---- Smooth cross-fade for the featured agent ----
+  // `displayId` lags behind the context `featuredId`. When they differ we fade
+  // the card content out, swap to the new agent at full transparency, then fade
+  // back in. CSS transitions (not keyframes) keep the motion interruptible and
+  // buttery even if the agent changes again mid-fade.
+  const [displayId, setDisplayId] = useState(featuredId);
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    if (featuredId === displayId) return;
+    setVisible(false); // start fade-out
+    const t = setTimeout(() => {
+      setDisplayId(featuredId); // swap while invisible
+      setVisible(true); // fade the new agent in
+    }, 320);
+    return () => clearTimeout(t);
+  }, [featuredId, displayId]);
+
+  // Featured agent (cross-fade source) — rarity drives the card's color theme.
+  const featured = CHARACTERS.find((c) => c.id === displayId) ?? CHARACTERS[0];
   const theme = SHOP_THEMES[featured.rarity];
   const rarity = RARITY[featured.rarity];
   // The Angelic theme uses a light/shiny-gold card, so text must be dark to stay readable.
   const isLightTheme = featured.rarity === "angelic";
   const featInk = isLightTheme ? "#5a3d00" : "#ffffff";
+
+  // ---- Personalized greeting from the player's currently selected hero ----
+  const myHero = CHARACTERS.find((c) => c.id === selectedCharacter) ?? CHARACTERS[0];
 
   return (
     <AppLayout>
@@ -85,6 +112,43 @@ export default function Home() {
       </div>
 
       <div className="px-5 pt-1 space-y-4 pb-4">
+        {/* ===== Personalized hero greeting ===== */}
+        {/* Shows the player's currently equipped hero "talking" to them with its
+            own catchphrase, plus the player's level. Updates whenever the player
+            equips a different hero in the shop. */}
+        <div className="flex items-center gap-3 animate-rise-in">
+          <div className="relative shrink-0">
+            <div
+              className="w-16 h-16 rounded-2xl grid place-items-center"
+              style={{ background: "linear-gradient(135deg,#e9fbff,#d3f3f8)", boxShadow: "0 4px 0 #bfe7ee" }}
+            >
+              <img
+                key={myHero.id}
+                src={characterImg}
+                alt={myHero.name}
+                className="w-14 h-14 object-contain drop-shadow-[0_3px_6px_rgba(0,0,0,0.25)] animate-feature-fade"
+              />
+            </div>
+            {/* level badge */}
+            <span className="absolute -bottom-1.5 -right-1.5 inline-flex items-center gap-0.5 text-[10px] font-extrabold text-white bg-[#9bd42b] rounded-full pl-1 pr-1.5 py-0.5 shadow-[0_2px_0_#6f9e16] border-2 border-white">
+              <Star size={9} className="fill-white text-white" />Lv {level}
+            </span>
+          </div>
+          {/* speech bubble greeting */}
+          <div className="relative flex-1 bg-white rounded-2xl rounded-tl-sm px-4 py-3 shadow-[0_3px_0_#e2ecef]">
+            <span
+              className="absolute -left-1.5 top-4 w-3 h-3 bg-white rotate-45"
+              style={{ boxShadow: "-2px 2px 0 #e2ecef" }}
+            />
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#9bd42b] leading-none">
+              {myHero.name} • Level {level}
+            </p>
+            <p key={myHero.id} className="font-display font-extrabold text-[#15294d] text-[15px] leading-snug mt-1 animate-feature-fade">
+              {myHero.catchphrase}
+            </p>
+          </div>
+        </div>
+
         {/* ===== Daily Mission card ===== */}
         <div
           className="rounded-3xl p-5 text-white relative overflow-hidden animate-rise-in"
@@ -126,13 +190,15 @@ export default function Home() {
             className="absolute inset-0 z-10"
             aria-label={`Open shop — featured ${featured.name}`}
           />
-          {/* character image — refreshed when the player returns to Home / closes the shop.
-             Keyed by featuredId so it re-mounts and fades in smoothly on every change. */}
+          {/* character image — cross-fades smoothly whenever the featured agent changes */}
           <img
-            key={featured.id}
             src={featured.img}
             alt={featured.name}
-            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)] pointer-events-none animate-feature-fade"
+            className="absolute right-2 bottom-0 w-36 h-36 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)] pointer-events-none transition-all duration-[320ms] ease-out"
+            style={{
+              opacity: visible ? 1 : 0,
+              transform: visible ? "translateY(0) scale(1)" : "translateY(6px) scale(0.96)",
+            }}
           />
           <div className="relative z-20 max-w-[58%] pointer-events-none">
             {/* static label — stays visible through the transition */}
@@ -146,8 +212,11 @@ export default function Home() {
             >
               <Star size={11} className="fill-[#ffb300] text-[#ffb300]" /> Featured Agent
             </span>
-            {/* character name + rarity — keyed by featuredId so it fades in on each change */}
-            <div key={featured.id} className="animate-feature-fade">
+            {/* character name + rarity — cross-fades in sync with the image */}
+            <div
+              className="transition-opacity duration-[320ms] ease-out"
+              style={{ opacity: visible ? 1 : 0 }}
+            >
               <h3 className="font-display font-extrabold text-xl mt-2 leading-tight" style={{ color: featInk }}>
                 {featured.name}
               </h3>
