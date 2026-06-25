@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { ASSETS, CHARACTERS } from "@/lib/gameData";
-import { PhoneShell, ChunkyButton, MascotBubble } from "@/components/cyber/UI";
+import { PhoneShell, ChunkyButton } from "@/components/cyber/UI";
 import { useGame } from "@/contexts/GameContext";
 import { ShieldCheck, UserRound, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -40,21 +40,8 @@ export default function Login() {
           </h1>
         </div>
 
-        <div className="mt-4">
-          <MascotBubble
-            src={ASSETS.mascotWave}
-            size={72}
-            hideImage
-            text={
-              mode === "kid"
-                ? "Hi Agent! What should I call you?"
-                : "Welcome! Sign in to check your child's progress."
-            }
-          />
-        </div>
-
         {/* Account type toggle */}
-        <div className="mt-2 grid grid-cols-2 gap-3">
+        <div className="mt-6 grid grid-cols-2 gap-3">
           <button
             onClick={() => setMode("kid")}
             className={cn(
