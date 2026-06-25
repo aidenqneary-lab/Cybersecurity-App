@@ -48,6 +48,9 @@ export default function Home() {
   const featured = CHARACTERS.find((c) => c.id === featuredId) ?? CHARACTERS[0];
   const theme = SHOP_THEMES[featured.rarity];
   const rarity = RARITY[featured.rarity];
+  // The Angelic theme uses a light/shiny-gold card, so text must be dark to stay readable.
+  const isLightTheme = featured.rarity === "angelic";
+  const featInk = isLightTheme ? "#5a3d00" : "#ffffff";
 
   return (
     <AppLayout>
@@ -137,13 +140,13 @@ export default function Home() {
             {/* static label — stays visible through the transition */}
             <span
               className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-extrabold rounded-full px-2.5 py-1 transition-colors duration-[450ms] ease-out"
-              style={{ background: `${theme.accent}22`, color: "#fff", border: `1px solid ${theme.accent}55` }}
+              style={{ background: isLightTheme ? "rgba(90,61,0,0.12)" : `${theme.accent}22`, color: featInk, border: `1px solid ${isLightTheme ? "rgba(90,61,0,0.35)" : `${theme.accent}55`}` }}
             >
-              <Star size={11} className="fill-[#ffc93c] text-[#ffc93c]" /> Featured Agent
+              <Star size={11} className="fill-[#ffb300] text-[#ffb300]" /> Featured Agent
             </span>
             {/* character name + rarity */}
             <div>
-              <h3 className="font-display font-extrabold text-white text-xl mt-2 leading-tight">
+              <h3 className="font-display font-extrabold text-xl mt-2 leading-tight" style={{ color: featInk }}>
                 {featured.name}
               </h3>
               <p className="font-extrabold text-sm mt-0.5" style={{ color: theme.accent }}>
@@ -151,7 +154,14 @@ export default function Home() {
               </p>
             </div>
             {/* static CTA — stays visible through the transition */}
-            <span className="mt-4 inline-flex items-center gap-2 bg-white text-[#0e8a98] font-extrabold text-sm rounded-full px-4 py-2 shadow-[0_3px_0_#cfe3e6]">
+            <span
+              className="mt-4 inline-flex items-center gap-2 font-extrabold text-sm rounded-full px-4 py-2"
+              style={
+                isLightTheme
+                  ? { background: "#5a3d00", color: "#fff7d6", boxShadow: "0 3px 0 #3d2900" }
+                  : { background: "#fff", color: "#0e8a98", boxShadow: "0 3px 0 #cfe3e6" }
+              }
+            >
               <ShoppingBag size={15} /> Visit Shop
             </span>
           </div>

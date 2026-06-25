@@ -46,9 +46,11 @@ export function CharacterShop({
       sub:
         rarity === "common"
           ? "Free for every agent"
-          : rarity === "mythical"
-            ? "The rarest hero of all — only true legends earn this!"
-            : "Earn Keys & Badges to claim these",
+          : rarity === "angelic"
+            ? "The rarest heroes of all — only true legends earn these!"
+            : rarity === "mythical"
+              ? "Incredibly rare — for the most dedicated agents!"
+              : "Earn Keys & Badges to claim these",
       items: CHARACTERS.filter((c) => c.rarity === rarity),
     })).filter((s) => s.items.length > 0);
 
@@ -124,6 +126,8 @@ export function CharacterShop({
                 icon={
                   s.rarity === "common" ? (
                     <Star size={13} className="text-[#9bd42b] fill-[#9bd42b]" />
+                  ) : s.rarity === "angelic" ? (
+                    <Sparkles size={13} className="text-[#e0a800] fill-[#ffd24d]" />
                   ) : s.rarity === "mythical" ? (
                     <Sparkles size={13} className="text-[#a01ad6]" />
                   ) : (
@@ -163,24 +167,34 @@ export function CharacterShop({
     const isSelected = selectedCharacter === c.id;
     const isFree = c.cost === 0;
     const isMythical = c.rarity === "mythical";
+    const isAngelic = c.rarity === "angelic";
+    const isPremium = isMythical || isAngelic;
     const affordable = c.currency === "keys" ? gems >= c.cost : badgeCount >= c.cost;
 
     return (
       <div
         className={cn(
           "relative rounded-2xl p-3 flex flex-col items-center text-center border-2 transition-transform overflow-hidden",
-          isSelected ? "border-[#9bd42b]" : isMythical ? "border-[#e08bff]" : "border-[#e4edf0]",
-          isMythical ? "char-mythic" : "bg-white",
+          isSelected
+            ? "border-[#9bd42b]"
+            : isAngelic
+              ? "border-[#ffcf3a]"
+              : isMythical
+                ? "border-[#e08bff]"
+                : "border-[#e4edf0]",
+          isAngelic ? "char-angelic" : isMythical ? "char-mythic" : "bg-white",
         )}
         style={{
           boxShadow: isSelected
             ? "0 4px 0 #76a716"
-            : isMythical
-              ? "0 4px 0 #c46be0"
-              : "0 4px 0 #dce7ea",
+            : isAngelic
+              ? "0 4px 0 #e0a800"
+              : isMythical
+                ? "0 4px 0 #c46be0"
+                : "0 4px 0 #dce7ea",
         }}
       >
-        {isMythical && <span className="char-mythic-shine" aria-hidden />}
+        {isPremium && <span className="char-mythic-shine" aria-hidden />}
         <span
           className="absolute left-2 top-2 text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-full border"
           style={{ color: r.color, background: r.bg, borderColor: r.border }}

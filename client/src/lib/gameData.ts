@@ -47,10 +47,15 @@ export const ASSETS = {
   charSage: "/manus-storage/char-sage_t_da4cccda.png",
   charKnight: "/manus-storage/char-knight_t_a940dfa2.png",
   charCogsworth: "/manus-storage/char-cogsworth_t_33409bc6.png",
+  // Angelic tier (rarest)
+  charSeraph: "/manus-storage/char-angel_5feb1b61.png",
+  charStarlight: "/manus-storage/char-yellow-star_1efeaaee.png",
+  charSovereign: "/manus-storage/char-king_6b4c620c.png",
+  charNeon: "/manus-storage/char-neon-cyber_b0b399e9.png",
 };
 
 // ---- Character Shop ----
-export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical";
+export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical" | "angelic";
 
 // Rarity order for grouping/sorting in the shop (low -> high)
 export const RARITY_ORDER: Rarity[] = [
@@ -59,6 +64,7 @@ export const RARITY_ORDER: Rarity[] = [
   "epic",
   "legendary",
   "mythical",
+  "angelic",
 ];
 
 export interface Character {
@@ -82,6 +88,7 @@ export const RARITY: Record<
   epic: { label: "Epic", color: "#7a3ad6", bg: "#efe6ff", border: "#c3a6f0" },
   legendary: { label: "Legendary", color: "#b07700", bg: "#fff4d6", border: "#ffd86b" },
   mythical: { label: "Mythical", color: "#a01ad6", bg: "#f7e6ff", border: "#e08bff" },
+  angelic: { label: "Angelic", color: "#a8770a", bg: "#fff7d6", border: "#ffd24d" },
 };
 
 // Common starters are all FREE and owned by default; rarer ones must be unlocked.
@@ -271,6 +278,51 @@ export const CHARACTERS: Character[] = [
     catchphrase: "Tick-tock! Time to outsmart every cyber trick! 🎩",
     rarity: "mythical",
     cost: 10,
+    currency: "badges",
+    owned: false,
+  },
+  // ===== Angelic tier — the rarest heroes of all =====
+  {
+    id: "seraph",
+    name: "Seraph the Divine",
+    img: ASSETS.charSeraph,
+    desc: "A haloed guardian angel with glowing wings. Blesses every agent with pure protection!",
+    catchphrase: "By the light, your data is safe with me! \u2728",
+    rarity: "angelic",
+    cost: 15,
+    currency: "badges",
+    owned: false,
+  },
+  {
+    id: "starlight",
+    name: "Starlight Sentinel",
+    img: ASSETS.charStarlight,
+    desc: "A radiant golden star-hero that shines through any darkness. Hope itself, suited up!",
+    catchphrase: "Shine bright, Agent \u2014 no threat dims our light! \u2b50",
+    rarity: "angelic",
+    cost: 18,
+    currency: "badges",
+    owned: false,
+  },
+  {
+    id: "sovereign",
+    name: "King Sovereign",
+    img: ASSETS.charSovereign,
+    desc: "A crowned royal defender draped in a regal cape. Rules the cyber realm with honor!",
+    catchphrase: "Long live safe browsing \u2014 the kingdom is secure! \ud83d\udc51",
+    rarity: "angelic",
+    cost: 20,
+    currency: "badges",
+    owned: false,
+  },
+  {
+    id: "neon",
+    name: "Neon Overdrive",
+    img: ASSETS.charNeon,
+    desc: "A glowing cyber-tech hero wired with neon circuits. Detects threats in pure overdrive!",
+    catchphrase: "Powering up \u2014 every byte locked and loaded! \u26a1",
+    rarity: "angelic",
+    cost: 22,
     currency: "badges",
     owned: false,
   },
@@ -578,6 +630,13 @@ export const SHOP_THEMES: Record<Rarity, ShopTheme> = {
     glow: "rgba(224,139,255,0.55)",
     accent: "#e08bff",
   },
+  // Angelic — shiny golden-yellow, the rarest tier of all.
+  angelic: {
+    header: "linear-gradient(135deg,#b8860b,#ffd24d 55%,#fff3b0)",
+    card: "radial-gradient(120% 140% at 85% 28%, #ffe48a 0%, #f3b716 45%, #b8810a 100%)",
+    glow: "rgba(255,231,120,0.75)",
+    accent: "#7a5300",
+  },
 };
 
 /** XP bonus shown for a featured character, scaled by rarity (fun flavor only). */
@@ -587,6 +646,7 @@ export const RARITY_BONUS: Record<Rarity, number> = {
   epic: 15,
   legendary: 20,
   mythical: 25,
+  angelic: 30,
 };
 
 /** The pool of characters eligible to be "featured" (everything except free starters). */
