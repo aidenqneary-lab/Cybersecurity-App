@@ -1,0 +1,398 @@
+{
+  "description": "Exact original PNG/WebP artwork exported from the app; no resizing, recompression, or background changes.",
+  "assetCount": 47,
+  "assets": [
+    {
+      "key": "bgCyber",
+      "path": "assets/images/ui/bg-cyber.webp",
+      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/bg-cyber-ZiaiLmrPYGRJnsMWWSsSyv.webp",
+      "bytes": 131878,
+      "sha256": "169589402dfd9d380761037021410a300d35b140163e1c1de486deb0008020ad"
+    },
+    {
+      "key": "bgLogin",
+      "path": "assets/images/ui/bg-login.webp",
+      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/bg-login-L6taRyZrJoKpJ7yCGcRCT9.webp",
+      "bytes": 26210,
+      "sha256": "0c3263a728caabf725bd17c1f3df2a760f1a13794938369e5ce262df9c8b2f84"
+    },
+    {
+      "key": "bgSpy",
+      "path": "assets/images/ui/bg-spy.webp",
+      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/bg-spy-jUWSRr4HwQUN4tLXP7wuKw.webp",
+      "bytes": 74256,
+      "sha256": "916c91bee6ee716641e17954f2201f6ce3ebc551c5c7c50d6fa33308bca8492d"
+    },
+    {
+      "key": "bgTech",
+      "path": "assets/images/ui/bg-tech.webp",
+      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/bg-tech-fUNXnMzmdzBmQCRdHG8Vib.webp",
+      "bytes": 31094,
+      "sha256": "b7277fa535d3235799b5c837ac79a716bda448a992b1d368aa4b8e664539a4c7"
+    },
+    {
+      "key": "charBackpack",
+      "path": "assets/images/heroes/packs.png",
+      "originalSource": "/manus-storage/char-backpack_t_9afdc849.png",
+      "id": "packs",
+      "name": "Packs the Ready",
+      "rarity": "common",
+      "bytes": 759228,
+      "sha256": "0d0524e35dd3cfcd8766b9f8775a2b6795ffd3db7efc578ea6a8b44d7944f6b5"
+    },
+    {
+      "key": "charBinary",
+      "path": "assets/images/heroes/binary.png",
+      "originalSource": "/manus-storage/char-binary_t_f9f86bd2.png",
+      "id": "binary",
+      "name": "Binary Buddy",
+      "rarity": "rare",
+      "bytes": 861660,
+      "sha256": "4ffc37327d2ca73f9ea40a248bde821d9e26c9f94c5e627b198b834cbc7f47bf"
+    },
+    {
+      "key": "charBlaze",
+      "path": "assets/images/heroes/blaze.png",
+      "originalSource": "/manus-storage/char-blaze_t_03909880.png",
+      "id": "blaze",
+      "name": "Blaze Guard",
+      "rarity": "epic",
+      "bytes": 1016420,
+      "sha256": "80d7b67d11c4a2ad24c2997b60f3e6cde31ff64f6691fa0f8c272e226b8de467"
+    },
+    {
+      "key": "charBolt",
+      "path": "assets/images/heroes/bolt.png",
+      "originalSource": "/manus-storage/mascot-wave_t_acc50ee0.png",
+      "id": "bolt",
+      "name": "Bolt the Guardian",
+      "rarity": "common",
+      "bytes": 4425476,
+      "sha256": "760fcee4e79f562709c6a0efd385d17dab8a4420ef461d61dad2a049573cb9de"
+    },
+    {
+      "key": "charCape",
+      "path": "assets/images/heroes/dash.png",
+      "originalSource": "/manus-storage/char-hero-cape_t_50d916a3.png",
+      "id": "dash",
+      "name": "Dash the Caped",
+      "rarity": "common",
+      "bytes": 636800,
+      "sha256": "e5d42498dea69cac15e0ba86f7f47bd962bf3306361b35cfd6a8128a2d2aa780"
+    },
+    {
+      "key": "charCash",
+      "path": "assets/images/heroes/cash.png",
+      "originalSource": "/manus-storage/char-cash_t_249e134e.png",
+      "id": "cash",
+      "name": "Cash Keeper",
+      "rarity": "rare",
+      "bytes": 948044,
+      "sha256": "b63403d2fae5a63178d31f9c2d8f9a985e41de4d7321cfbfc13e513654c82a41"
+    },
+    {
+      "key": "charChampion",
+      "path": "assets/images/heroes/champion.png",
+      "originalSource": "/manus-storage/char-champion_t_8828c19a.png",
+      "id": "champion",
+      "name": "Champion the Hero",
+      "rarity": "legendary",
+      "bytes": 600274,
+      "sha256": "42131f45f3401de268585321fde4a346292fb69c5884bd3e713341366b5378a1"
+    },
+    {
+      "key": "charCogsworth",
+      "path": "assets/images/heroes/cogsworth.png",
+      "originalSource": "/manus-storage/char-cogsworth_t_33409bc6.png",
+      "id": "cogsworth",
+      "name": "Professor Cogsworth",
+      "rarity": "mythical",
+      "bytes": 1283371,
+      "sha256": "49b06ad5e087f99b79d964d2d2ad4945aba9c0956bf91f0aef27f222dc79e877"
+    },
+    {
+      "key": "charDj",
+      "path": "assets/images/heroes/dj.png",
+      "originalSource": "/manus-storage/char-dj_t_48f21282.png",
+      "id": "dj",
+      "name": "DJ Bytebeat",
+      "rarity": "rare",
+      "bytes": 922795,
+      "sha256": "b97adc9bc17fd1e8cdaf6a14c799d9084c05667a8f0394a92f34e98a672301a1"
+    },
+    {
+      "key": "charGolden",
+      "path": "assets/images/heroes/golden.png",
+      "originalSource": "/manus-storage/char-golden_t_e097f0fc.png",
+      "id": "golden",
+      "name": "Golden Sentinel",
+      "rarity": "legendary",
+      "bytes": 897818,
+      "sha256": "6493fa2d70e6ca50e56dc98d8c0c63a116960dc628ea5046662fdd899aead5bf"
+    },
+    {
+      "key": "charInferno",
+      "path": "assets/images/heroes/inferno.png",
+      "originalSource": "/manus-storage/char-inferno_t_ddfc8c41.png",
+      "bytes": 1317580,
+      "sha256": "62457f43e545d89831588dd63b523f4cfb51ef176082aa79a3f6f3b67cb72ff6"
+    },
+    {
+      "key": "charKnight",
+      "path": "assets/images/heroes/knight.png",
+      "originalSource": "/manus-storage/char-knight_t_a940dfa2.png",
+      "id": "knight",
+      "name": "Sir Shieldsworth",
+      "rarity": "legendary",
+      "bytes": 904579,
+      "sha256": "426106223f85208d7e3873cfa6becdd3ea7869be0300504be2e188aee2511988"
+    },
+    {
+      "key": "charMecha",
+      "path": "assets/images/heroes/mecha.png",
+      "originalSource": "/manus-storage/char-mecha_t_3747540c.png",
+      "id": "mecha",
+      "name": "Mecha Probe",
+      "rarity": "epic",
+      "bytes": 1128963,
+      "sha256": "98a48505ff0e7bab03924365a7c8c8c4a72b7c72ed6cda6df1062ec12694f420"
+    },
+    {
+      "key": "charNeon",
+      "path": "assets/images/heroes/neon.png",
+      "originalSource": "/manus-storage/char-neon-cyber_t_83814fc9.png",
+      "id": "neon",
+      "name": "Neon Overdrive",
+      "rarity": "angelic",
+      "bytes": 1265025,
+      "sha256": "7816f74d3ed750b7802d61ab5135193454c4560480c546c42fcc3c257fdce2b8"
+    },
+    {
+      "key": "charPointer",
+      "path": "assets/images/heroes/finn.png",
+      "originalSource": "/manus-storage/char-pointer_t_2f9b3fe0.png",
+      "id": "finn",
+      "name": "Finn the Finder",
+      "rarity": "common",
+      "bytes": 598125,
+      "sha256": "04d9b61e481149e333e84f9ada7f5fc116bdb60023c675b1c1ecf52789b80ce4"
+    },
+    {
+      "key": "charRecon",
+      "path": "assets/images/heroes/recon.png",
+      "originalSource": "/manus-storage/char-recon_t_50f16188.png",
+      "id": "recon",
+      "name": "Stealth Recon",
+      "rarity": "epic",
+      "bytes": 855956,
+      "sha256": "b7ffe1250b93067c0292fc295f55348705e9992ceeeda99ddd5ab66b42348df4"
+    },
+    {
+      "key": "charSage",
+      "path": "assets/images/heroes/sage.png",
+      "originalSource": "/manus-storage/char-sage_t_da4cccda.png",
+      "id": "sage",
+      "name": "Forest Sage",
+      "rarity": "legendary",
+      "bytes": 1044175,
+      "sha256": "581680e12722af146d42cdb73fa915b6dd78930779d40e4f50b4883a3ddc59b1"
+    },
+    {
+      "key": "charScout",
+      "path": "assets/images/heroes/scout.png",
+      "originalSource": "/manus-storage/char-detective-point_t_ee15d5d9.png",
+      "id": "scout",
+      "name": "Scout the Detective",
+      "rarity": "rare",
+      "bytes": 631149,
+      "sha256": "e6f6ce6982dff37d3440e31ef2f6fecc3d2597d17841cfd11db8f9188af07622"
+    },
+    {
+      "key": "charSeraph",
+      "path": "assets/images/heroes/seraph.png",
+      "originalSource": "/manus-storage/char-angel_t_26316858.png",
+      "id": "seraph",
+      "name": "Seraph the Divine",
+      "rarity": "angelic",
+      "bytes": 1666968,
+      "sha256": "6ebffb95e6e4d9af76f9954bde46c5b1e19458e0d676a044d309fc1aa111e06a"
+    },
+    {
+      "key": "charSleuth",
+      "path": "assets/images/heroes/sleuth.png",
+      "originalSource": "/manus-storage/char-sleuth-hat_t_ad40cccd.png",
+      "id": "sleuth",
+      "name": "Sleuth the Thinker",
+      "rarity": "epic",
+      "bytes": 634395,
+      "sha256": "7f4bd266edeb6b163b630d742258396be3c222095d37834b92cfa9401c27797c"
+    },
+    {
+      "key": "charSovereign",
+      "path": "assets/images/heroes/sovereign.png",
+      "originalSource": "/manus-storage/char-king_t_a1be386c.png",
+      "id": "sovereign",
+      "name": "King Sovereign",
+      "rarity": "angelic",
+      "bytes": 1654222,
+      "sha256": "0bdcb804a69b72363687932a9a84c47508926828d7e7a8467d38455572650376"
+    },
+    {
+      "key": "charStarlight",
+      "path": "assets/images/heroes/starlight.png",
+      "originalSource": "/manus-storage/char-yellow-star_t_1e138d54.png",
+      "id": "starlight",
+      "name": "Starlight Sentinel",
+      "rarity": "angelic",
+      "bytes": 1583639,
+      "sha256": "d6a6918e75c32902cc1b2f3152bb4f03e5d61f6e116f08113850722c433fb2b0"
+    },
+    {
+      "key": "colChip",
+      "path": "assets/images/ui/col-chip.webp",
+      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-chip-XLAZ4S6w4SuGxmvPpGEcsn.webp",
+      "bytes": 96828,
+      "sha256": "caa21ba64480ce55db5ca2ebdb6e37a85dd9d417daa8e14c40c0948b8c45c9af"
+    },
+    {
+      "key": "colGem",
+      "path": "assets/images/ui/col-gem.webp",
+      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-gem-R8hiRLjatLJnoXXbLD4bjn.webp",
+      "bytes": 95224,
+      "sha256": "01706ee491682bbb05d99c901b15a7a6e9609ef41a824ba0271f5daf5355ebb9"
+    },
+    {
+      "key": "colKey",
+      "path": "assets/images/ui/col-key.webp",
+      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-key-37PKfiJ4UN4SC9CtquuWCG.webp",
+      "bytes": 100124,
+      "sha256": "155845904e20ded90e55140b97c88617059fb4387f690a1e9d34ae56aa512312"
+    },
+    {
+      "key": "colRobot",
+      "path": "assets/images/ui/col-robot.webp",
+      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-robot-6TdSwsWKQzfKyVgYCkESky.webp",
+      "bytes": 597992,
+      "sha256": "0ac3d69ae6b08086978a806ed09b9db07dc75785b3f019331ffa2452edcdd7b5"
+    },
+    {
+      "key": "firstStepsBadge",
+      "path": "assets/images/ui/first-steps-badge.png",
+      "originalSource": "/manus-storage/badge-first-steps_clean_57a19d86.png",
+      "bytes": 819541,
+      "sha256": "2e642ebc08b32b20ce39a509806c5e814a77675e1f159ecd2ed2a0c5ac4a6508"
+    },
+    {
+      "key": "gemBadge",
+      "path": "assets/images/ui/gem-badge.png",
+      "originalSource": "/manus-storage/gem-badge_f680dabb.png",
+      "bytes": 216859,
+      "sha256": "83aef1c9f56a605f0bb4dfcae7fd0648e27bcae25ab0aa3bc87f775cbb5548ec"
+    },
+    {
+      "key": "leagueBronze",
+      "path": "assets/images/leagues/bronze.png",
+      "originalSource": "/manus-storage/league-bronze_64afa484.png",
+      "bytes": 5002156,
+      "sha256": "ef8b63541b8edd3c1de2cf304bb1c40a846a90abdbbfa25936013b1d0ca3cae7"
+    },
+    {
+      "key": "leagueChampion",
+      "path": "assets/images/leagues/champion.png",
+      "originalSource": "/manus-storage/league-champion_1f6a5031.png",
+      "bytes": 4085217,
+      "sha256": "7de767befddb08aff0dd8c5aeb5a7a8837d376fc8cec5c6fddbf14af54a83d7e"
+    },
+    {
+      "key": "leagueDiamond",
+      "path": "assets/images/leagues/diamond.png",
+      "originalSource": "/manus-storage/league-diamond_13ee31fd.png",
+      "bytes": 4693095,
+      "sha256": "3f0abea680b4bf21ddc0af40683d1de72ddedc18976f57f439fd6cf8cde00c6d"
+    },
+    {
+      "key": "leagueGold",
+      "path": "assets/images/leagues/gold.png",
+      "originalSource": "/manus-storage/league-gold_cf5c76d4.png",
+      "bytes": 4840478,
+      "sha256": "fe24e537c719d1da33974ce5d21c882f828f4a7ea9706e19e51b2aa4799edf83"
+    },
+    {
+      "key": "leagueGrandmaster",
+      "path": "assets/images/leagues/grandmaster.png",
+      "originalSource": "/manus-storage/league-grandmaster_68f8ab5b.png",
+      "bytes": 4321527,
+      "sha256": "a59b290a1d9e1e285cbf30174f3a711a19f4cd5471acbc50d9762278bb33462e"
+    },
+    {
+      "key": "leagueLegend",
+      "path": "assets/images/leagues/legend.png",
+      "originalSource": "/manus-storage/league-legend_19dae0da.png",
+      "bytes": 4388802,
+      "sha256": "25553b0076721009b3c3f938fb7c2571229beae657982a9b57dfe24c3e7007c8"
+    },
+    {
+      "key": "leagueMaster",
+      "path": "assets/images/leagues/master.png",
+      "originalSource": "/manus-storage/league-master_482937d0.png",
+      "bytes": 4544629,
+      "sha256": "7dd6dbbab0e5bf326825a92737a0675ff0d8348bbb55ab0d73ecb6b296da1b4a"
+    },
+    {
+      "key": "leaguePlatinum",
+      "path": "assets/images/leagues/platinum.png",
+      "originalSource": "/manus-storage/league-platinum_55c23527.png",
+      "bytes": 4243980,
+      "sha256": "48c0d937d18e151e8e32c8d27e6b7925c393c57c1b9330f23b5a97a3be6c4ab2"
+    },
+    {
+      "key": "leagueSilver",
+      "path": "assets/images/leagues/silver.png",
+      "originalSource": "/manus-storage/league-silver_cc37d185.png",
+      "bytes": 4613668,
+      "sha256": "4990b99bf6431057e8f6b182aafc65e3532a57dd330f27dc2a81768642e33005"
+    },
+    {
+      "key": "leagueUltimate",
+      "path": "assets/images/leagues/ultimate.png",
+      "originalSource": "/manus-storage/league-ultimate_ca7e316f.png",
+      "bytes": 4429662,
+      "sha256": "558230ab1123a99a32d392ecfca80b47aa0d651899affadebf1ce2457ab2c4eb"
+    },
+    {
+      "key": "logo",
+      "path": "assets/images/ui/logo.webp",
+      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/logo-mark-74yqByWNph3srQ5Q2twwr8.webp",
+      "bytes": 58322,
+      "sha256": "d0e0e3a2ea67d38593cbee9607238f41f75e3d09d27f4c97831f160a0624b4fd"
+    },
+    {
+      "key": "mascotCheer",
+      "path": "assets/images/ui/mascot-cheer.webp",
+      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-cheer-YkHGYuPQVje2gmNHnjFahJ.webp",
+      "bytes": 134628,
+      "sha256": "ab4f259f9885bf55a62d45b24157b1f502c39497e45dbecd914168059b184988"
+    },
+    {
+      "key": "mascotSad",
+      "path": "assets/images/ui/mascot-sad.webp",
+      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-sad-8td4BoGdzbDKFpiFsmGurr.webp",
+      "bytes": 137264,
+      "sha256": "23fb7080df74252764232d803e710a2c0caf06443defd6e22ac3da3a825d8d96"
+    },
+    {
+      "key": "mascotThink",
+      "path": "assets/images/ui/mascot-think.webp",
+      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-think-bdmgdyVnc92nVZeG7wrCwC.webp",
+      "bytes": 130162,
+      "sha256": "6ad501fb2f6916b705dd885be42b8847cc153284d6f36f5d4c7085bdebd5bbff"
+    },
+    {
+      "key": "mascotWave",
+      "path": "assets/images/ui/mascot-wave.webp",
+      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-wave-eUzATYfSAnRpaaJrDtF2it.webp",
+      "bytes": 124428,
+      "sha256": "5a56831c87656822855f1baab4554eca386776b5a781b912a1719053e2918588"
+    }
+  ]
+}

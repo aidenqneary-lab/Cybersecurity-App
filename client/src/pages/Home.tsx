@@ -1,3 +1,5 @@
+import { IMAGE_ASSETS } from "@/lib/imageAssets";
+
 /**
  * CyberShield Academy — Home Dashboard
  * Design: friendly Duolingo-style kids cyber-security app.
@@ -82,7 +84,7 @@ export default function Home() {
             <StatPill
               icon={
                 <img
-                  src="/manus-storage/gem-badge_f680dabb.png"
+                  src={IMAGE_ASSETS.gemBadge}
                   alt="gems"
                   className="w-[20px] h-[20px] object-contain drop-shadow-sm"
                 />

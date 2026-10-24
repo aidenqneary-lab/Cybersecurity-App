@@ -1,57 +1,59 @@
+import { IMAGE_ASSETS } from "@/lib/imageAssets";
+
 // CyberShield Academy — central placeholder data + asset URLs.
 // NOTE: All course/lesson copy here is PLACEHOLDER content for the prototype.
 
 export const ASSETS = {
   mascotWave:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-wave-eUzATYfSAnRpaaJrDtF2it.webp",
+    IMAGE_ASSETS.mascotWave,
   mascotCheer:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-cheer-YkHGYuPQVje2gmNHnjFahJ.webp",
+    IMAGE_ASSETS.mascotCheer,
   mascotThink:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-think-bdmgdyVnc92nVZeG7wrCwC.webp",
+    IMAGE_ASSETS.mascotThink,
   mascotSad:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-sad-8td4BoGdzbDKFpiFsmGurr.webp",
+    IMAGE_ASSETS.mascotSad,
   logo:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/logo-mark-74yqByWNph3srQ5Q2twwr8.webp",
+    IMAGE_ASSETS.logo,
   bgTech:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/bg-tech-fUNXnMzmdzBmQCRdHG8Vib.webp",
+    IMAGE_ASSETS.bgTech,
   bgSpy:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/bg-spy-jUWSRr4HwQUN4tLXP7wuKw.webp",
+    IMAGE_ASSETS.bgSpy,
   bgCyber:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/bg-cyber-ZiaiLmrPYGRJnsMWWSsSyv.webp",
+    IMAGE_ASSETS.bgCyber,
   bgLogin:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/bg-login-L6taRyZrJoKpJ7yCGcRCT9.webp",
+    IMAGE_ASSETS.bgLogin,
   colKey:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-key-37PKfiJ4UN4SC9CtquuWCG.webp",
+    IMAGE_ASSETS.colKey,
   colGem:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-gem-R8hiRLjatLJnoXXbLD4bjn.webp",
+    IMAGE_ASSETS.colGem,
   colChip:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-chip-XLAZ4S6w4SuGxmvPpGEcsn.webp",
+    IMAGE_ASSETS.colChip,
   colRobot:
-    "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/collectible-robot-6TdSwsWKQzfKyVgYCkESky.webp",
-  charScout: "/manus-storage/char-detective-point_t_ee15d5d9.png",
-  charSleuth: "/manus-storage/char-sleuth-hat_t_ad40cccd.png",
-  charChampion: "/manus-storage/char-champion_t_8828c19a.png",
-  charCape: "/manus-storage/char-hero-cape_t_50d916a3.png",
-  charPointer: "/manus-storage/char-pointer_t_2f9b3fe0.png",
-  charBackpack: "/manus-storage/char-backpack_t_9afdc849.png",
-  charBolt: "/manus-storage/mascot-wave_t_acc50ee0.png",
+    IMAGE_ASSETS.colRobot,
+  charScout: IMAGE_ASSETS.charScout,
+  charSleuth: IMAGE_ASSETS.charSleuth,
+  charChampion: IMAGE_ASSETS.charChampion,
+  charCape: IMAGE_ASSETS.charCape,
+  charPointer: IMAGE_ASSETS.charPointer,
+  charBackpack: IMAGE_ASSETS.charBackpack,
+  charBolt: IMAGE_ASSETS.charBolt,
   // New roster (added)
-  charDj: "/manus-storage/char-dj_t_48f21282.png",
-  charBinary: "/manus-storage/char-binary_t_f9f86bd2.png",
-  charBlaze: "/manus-storage/char-blaze_t_03909880.png",
-  charInferno: "/manus-storage/char-inferno_t_ddfc8c41.png",
-  charRecon: "/manus-storage/char-recon_t_50f16188.png",
-  charGolden: "/manus-storage/char-golden_t_e097f0fc.png",
-  charCash: "/manus-storage/char-cash_t_249e134e.png",
-  charMecha: "/manus-storage/char-mecha_t_3747540c.png",
-  charSage: "/manus-storage/char-sage_t_da4cccda.png",
-  charKnight: "/manus-storage/char-knight_t_a940dfa2.png",
-  charCogsworth: "/manus-storage/char-cogsworth_t_33409bc6.png",
+  charDj: IMAGE_ASSETS.charDj,
+  charBinary: IMAGE_ASSETS.charBinary,
+  charBlaze: IMAGE_ASSETS.charBlaze,
+  charInferno: IMAGE_ASSETS.charInferno,
+  charRecon: IMAGE_ASSETS.charRecon,
+  charGolden: IMAGE_ASSETS.charGolden,
+  charCash: IMAGE_ASSETS.charCash,
+  charMecha: IMAGE_ASSETS.charMecha,
+  charSage: IMAGE_ASSETS.charSage,
+  charKnight: IMAGE_ASSETS.charKnight,
+  charCogsworth: IMAGE_ASSETS.charCogsworth,
   // Angelic tier (rarest)
-  charSeraph: "/manus-storage/char-angel_t_26316858.png",
-  charStarlight: "/manus-storage/char-yellow-star_t_1e138d54.png",
-  charSovereign: "/manus-storage/char-king_t_a1be386c.png",
-  charNeon: "/manus-storage/char-neon-cyber_t_83814fc9.png",
+  charSeraph: IMAGE_ASSETS.charSeraph,
+  charStarlight: IMAGE_ASSETS.charStarlight,
+  charSovereign: IMAGE_ASSETS.charSovereign,
+  charNeon: IMAGE_ASSETS.charNeon,
 };
 
 // ---- Character Shop ----
@@ -518,7 +520,7 @@ export interface Badge {
 }
 
 export const BADGES: Badge[] = [
-  { id: "b1", name: "First Steps", desc: "Finish your first lesson", icon: "👣", img: "/manus-storage/badge-first-steps_clean_57a19d86.png", earned: true },
+  { id: "b1", name: "First Steps", desc: "Finish your first lesson", icon: "👣", img: IMAGE_ASSETS.firstStepsBadge, earned: true },
   { id: "b2", name: "Password Pro", desc: "Master strong passwords", icon: "🔑", earned: true },
   { id: "b3", name: "Phish Spotter", desc: "Catch 5 phishing tricks", icon: "🎣", earned: false },
   { id: "b4", name: "Streak Star", desc: "Reach a 3-day streak", icon: "🔥", earned: true },
@@ -701,7 +703,7 @@ export const LEAGUES: League[] = [
     id: "bronze",
     name: "Bronze League",
     tagline: "Every journey starts here.",
-    logo: "/manus-storage/league-bronze_64afa484.png",
+    logo: IMAGE_ASSETS.leagueBronze,
     color: "#c87f3a",
     glow: "#f0a958",
     bgFrom: "#1c1108",
@@ -712,7 +714,7 @@ export const LEAGUES: League[] = [
     id: "silver",
     name: "Silver League",
     tagline: "Build your defenses. Strengthen your skills.",
-    logo: "/manus-storage/league-silver_cc37d185.png",
+    logo: IMAGE_ASSETS.leagueSilver,
     color: "#aab8c6",
     glow: "#dce6f0",
     bgFrom: "#10161d",
@@ -723,7 +725,7 @@ export const LEAGUES: League[] = [
     id: "gold",
     name: "Gold League",
     tagline: "Stronger strategies. Higher stakes.",
-    logo: "/manus-storage/league-gold_cf5c76d4.png",
+    logo: IMAGE_ASSETS.leagueGold,
     color: "#f3b81f",
     glow: "#ffd95e",
     bgFrom: "#1c1604",
@@ -734,7 +736,7 @@ export const LEAGUES: League[] = [
     id: "platinum",
     name: "Platinum League",
     tagline: "Elite performance. Unstoppable progress.",
-    logo: "/manus-storage/league-platinum_55c23527.png",
+    logo: IMAGE_ASSETS.leaguePlatinum,
     color: "#34c6c6",
     glow: "#7defe8",
     bgFrom: "#041818",
@@ -745,7 +747,7 @@ export const LEAGUES: League[] = [
     id: "diamond",
     name: "Diamond League",
     tagline: "Precision. Intelligence. Top of the network.",
-    logo: "/manus-storage/league-diamond_13ee31fd.png",
+    logo: IMAGE_ASSETS.leagueDiamond,
     color: "#3b82f6",
     glow: "#7eb6ff",
     bgFrom: "#060f24",
@@ -756,7 +758,7 @@ export const LEAGUES: League[] = [
     id: "master",
     name: "Master League",
     tagline: "Master the system. Lead with expertise.",
-    logo: "/manus-storage/league-master_482937d0.png",
+    logo: IMAGE_ASSETS.leagueMaster,
     color: "#9a5cf6",
     glow: "#c79bff",
     bgFrom: "#120829",
@@ -767,7 +769,7 @@ export const LEAGUES: League[] = [
     id: "grandmaster",
     name: "Grandmaster League",
     tagline: "Outthink. Outmaneuver. Outsecure.",
-    logo: "/manus-storage/league-grandmaster_68f8ab5b.png",
+    logo: IMAGE_ASSETS.leagueGrandmaster,
     color: "#ef3e3e",
     glow: "#ff7d7d",
     bgFrom: "#1f0606",
@@ -778,7 +780,7 @@ export const LEAGUES: League[] = [
     id: "champion",
     name: "Champion League",
     tagline: "The best of the best. Champions defend.",
-    logo: "/manus-storage/league-champion_1f6a5031.png",
+    logo: IMAGE_ASSETS.leagueChampion,
     color: "#22a7f1",
     glow: "#7fd0ff",
     bgFrom: "#041423",
@@ -789,7 +791,7 @@ export const LEAGUES: League[] = [
     id: "legend",
     name: "Legend League",
     tagline: "Rare. Skilled. Respected by all.",
-    logo: "/manus-storage/league-legend_19dae0da.png",
+    logo: IMAGE_ASSETS.leagueLegend,
     color: "#b14bf0",
     glow: "#e29bff",
     bgFrom: "#160826",
@@ -800,7 +802,7 @@ export const LEAGUES: League[] = [
     id: "ultimate",
     name: "Ultimate League",
     tagline: "Above the system. Only the elite.",
-    logo: "/manus-storage/league-ultimate_ca7e316f.png",
+    logo: IMAGE_ASSETS.leagueUltimate,
     color: "#f5c518",
     glow: "#ffe680",
     bgFrom: "#16130a",

@@ -1,0 +1,36 @@
+# Artwork index
+
+These are the actual, original image binaries used by CyberShield Academy. File bytes and transparency are preserved. The manifest records their source keys and SHA-256 digests.
+
+## Heroes
+
+| Hero | Rarity | Image file |
+| --- | --- | --- |
+| Binary Buddy | Rare | [binary.png](images/heroes/binary.png) |
+| Blaze Guard | Epic | [blaze.png](images/heroes/blaze.png) |
+| Bolt the Guardian | Common | [bolt.png](images/heroes/bolt.png) |
+| Cash Keeper | Rare | [cash.png](images/heroes/cash.png) |
+| Champion the Hero | Legendary | [champion.png](images/heroes/champion.png) |
+| DJ Bytebeat | Rare | [dj.png](images/heroes/dj.png) |
+| Dash the Caped | Common | [dash.png](images/heroes/dash.png) |
+| Finn the Finder | Common | [finn.png](images/heroes/finn.png) |
+| Forest Sage | Legendary | [sage.png](images/heroes/sage.png) |
+| Golden Sentinel | Legendary | [golden.png](images/heroes/golden.png) |
+| King Sovereign | Angelic | [sovereign.png](images/heroes/sovereign.png) |
+| Mecha Probe | Epic | [mecha.png](images/heroes/mecha.png) |
+| Neon Overdrive | Angelic | [neon.png](images/heroes/neon.png) |
+| Packs the Ready | Common | [packs.png](images/heroes/packs.png) |
+| Professor Cogsworth | Mythical | [cogsworth.png](images/heroes/cogsworth.png) |
+| Scout the Detective | Rare | [scout.png](images/heroes/scout.png) |
+| Seraph the Divine | Angelic | [seraph.png](images/heroes/seraph.png) |
+| Sir Shieldsworth | Legendary | [knight.png](images/heroes/knight.png) |
+| Sleuth the Thinker | Epic | [sleuth.png](images/heroes/sleuth.png) |
+| Starlight Sentinel | Angelic | [starlight.png](images/heroes/starlight.png) |
+| Stealth Recon | Epic | [recon.png](images/heroes/recon.png) |
+| Inferno (existing unused artwork) | Not In Selectable Roster | [inferno.png](images/heroes/inferno.png) |
+
+## Leagues and supporting images
+
+The `images/leagues` folder contains all ten league emblems. The `images/ui` folder contains the app logo, mascots, backgrounds, collectible images, and badge icons.
+
+Read `manifest.json` for the complete 47-file mapping. The root README explains local development and access from Claude. If a connector cannot display binary images, use an authorized clone or the downloadable artwork archive instead of the original Manus URLs.
