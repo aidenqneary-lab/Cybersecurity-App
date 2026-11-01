@@ -25,7 +25,7 @@ export function TabBar() {
                   "flex items-center justify-center w-11 h-9 rounded-xl transition-all duration-150",
                   active
                     ? "bg-[#e6f8ea] text-[#76a716]"
-                    : "text-[#9aa9bd]",
+                    : "text-[#6b7a90]",
                 )}
                 style={active ? { boxShadow: "0 3px 0 #d5edcf" } : undefined}
               >
@@ -36,8 +36,8 @@ export function TabBar() {
               </div>
               <span
                 className={cn(
-                  "text-[10px] font-extrabold",
-                  active ? "text-[#76a716]" : "text-[#9aa9bd]",
+                  "text-[12px] font-extrabold",
+                  active ? "text-[#76a716]" : "text-[#6b7a90]",
                 )}
               >
                 {t.label}

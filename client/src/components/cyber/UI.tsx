@@ -1,5 +1,6 @@
 import { type ReactNode, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
+import { Volume2 } from "lucide-react";
 
 /* ===== Phone-shaped app shell, centered on desktop ===== */
 export function PhoneShell({
@@ -63,7 +64,7 @@ export function ChunkyButton({
   );
 }
 
-/* ===== Stat pill (XP, streak, gems, hearts) ===== */
+/* ===== Stat pill (streak, keys) ===== */
 export function StatPill({
   icon,
   value,
@@ -179,5 +180,64 @@ export function SectionTitle({
     >
       {children}
     </h2>
+  );
+}
+
+/* ===== Read-aloud button (uses the browser's built-in speech) ===== */
+export function ReadAloud({ text, className }: { text: string; className?: string }) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+  const speak = () => {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  };
+  return (
+    <button
+      type="button"
+      onClick={speak}
+      aria-label="Read this out loud"
+      className={cn(
+        "shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#eaf7f9] text-[#0e8a98] border-2 border-[#bfe7ec] active:scale-95 transition-transform",
+        className,
+      )}
+    >
+      <Volume2 size={20} strokeWidth={2.6} />
+    </button>
+  );
+}
+
+/** Stop any read-aloud speech (call when leaving a screen). */
+export function stopReading() {
+  if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+/* ===== 4-digit PIN field ===== */
+export function PinField({
+  value,
+  onChange,
+  label,
+  autoFocus,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  label: string;
+  autoFocus?: boolean;
+}) {
+  return (
+    <label className="block">
+      <span className="text-[13px] font-extrabold uppercase tracking-wider text-[#5b6b85]">{label}</span>
+      <input
+        type="password"
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={4}
+        autoFocus={autoFocus}
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 4))}
+        placeholder="••••"
+        className="mt-1.5 w-full rounded-xl border-2 border-[#dce7ea] bg-[#f4fafb] px-4 py-3 text-center text-2xl tracking-[0.6em] font-extrabold text-[#15294d] placeholder:text-[#c4cfdb] outline-none focus:border-[#17b8c9]"
+      />
+    </label>
   );
 }

@@ -1,10 +1,11 @@
+import { type ComponentType } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Redirect, Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import { GameProvider } from "./contexts/GameContext";
+import { GameProvider, useGame } from "./contexts/GameContext";
 
 import Loading from "./pages/Loading";
 import Login from "./pages/Login";
@@ -12,27 +13,45 @@ import Home from "./pages/Home";
 import Learn from "./pages/Learn";
 import Lesson from "./pages/Lesson";
 import Quiz from "./pages/Quiz";
+import Review from "./pages/Review";
 import Missions from "./pages/Missions";
 import Badges from "./pages/Badges";
 import Profile from "./pages/Profile";
 import Leaderboard from "./pages/Leaderboard";
 import Parent from "./pages/Parent";
+import Privacy from "./pages/Privacy";
+
+/** Screens that need a kid profile picked; otherwise go to the profile picker. */
+function KidRoute({ component: Page }: { component: ComponentType }) {
+  const { kid } = useGame();
+  return kid ? <Page /> : <Redirect to="/login" />;
+}
+
+/** The parent dashboard needs the grown-up PIN each session. */
+function ParentRoute({ component: Page }: { component: ComponentType }) {
+  const { family, parentUnlocked } = useGame();
+  if (!family) return <Redirect to="/login" />;
+  return parentUnlocked ? <Page /> : <Redirect to="/grownups" />;
+}
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Loading} />
       <Route path="/login" component={Login} />
-      <Route path="/home" component={Home} />
-      <Route path="/learn" component={Learn} />
-      <Route path="/learn/:worldId" component={Learn} />
-      <Route path="/lesson/:worldId/:lessonId" component={Lesson} />
-      <Route path="/quiz/:worldId/:lessonId" component={Quiz} />
-      <Route path="/missions" component={Missions} />
-      <Route path="/badges" component={Badges} />
-      <Route path="/profile" component={Profile} />
-      <Route path="/leaderboard" component={Leaderboard} />
-      <Route path="/parent" component={Parent} />
+      <Route path="/grownups" component={Login} />
+      <Route path="/privacy" component={Privacy} />
+      <Route path="/home">{() => <KidRoute component={Home} />}</Route>
+      <Route path="/learn">{() => <KidRoute component={Learn} />}</Route>
+      <Route path="/learn/:worldId">{() => <KidRoute component={Learn} />}</Route>
+      <Route path="/lesson/:worldId/:lessonId">{() => <KidRoute component={Lesson} />}</Route>
+      <Route path="/quiz/:worldId/:lessonId">{() => <KidRoute component={Quiz} />}</Route>
+      <Route path="/review">{() => <KidRoute component={Review} />}</Route>
+      <Route path="/missions">{() => <KidRoute component={Missions} />}</Route>
+      <Route path="/badges">{() => <KidRoute component={Badges} />}</Route>
+      <Route path="/profile">{() => <KidRoute component={Profile} />}</Route>
+      <Route path="/leaderboard">{() => <KidRoute component={Leaderboard} />}</Route>
+      <Route path="/parent">{() => <ParentRoute component={Parent} />}</Route>
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

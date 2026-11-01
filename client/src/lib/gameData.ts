@@ -168,7 +168,7 @@ export const CHARACTERS: Character[] = [
     desc: "A legendary fist-pumping defender. Only top agents can unlock it!",
     catchphrase: "Champions never quit — let's win the day, hero! 🏆",
     rarity: "legendary",
-    cost: 5,
+    cost: 4,
     currency: "badges",
     owned: false,
   },
@@ -257,7 +257,7 @@ export const CHARACTERS: Character[] = [
     desc: "A wise leaf-staff druid. Grows your knowledge one lesson at a time.",
     catchphrase: "Wisdom grows like a tree — let's learn and grow! 🌿",
     rarity: "legendary",
-    cost: 6,
+    cost: 5,
     currency: "badges",
     owned: false,
   },
@@ -268,7 +268,7 @@ export const CHARACTERS: Character[] = [
     desc: "A brave armored knight with a mighty sword. Defender of the data realm!",
     catchphrase: "For honor and safe passwords — onward, brave agent! ⚔️",
     rarity: "legendary",
-    cost: 7,
+    cost: 6,
     currency: "badges",
     owned: false,
   },
@@ -279,7 +279,7 @@ export const CHARACTERS: Character[] = [
     desc: "A steampunk genius with gears and gadgets. The rarest mind in cyberspace!",
     catchphrase: "Tick-tock! Time to outsmart every cyber trick! 🎩",
     rarity: "mythical",
-    cost: 10,
+    cost: 7,
     currency: "badges",
     owned: false,
   },
@@ -291,7 +291,7 @@ export const CHARACTERS: Character[] = [
     desc: "A haloed guardian angel with glowing wings. Blesses every agent with pure protection!",
     catchphrase: "By the light, your data is safe with me! \u2728",
     rarity: "angelic",
-    cost: 15,
+    cost: 8,
     currency: "badges",
     owned: false,
   },
@@ -302,7 +302,7 @@ export const CHARACTERS: Character[] = [
     desc: "A radiant golden star-hero that shines through any darkness. Hope itself, suited up!",
     catchphrase: "Shine bright, Agent \u2014 no threat dims our light! \u2b50",
     rarity: "angelic",
-    cost: 18,
+    cost: 8,
     currency: "badges",
     owned: false,
   },
@@ -313,7 +313,7 @@ export const CHARACTERS: Character[] = [
     desc: "A crowned royal defender draped in a regal cape. Rules the cyber realm with honor!",
     catchphrase: "Long live safe browsing \u2014 the kingdom is secure! \ud83d\udc51",
     rarity: "angelic",
-    cost: 20,
+    cost: 9,
     currency: "badges",
     owned: false,
   },
@@ -324,7 +324,7 @@ export const CHARACTERS: Character[] = [
     desc: "A glowing cyber-tech hero wired with neon circuits. Detects threats in pure overdrive!",
     catchphrase: "Powering up \u2014 every byte locked and loaded! \u26a1",
     rarity: "angelic",
-    cost: 22,
+    cost: 9,
     currency: "badges",
     owned: false,
   },
@@ -378,6 +378,7 @@ export interface QuizQuestion {
 export interface Lesson {
   id: string;
   title: string;
+  topic: string;
   kind: "lesson" | "quiz" | "boss";
   xp: number;
   cards: { heading: string; body: string; emoji: string }[];
@@ -390,7 +391,9 @@ export interface World {
   tagline: string;
   theme: ThemeKey;
   icon: string;
-  unlocked: boolean;
+  /** Boss lesson in an earlier world that must be passed first (none = always open). */
+  unlockAfter?: string;
+  unlockLabel?: string;
   lessons: Lesson[];
 }
 
@@ -457,6 +460,7 @@ const makeLesson = (
 ): Lesson => ({
   id,
   title,
+  topic,
   kind,
   xp,
   cards: samplePlaceholderCards(topic),
@@ -470,7 +474,6 @@ export const WORLDS: World[] = [
     tagline: "Learn the basics of staying safe online.",
     theme: "tech",
     icon: "🏙️",
-    unlocked: true,
     lessons: [
       makeLesson("t1", "Strong Passwords", "lesson", 15, "Strong Passwords"),
       makeLesson("t2", "Password Quiz", "quiz", 20, "Strong Passwords"),
@@ -485,7 +488,8 @@ export const WORLDS: World[] = [
     tagline: "Become a secret agent and spot the tricks.",
     theme: "spy",
     icon: "🕵️",
-    unlocked: true,
+    unlockAfter: "t5",
+    unlockLabel: "Beat the Tech Town boss to unlock",
     lessons: [
       makeLesson("s1", "Spot the Phish", "lesson", 15, "Phishing Scams"),
       makeLesson("s2", "Phishing Mission", "quiz", 20, "Phishing Scams"),
@@ -500,7 +504,8 @@ export const WORLDS: World[] = [
     tagline: "Enter the hacker grid. For top agents only!",
     theme: "cyber",
     icon: "💾",
-    unlocked: false,
+    unlockAfter: "s5",
+    unlockLabel: "Beat the Spy HQ boss to unlock",
     lessons: [
       makeLesson("c1", "Malware Monsters", "lesson", 20, "Malware & Viruses"),
       makeLesson("c2", "Firewall Defense", "quiz", 25, "Firewalls"),
@@ -516,68 +521,73 @@ export interface Badge {
   desc: string;
   icon: string; // emoji fallback
   img?: string; // optional custom badge image
-  earned: boolean;
 }
 
+// Badges are earned automatically; the rules live in gameRules.ts (BADGE_RULES).
 export const BADGES: Badge[] = [
-  { id: "b1", name: "First Steps", desc: "Finish your first lesson", icon: "👣", img: IMAGE_ASSETS.firstStepsBadge, earned: true },
-  { id: "b2", name: "Password Pro", desc: "Master strong passwords", icon: "🔑", earned: true },
-  { id: "b3", name: "Phish Spotter", desc: "Catch 5 phishing tricks", icon: "🎣", earned: false },
-  { id: "b4", name: "Streak Star", desc: "Reach a 3-day streak", icon: "🔥", earned: true },
-  { id: "b5", name: "Quiz Whiz", desc: "Ace a quiz with no mistakes", icon: "🧠", earned: false },
-  { id: "b6", name: "Agent Rank", desc: "Unlock Spy Agency HQ", icon: "🕵️", earned: true },
-  { id: "b7", name: "Code Breaker", desc: "Solve a secret message", icon: "🔐", earned: false },
-  { id: "b8", name: "Cyber Hero", desc: "Unlock Cyber Core", icon: "🦸", earned: false },
-  { id: "b9", name: "Collector", desc: "Find 4 collectibles", icon: "💎", earned: false },
+  { id: "b1", name: "First Steps", desc: "Finish your first lesson", icon: "👣", img: IMAGE_ASSETS.firstStepsBadge },
+  { id: "b2", name: "Password Pro", desc: "Pass both password lessons", icon: "🔑" },
+  { id: "b3", name: "Phish Spotter", desc: "Answer 5 phishing questions right", icon: "🎣" },
+  { id: "b4", name: "Streak Star", desc: "Reach a 3-day streak", icon: "🔥" },
+  { id: "b5", name: "Quiz Whiz", desc: "Ace a quiz with no mistakes", icon: "🧠" },
+  { id: "b6", name: "Agent Rank", desc: "Unlock Spy Agency HQ", icon: "🕵️" },
+  { id: "b7", name: "Code Breaker", desc: "Pass the Secret Messages lesson", icon: "🔐" },
+  { id: "b8", name: "Cyber Hero", desc: "Unlock Cyber Core", icon: "🦸" },
+  { id: "b9", name: "Collector", desc: "Find all 4 collectibles", icon: "💎" },
 ];
 
 export interface Achievement {
   id: string;
   name: string;
   desc: string;
-  progress: number; // 0-100
   icon: string;
 }
 
+// Progress for each achievement is calculated in gameRules.ts (achievementProgress).
 export const ACHIEVEMENTS: Achievement[] = [
-  { id: "a1", name: "Lesson Marathon", desc: "Complete 10 lessons", progress: 40, icon: "🏃" },
-  { id: "a2", name: "Perfect Week", desc: "7-day streak", progress: 43, icon: "📅" },
-  { id: "a3", name: "XP Champion", desc: "Earn 1000 XP", progress: 24, icon: "⭐" },
-  { id: "a4", name: "World Explorer", desc: "Unlock all worlds", progress: 66, icon: "🗺️" },
+  { id: "a1", name: "Lesson Marathon", desc: "Pass 10 lessons", icon: "🏃" },
+  { id: "a2", name: "Perfect Week", desc: "Reach a 7-day streak", icon: "📅" },
+  { id: "a3", name: "XP Champion", desc: "Earn 1000 XP", icon: "⭐" },
+  { id: "a4", name: "World Explorer", desc: "Unlock all worlds", icon: "🗺️" },
 ];
 
 export interface Collectible {
   id: string;
   name: string;
   img: string;
-  owned: boolean;
+  howTo: string;
 }
 
 export const COLLECTIBLES: Collectible[] = [
-  { id: "col1", name: "Cyber Key", img: ASSETS.colKey, owned: true },
-  { id: "col2", name: "Data Gem", img: ASSETS.colGem, owned: true },
-  { id: "col3", name: "Chip Buddy", img: ASSETS.colChip, owned: false },
-  { id: "col4", name: "Guardian Bot", img: ASSETS.colRobot, owned: false },
+  { id: "col1", name: "Cyber Key", img: ASSETS.colKey, howTo: "Beat the Tech Town boss" },
+  { id: "col2", name: "Data Gem", img: ASSETS.colGem, howTo: "Claim your first Daily Drill" },
+  { id: "col3", name: "Chip Buddy", img: ASSETS.colChip, howTo: "Beat the Spy HQ boss" },
+  { id: "col4", name: "Guardian Bot", img: ASSETS.colRobot, howTo: "Beat the Cyber Core boss" },
 ];
 
-export interface LeaderEntry {
-  rank: number;
-  name: string;
-  xp: number;
-  avatar: string; // character image url
-  isMe?: boolean;
-}
+/** Boss lessons that award a collectible the first time they're passed. */
+export const BOSS_COLLECTIBLES: Record<string, string> = {
+  t5: "col1",
+  s5: "col3",
+  c4: "col4",
+};
 
-export const LEADERBOARD: LeaderEntry[] = [
-  { rank: 1, name: "PixelNinja", xp: 1420, avatar: ASSETS.charScout },
-  { rank: 2, name: "CaptainByte", xp: 1180, avatar: ASSETS.charChampion },
-  { rank: 3, name: "You", xp: 240, avatar: ASSETS.charBolt, isMe: true },
-  { rank: 4, name: "LunaCode", xp: 990, avatar: ASSETS.charSleuth },
-  { rank: 5, name: "ZapDragon", xp: 870, avatar: ASSETS.charCape },
-  { rank: 6, name: "MintFox", xp: 760, avatar: ASSETS.charPointer },
-  { rank: 7, name: "SkyWolf", xp: 640, avatar: ASSETS.charBackpack },
-  { rank: 8, name: "BsubZero", xp: 520, avatar: ASSETS.charBolt },
-].sort((a, b) => b.xp - a.xp).map((e, i) => ({ ...e, rank: i + 1 }));
+/** Lessons whose correct answers count toward phishing goals. */
+export const PHISHING_LESSONS = ["s1", "s2", "s5"];
+
+/** Short, general online-safety tips shown one per day on Home. */
+export const DAILY_TIPS: string[] = [
+  "Never share your password, not even with your best friend. Grown-ups you trust are the exception.",
+  "A long passphrase like \"purple-tiger-eats-tacos\" is stronger than a short, tricky password.",
+  "If a message says you won free game coins, it's almost always a trick. Don't click!",
+  "Ask a grown-up before downloading a new app or game.",
+  "Your home address, school and phone number are private. Keep them off the internet.",
+  "Someone online making you feel uncomfortable? Stop chatting and tell a trusted grown-up.",
+  "Check who really sent a message before you click any link in it.",
+  "Updates fix security holes, so say yes when your device asks to update (with a grown-up's OK).",
+  "Be kind online. If you wouldn't say it face to face, don't type it.",
+  "Pictures can show more than you think, like your school logo or street sign.",
+];
 
 export function levelFromXp(xp: number) {
   const level = Math.floor(xp / 100) + 1;
@@ -641,35 +651,15 @@ export const SHOP_THEMES: Record<Rarity, ShopTheme> = {
   },
 };
 
-/** XP bonus shown for a featured character, scaled by rarity (fun flavor only). */
-export const RARITY_BONUS: Record<Rarity, number> = {
-  common: 5,
-  rare: 10,
-  epic: 15,
-  legendary: 20,
-  mythical: 25,
-  angelic: 30,
-};
-
 /** The pool of characters eligible to be "featured" (everything except free starters). */
 export const FEATURED_POOL: Character[] = CHARACTERS.filter((c) => c.cost > 0);
 
-/**
- * Pick a featured character that rotates over time. Rotates roughly every few
- * hours so the shop feels alive without changing on every render.
- */
-export function getFeaturedCharacter(seed = Date.now()): Character {
-  const pool = FEATURED_POOL.length ? FEATURED_POOL : CHARACTERS;
-  const slot = Math.floor(seed / (1000 * 60 * 60 * 3)); // changes every 3 hours
-  return pool[slot % pool.length];
-}
-
-
 /* ============================================================
  * SHIELD LEAGUES — ranked competitive ladder
- * 10 leagues from Bronze (entry) to Ultimate (top). Each week the
- * leaderboard resets: the top players promote up a league, the bottom
- * players demote down a league.
+ * 10 leagues from Bronze (entry) to Ultimate (top). Each week the board
+ * resets: the top players promote up a league, the bottom players demote
+ * down a league. Until online accounts exist, the other players are clearly
+ * labelled practice bots (plus any family profiles on this device).
  * ========================================================== */
 
 export interface League {
@@ -815,89 +805,20 @@ export const LEAGUES: League[] = [
 export const PROMOTE_COUNT = 5;
 export const DEMOTE_COUNT = 5;
 
-export interface LeagueRanker {
-  rank: number;
-  name: string;
-  xp: number;
-  avatar: string;
-  isMe?: boolean;
-}
-
-const RANK_NAMES = [
+/** Names and avatars for the practice bots that fill out each league board. */
+export const BOT_NAMES = [
   "PixelNinja", "CaptainByte", "LunaCode", "ZapDragon", "MintFox",
   "SkyWolf", "BsubZero", "NeonHawk", "GlitchCat", "VaultRaven",
   "CipherOwl", "TurboLynx", "EchoViper", "QuartzFox", "BinaryBear",
   "DataDingo", "RogueWren", "PatchPanda",
 ];
 
-const RANK_AVATARS = [
+export const BOT_AVATARS = [
   ASSETS.charScout, ASSETS.charChampion, ASSETS.charSleuth, ASSETS.charCape,
   ASSETS.charPointer, ASSETS.charBackpack, ASSETS.charDj, ASSETS.charBinary,
   ASSETS.charCash, ASSETS.charBlaze, ASSETS.charRecon, ASSETS.charMecha,
   ASSETS.charGolden, ASSETS.charSage, ASSETS.charKnight, ASSETS.charCogsworth,
 ];
 
-/** Simple deterministic PRNG so each league roster is stable per week. */
-function seeded(seed: number) {
-  let s = seed % 2147483647;
-  if (s <= 0) s += 2147483646;
-  return () => (s = (s * 16807) % 2147483647) / 2147483647;
-}
-
-/**
- * Build a 18-agent leaderboard for a given league.
- * Higher leagues have higher baseline XP. The player ("You") is injected at a
- * position derived from their XP so promotion/demotion zones are demonstrable.
- * `myXp` and `myAvatar` describe the current player; `myName` their agent name.
- */
-export function buildLeagueBoard(
-  leagueIndex: number,
-  opts: { myXp: number; myName: string; myAvatar: string; isCurrent: boolean },
-): LeagueRanker[] {
-  const rng = seeded((leagueIndex + 1) * 9973);
-  const base = 400 + leagueIndex * 650; // baseline XP grows per league
-  const spread = 520;
-
-  // 17 simulated agents
-  const bots: LeagueRanker[] = [];
-  for (let i = 0; i < 17; i++) {
-    const xp = Math.round(base + rng() * spread + (16 - i) * 28);
-    bots.push({
-      rank: 0,
-      name: RANK_NAMES[i % RANK_NAMES.length],
-      xp: Math.max(60, xp),
-      avatar: RANK_AVATARS[i % RANK_AVATARS.length],
-    });
-  }
-
-  // The player: real XP if this is their current league, otherwise a
-  // representative mid-pack XP so other leagues still preview sensibly.
-  const meXp = opts.isCurrent
-    ? opts.myXp
-    : Math.round(base + spread * 0.45);
-  bots.push({
-    rank: 0,
-    name: opts.myName,
-    xp: meXp,
-    avatar: opts.myAvatar,
-    isMe: true,
-  });
-
-  return bots
-    .sort((a, b) => b.xp - a.xp)
-    .map((e, i) => ({ ...e, rank: i + 1 }));
-}
-
-/** Milliseconds until the next weekly reset (Monday 00:00 UTC). */
-export function msUntilWeeklyReset(now = Date.now()): number {
-  const d = new Date(now);
-  const day = d.getUTCDay(); // 0 Sun .. 6 Sat
-  const daysUntilMon = (8 - day) % 7 || 7;
-  const next = Date.UTC(
-    d.getUTCFullYear(),
-    d.getUTCMonth(),
-    d.getUTCDate() + daysUntilMon,
-    0, 0, 0, 0,
-  );
-  return next - now;
-}
+/** Players on every league board (you + family + bots). */
+export const LEAGUE_SIZE = 18;

@@ -171,6 +171,13 @@
     cursor: not-allowed;
     transform: none;
   }
+  /* Clear focus ring for keyboard users on every button and link. */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 3px solid #15294d;
+    outline-offset: 2px;
+  }
 
   /* Soft chunky card */
   .card-chunky {

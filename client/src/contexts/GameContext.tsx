@@ -1,59 +1,278 @@
 import {
   createContext,
-  useContext,
-  useState,
   useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
   type ReactNode,
 } from "react";
-import { levelFromXp, CHARACTERS, BADGES, FEATURED_POOL } from "@/lib/gameData";
-
-export type AccountType = "kid" | "parent";
+import { toast } from "sonner";
+import { BADGES, CHARACTERS, COLLECTIBLES, FEATURED_POOL, LEAGUES, levelFromXp, type Lesson } from "@/lib/gameData";
+import * as rules from "@/lib/gameRules";
+import type { AnswerResult, KidProgress, LessonOutcome } from "@/lib/gameRules";
+import {
+  clearAllData,
+  hashPin,
+  loadActiveKidId,
+  loadFamily,
+  newId,
+  newSalt,
+  saveActiveKidId,
+  saveFamily,
+  type Family,
+  type KidProfile,
+} from "@/lib/storage";
 
 interface GameState {
-  name: string;
-  accountType: AccountType;
-  loggedIn: boolean;
-  xp: number;
-  gems: number;
-  streak: number;
-  hearts: number;
-  completed: string[]; // lesson ids
-  badgeCount: number;
-  selectedCharacter: string;
-  ownedCharacters: string[];
-  characterImg: string; // resolved avatar image for the selected character
-  selectCharacter: (id: string) => void;
+  family: Family | null;
+  kid: KidProfile | null;
+  parentUnlocked: boolean;
+  today: string;
+
+  // accounts
+  createFamily: (pin: string, firstKid: { username: string; starter: string }) => Promise<void>;
+  addKid: (username: string, starter: string) => void;
+  removeKid: (id: string) => void;
+  resetKid: (id: string) => void;
+  selectKid: (id: string) => void;
+  signOutKid: () => void;
+  unlockParent: (pin: string) => Promise<boolean>;
+  lockParent: () => void;
+  changePin: (pin: string) => Promise<void>;
+  deleteAllData: () => void;
+
+  // gameplay for the active kid
+  finishLesson: (lesson: Lesson, answers: AnswerResult[], seconds: number) => LessonOutcome;
+  finishReview: (answers: AnswerResult[], seconds: number) => { xp: number; fixed: number };
+  claimMission: (id: string) => boolean;
   unlockCharacter: (id: string) => { ok: boolean; reason?: string };
-  featuredId: string; // featured agent shown on Home + theming the shop
+  selectCharacter: (id: string) => void;
+  buyFreeze: () => { ok: boolean; reason?: string };
+  featuredId: string;
   rotateFeatured: () => void;
-  login: (name: string, type: AccountType) => void;
-  logout: () => void;
-  completeLesson: (id: string, xp: number) => void;
-  addXp: (n: number) => void;
-  level: number;
-  levelInto: number;
-  levelNeed: number;
 }
 
 const GameContext = createContext<GameState | null>(null);
 
+function announce(newBadges: string[], collectible?: string) {
+  if (collectible) {
+    const c = COLLECTIBLES.find((x) => x.id === collectible);
+    if (c) toast.success(`New collectible: ${c.name}!`, { description: "See it in your Collection." });
+  }
+  for (const id of newBadges) {
+    const b = BADGES.find((x) => x.id === id);
+    if (b) toast.success(`Badge earned: ${b.name} ${b.icon}`, { description: b.desc });
+  }
+}
+
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [name, setName] = useState("Agent");
-  const [accountType, setAccountType] = useState<AccountType>("kid");
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [xp, setXp] = useState(240);
-  const [gems, setGems] = useState(35);
-  const [streak] = useState(3);
-  const [hearts] = useState(5);
-  const [completed, setCompleted] = useState<string[]>(["t1", "t2"]);
-  const [selectedCharacter, setSelectedCharacter] = useState("bolt");
-  const [ownedCharacters, setOwnedCharacters] = useState<string[]>(
-    CHARACTERS.filter((c) => c.owned).map((c) => c.id),
+  const [family, setFamily] = useState<Family | null>(() => loadFamily());
+  const [kidId, setKidId] = useState<string | null>(() => loadActiveKidId());
+  const [parentUnlocked, setParentUnlocked] = useState(false);
+  const [today, setToday] = useState(() => rules.dateKey());
+
+  // A ref mirror lets actions compute results synchronously from the latest data.
+  const familyRef = useRef(family);
+  familyRef.current = family;
+
+  const commit = useCallback((next: Family | null) => {
+    familyRef.current = next;
+    setFamily(next);
+    if (next) {
+      if (!saveFamily(next)) toast.error("Couldn't save progress on this device.");
+    } else clearAllData();
+  }, []);
+
+  const kid = family?.kids.find((k) => k.id === kidId) ?? null;
+
+  /** Apply a rules function to the active kid's progress and save it. */
+  const updateKid = useCallback(
+    <T,>(fn: (p: KidProgress, day: string) => { progress: KidProgress } & T): (T & { progress: KidProgress }) | null => {
+      const fam = familyRef.current;
+      const current = fam?.kids.find((k) => k.id === kidId);
+      if (!fam || !current) return null;
+      const day = rules.dateKey();
+      const result = fn(current.progress, day);
+      if (result.progress !== current.progress) {
+        commit({
+          ...fam,
+          kids: fam.kids.map((k) => (k.id === current.id ? { ...k, progress: result.progress } : k)),
+        });
+      }
+      return result;
+    },
+    [kidId, commit],
   );
-  // Featured agent rotates through the premium roster (changes over time, and
-  // can be cycled manually via the carousel arrow on the Home shop card).
-  const [featuredIdx, setFeaturedIdx] = useState(() =>
-    Math.floor(Date.now() / (1000 * 60 * 60 * 3)) % Math.max(FEATURED_POOL.length, 1),
+
+  // Keep "today" fresh if the app stays open past midnight.
+  useEffect(() => {
+    const t = setInterval(() => setToday(rules.dateKey()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Settle last week's league when a kid opens the app in a new week.
+  useEffect(() => {
+    const result = updateKid((p, day) => rules.settleLeague(p, day));
+    const change = result?.progress.league.lastChange;
+    if (result?.changed && change?.weekKey === rules.weekKey(today)) {
+      const name = LEAGUES[change.to].name;
+      if (change.to > change.from) toast.success(`Promoted to ${name}! 🎉`);
+      else toast(`New week, new start in ${name}.`, { description: "Earn XP to climb back up!" });
+    }
+  }, [kidId, today, updateKid]);
+
+  /* ----- accounts ----- */
+
+  const makeKid = (username: string, starter: string): KidProfile => ({
+    id: newId(),
+    username,
+    createdAt: rules.dateKey(),
+    progress: rules.newProgress(starter, rules.dateKey()),
+  });
+
+  const selectKid = useCallback((id: string) => {
+    setKidId(id);
+    saveActiveKidId(id);
+  }, []);
+
+  const createFamily = useCallback(
+    async (pin: string, firstKid: { username: string; starter: string }) => {
+      const salt = newSalt();
+      const k = makeKid(firstKid.username, firstKid.starter);
+      commit({ version: 1, pinSalt: salt, pinHash: await hashPin(pin, salt), consentAt: new Date().toISOString(), kids: [k] });
+      selectKid(k.id);
+    },
+    [commit, selectKid],
+  );
+
+  const addKid = useCallback(
+    (username: string, starter: string) => {
+      const fam = familyRef.current;
+      if (fam) commit({ ...fam, kids: [...fam.kids, makeKid(username, starter)] });
+    },
+    [commit],
+  );
+
+  const removeKid = useCallback(
+    (id: string) => {
+      const fam = familyRef.current;
+      if (!fam) return;
+      commit({ ...fam, kids: fam.kids.filter((k) => k.id !== id) });
+      if (kidId === id) {
+        setKidId(null);
+        saveActiveKidId(null);
+      }
+    },
+    [commit, kidId],
+  );
+
+  const resetKid = useCallback(
+    (id: string) => {
+      const fam = familyRef.current;
+      if (!fam) return;
+      commit({
+        ...fam,
+        kids: fam.kids.map((k) =>
+          k.id === id ? { ...k, progress: rules.newProgress(k.progress.selectedCharacter, rules.dateKey()) } : k,
+        ),
+      });
+    },
+    [commit],
+  );
+
+  const signOutKid = useCallback(() => {
+    setKidId(null);
+    saveActiveKidId(null);
+  }, []);
+
+  const unlockParent = useCallback(async (pin: string) => {
+    const fam = familyRef.current;
+    if (!fam) return false;
+    try {
+      const ok = (await hashPin(pin, fam.pinSalt, fam.pinHash)) === fam.pinHash;
+      setParentUnlocked(ok);
+      return ok;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const lockParent = useCallback(() => setParentUnlocked(false), []);
+
+  const changePin = useCallback(
+    async (pin: string) => {
+      const fam = familyRef.current;
+      if (!fam) return;
+      const salt = newSalt();
+      commit({ ...fam, pinSalt: salt, pinHash: await hashPin(pin, salt) });
+    },
+    [commit],
+  );
+
+  const deleteAllData = useCallback(() => {
+    commit(null);
+    setKidId(null);
+    setParentUnlocked(false);
+  }, [commit]);
+
+  /* ----- gameplay ----- */
+
+  const finishLesson = useCallback(
+    (lesson: Lesson, answers: AnswerResult[], seconds: number) => {
+      const r = updateKid((p, day) => rules.applyLessonResult(p, { lesson, answers, seconds, today: day }));
+      if (!r) throw new Error("No active profile");
+      announce(r.outcome.newBadges, r.outcome.collectible);
+      return r.outcome;
+    },
+    [updateKid],
+  );
+
+  const finishReview = useCallback(
+    (answers: AnswerResult[], seconds: number) => {
+      const r = updateKid((p, day) => rules.applyReviewResult(p, { answers, seconds, today: day }));
+      if (r) announce(r.newBadges);
+      return { xp: r?.xp ?? 0, fixed: r?.fixed ?? 0 };
+    },
+    [updateKid],
+  );
+
+  const claimMission = useCallback(
+    (id: string) => {
+      const r = updateKid((p, day) => rules.claimMission(p, id, day));
+      if (!r?.ok) return false;
+      const parts = [r.xp && `+${r.xp} XP`, r.keys && `+${r.keys} Cyber Keys`].filter(Boolean);
+      toast.success("Reward claimed! 🎁", { description: parts.join(" · ") || undefined });
+      announce(r.newBadges, r.collectible);
+      return true;
+    },
+    [updateKid],
+  );
+
+  const unlockCharacter = useCallback(
+    (id: string) => {
+      const r = updateKid((p) => rules.unlockCharacter(p, id));
+      return r ? { ok: r.ok, reason: r.reason } : { ok: false, reason: "No active profile" };
+    },
+    [updateKid],
+  );
+
+  const selectCharacter = useCallback(
+    (id: string) => {
+      updateKid((p) => ({ progress: p.ownedCharacters.includes(id) ? { ...p, selectedCharacter: id } : p }));
+    },
+    [updateKid],
+  );
+
+  const buyFreeze = useCallback(() => {
+    const r = updateKid((p) => rules.buyFreeze(p));
+    return r ? { ok: r.ok, reason: r.reason } : { ok: false, reason: "No active profile" };
+  }, [updateKid]);
+
+  // Featured agent rotates through the premium roster (every few hours, and when
+  // the player leaves Home or opens the shop).
+  const [featuredIdx, setFeaturedIdx] = useState(
+    () => Math.floor(Date.now() / (1000 * 60 * 60 * 3)) % Math.max(FEATURED_POOL.length, 1),
   );
   const featuredId = (FEATURED_POOL[featuredIdx] ?? CHARACTERS[0]).id;
   const rotateFeatured = useCallback(
@@ -61,92 +280,31 @@ export function GameProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  // Badges currency = number of earned badges (placeholder count).
-  const badgeCount = BADGES.filter((b) => b.earned).length;
-
-  const selectCharacter = useCallback(
-    (id: string) => {
-      setOwnedCharacters((owned) => {
-        if (owned.includes(id)) setSelectedCharacter(id);
-        return owned;
-      });
-    },
-    [],
-  );
-
-  const unlockCharacter = useCallback(
-    (id: string): { ok: boolean; reason?: string } => {
-      const char = CHARACTERS.find((c) => c.id === id);
-      if (!char) return { ok: false, reason: "Not found" };
-      if (ownedCharacters.includes(id)) {
-        setSelectedCharacter(id);
-        return { ok: true };
-      }
-      if (char.currency === "keys") {
-        if (gems < char.cost)
-          return { ok: false, reason: `You need ${char.cost - gems} more Cyber Keys!` };
-        setGems((g) => g - char.cost);
-      } else {
-        if (badgeCount < char.cost)
-          return { ok: false, reason: `You need ${char.cost - badgeCount} more Badges!` };
-        // Badges are not spent (they represent achievement tier), just required.
-      }
-      setOwnedCharacters((o) => [...o, id]);
-      setSelectedCharacter(id);
-      return { ok: true };
-    },
-    [ownedCharacters, gems, badgeCount],
-  );
-
-  const characterImg =
-    CHARACTERS.find((c) => c.id === selectedCharacter)?.img ?? CHARACTERS[0].img;
-
-  const login = useCallback((n: string, t: AccountType) => {
-    setName(n.trim() || (t === "parent" ? "Parent" : "Agent"));
-    setAccountType(t);
-    setLoggedIn(true);
-  }, []);
-
-  const logout = useCallback(() => {
-    setLoggedIn(false);
-  }, []);
-
-  const addXp = useCallback((n: number) => setXp((x) => x + n), []);
-
-  const completeLesson = useCallback((id: string, lessonXp: number) => {
-    setCompleted((c) => (c.includes(id) ? c : [...c, id]));
-    setXp((x) => x + lessonXp);
-    setGems((g) => g + 5);
-  }, []);
-
-  const { level, into, need } = levelFromXp(xp);
-
   return (
     <GameContext.Provider
       value={{
-        name,
-        accountType,
-        loggedIn,
-        xp,
-        gems,
-        streak,
-        hearts,
-        completed,
-        badgeCount,
-        selectedCharacter,
-        ownedCharacters,
-        characterImg,
-        selectCharacter,
+        family,
+        kid,
+        parentUnlocked,
+        today,
+        createFamily,
+        addKid,
+        removeKid,
+        resetKid,
+        selectKid,
+        signOutKid,
+        unlockParent,
+        lockParent,
+        changePin,
+        deleteAllData,
+        finishLesson,
+        finishReview,
+        claimMission,
         unlockCharacter,
+        selectCharacter,
+        buyFreeze,
         featuredId,
         rotateFeatured,
-        login,
-        logout,
-        completeLesson,
-        addXp,
-        level,
-        levelInto: into,
-        levelNeed: need,
       }}
     >
       {children}
@@ -158,4 +316,27 @@ export function useGame() {
   const ctx = useContext(GameContext);
   if (!ctx) throw new Error("useGame must be used within GameProvider");
   return ctx;
+}
+
+/** For screens behind <KidRoute>: the active kid's progress plus handy derived values. */
+export function usePlayer() {
+  const game = useGame();
+  const kid = game.kid;
+  if (!kid) throw new Error("usePlayer needs an active kid profile");
+  const p = kid.progress;
+  const { level, into, need } = levelFromXp(p.xp);
+  return {
+    ...game,
+    kid,
+    progress: p,
+    name: kid.username,
+    xp: p.xp,
+    keys: p.keys,
+    badgeCount: p.badges.length,
+    streak: rules.displayStreak(p.streak, game.today),
+    level,
+    levelInto: into,
+    levelNeed: need,
+    characterImg: (CHARACTERS.find((c) => c.id === p.selectedCharacter) ?? CHARACTERS[0]).img,
+  };
 }

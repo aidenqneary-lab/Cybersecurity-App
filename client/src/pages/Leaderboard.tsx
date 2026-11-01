@@ -11,22 +11,18 @@
  * - Weekly reset: top players promote up a league, bottom players demote down,
  *   then the board resets (countdown shown).
  * - PREVIEW: left/right arrows + dots let you browse every league, each with
- *   its own logo, backdrop and a fresh simulated roster.
+ *   its own logo, backdrop and roster.
+ * - Until online accounts exist, the other players are practice bots (labelled
+ *   "Bot") plus any family profiles on this device. No real strangers.
  */
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { LeagueBackground } from "@/components/cyber/LeagueBackground";
-import {
-  LEAGUES,
-  PROMOTE_COUNT,
-  DEMOTE_COUNT,
-  buildLeagueBoard,
-  msUntilWeeklyReset,
-  levelFromXp,
-} from "@/lib/gameData";
-import { useGame } from "@/contexts/GameContext";
-import { ChevronLeft, ChevronRight, Star, ChevronUp, ChevronDown, Clock } from "lucide-react";
+import { CHARACTERS, LEAGUES, PROMOTE_COUNT, DEMOTE_COUNT } from "@/lib/gameData";
+import { buildLeagueBoard, msUntilWeeklyReset, weekFraction, weekKey, weeklyXp } from "@/lib/gameRules";
+import { usePlayer } from "@/contexts/GameContext";
+import { ChevronLeft, ChevronRight, Star, ChevronUp, ChevronDown, Clock, Bot, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Round avatar showing a character-shop shield image. */
@@ -51,14 +47,10 @@ function fmtCountdown(ms: number) {
 
 export default function Leaderboard() {
   const [, navigate] = useLocation();
-  const { xp, name, characterImg, selectedCharacter } = useGame();
-
-  // Determine the player's current league from their XP (each league spans
-  // a band; clamp to the available leagues).
-  const myLeagueIndex = useMemo(() => {
-    const lvl = levelFromXp(xp).level;
-    return Math.min(LEAGUES.length - 1, Math.floor((lvl - 1) / 2));
-  }, [xp]);
+  const { name, characterImg, progress, today, family, kid } = usePlayer();
+  const myLeagueIndex = progress.league.index;
+  const wk = weekKey(today);
+  const myWeekXp = weeklyXp(progress, wk);
 
   // The league currently being viewed (starts at the player's league).
   const [viewIndex, setViewIndex] = useState(myLeagueIndex);
@@ -67,24 +59,35 @@ export default function Leaderboard() {
   const league = LEAGUES[viewIndex];
   const isCurrent = viewIndex === myLeagueIndex;
 
-  const board = useMemo(
-    () =>
-      buildLeagueBoard(viewIndex, {
-        myXp: xp,
-        myName: name || "You",
-        myAvatar: characterImg,
-        isCurrent,
-      }),
-    [viewIndex, xp, name, characterImg, isCurrent, selectedCharacter],
-  );
-
   // Live countdown to weekly reset.
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 60_000);
+    const t = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(t);
   }, []);
   const resetMs = msUntilWeeklyReset(now);
+
+  // Other agents on this device who are in the league being viewed.
+  const familyRows = (family?.kids ?? [])
+    .filter((k) => k.id !== kid.id && k.progress.league.index === viewIndex)
+    .map((k) => ({
+      name: k.username,
+      avatar: (CHARACTERS.find((c) => c.id === k.progress.selectedCharacter) ?? CHARACTERS[0]).img,
+      xp: weeklyXp(k.progress, wk),
+    }));
+
+  const familyKey = familyRows.map((f) => `${f.name}:${f.xp}`).join("|");
+  const board = useMemo(
+    () =>
+      buildLeagueBoard({
+        leagueIndex: viewIndex,
+        weekKey: wk,
+        fraction: weekFraction(now),
+        me: { name, avatar: characterImg, xp: myWeekXp },
+        family: familyRows,
+      }),
+    [viewIndex, wk, now, name, characterImg, myWeekXp, familyKey],
+  );
 
   const total = board.length;
   const demoteStart = total - DEMOTE_COUNT + 1; // first rank in demotion zone
@@ -136,7 +139,7 @@ export default function Leaderboard() {
               >
                 {league.name}
               </h2>
-              <p className="text-[12px] font-bold text-white/75 mt-0.5 px-2">{league.tagline}</p>
+              <p className="text-[13px] font-bold text-white/80 mt-0.5 px-2">{league.tagline}</p>
             </div>
 
             <button
@@ -172,7 +175,7 @@ export default function Leaderboard() {
           {/* Status row: your-league chip + reset countdown */}
           <div className="flex items-center justify-between mt-3 text-white">
             <span
-              className="text-[11px] font-extrabold px-2.5 py-1 rounded-full border"
+              className="text-[12px] font-extrabold px-2.5 py-1 rounded-full border"
               style={{
                 borderColor: isCurrent ? "#9bd42b" : "rgba(255,255,255,0.3)",
                 background: isCurrent ? "rgba(155,212,43,0.18)" : "rgba(255,255,255,0.06)",
@@ -181,7 +184,7 @@ export default function Leaderboard() {
             >
               {isCurrent ? "YOUR LEAGUE" : "PREVIEW"}
             </span>
-            <span className="flex items-center gap-1 text-[11px] font-bold text-white/80">
+            <span className="flex items-center gap-1 text-[12px] font-bold text-white/85">
               <Clock size={13} />
               Resets in {fmtCountdown(resetMs)}
             </span>
@@ -190,6 +193,14 @@ export default function Leaderboard() {
 
         {/* Standard-design board on a light panel */}
         <div className="mt-4 mx-3 mb-4 rounded-t-3xl bg-[#f4fafb] pt-3 pb-5 px-3 min-h-[60vh] shadow-[0_-6px_20px_rgba(0,0,0,0.25)]">
+          <div className="mb-2 flex items-start gap-2 rounded-2xl bg-[#eaf7f9] border-2 border-[#cdeef2] px-3 py-2 text-[13px] font-bold text-[#0e6b78]">
+            <Bot size={18} className="shrink-0 mt-0.5" />
+            <span>
+              Practice league: you're racing training bots (marked with a robot)
+              {familyRows.length ? " and your family" : ""}. Leagues with friends and classmates arrive with online
+              accounts.
+            </span>
+          </div>
           {/* Promotion zone label */}
           <ZoneLabel
             kind="promote"
@@ -233,12 +244,25 @@ export default function Leaderboard() {
                       {e.rank}
                     </span>
                     <CharAvatar src={e.avatar} ring={e.isMe ? "#9bd42b" : undefined} />
-                    <span className="flex-1 font-extrabold text-[#15294d] truncate">
-                      {e.name}
-                      {e.isMe && <span className="ml-1 text-[10px] text-[#76a716]">(You)</span>}
+                    <span className="flex-1 min-w-0 flex items-center gap-1.5">
+                      <span className="min-w-0 truncate font-extrabold text-[#15294d]">{e.name}</span>
+                      {e.isMe && <span className="shrink-0 text-[12px] font-extrabold text-[#5f8a14]">(You)</span>}
+                      {e.isBot && (
+                        <span
+                          role="img"
+                          aria-label="Practice bot"
+                          title="Practice bot"
+                          className="shrink-0 inline-grid place-items-center w-6 h-6 text-[#5b6b85] bg-[#eef3f5] rounded-full"
+                        >
+                          <Bot size={14} />
+                        </span>
+                      )}
+                      {e.isFamily && (
+                        <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-extrabold text-[#0e6b78] bg-[#dff6f9] rounded-full px-1.5 py-0.5">
+                          <Home size={11} /> Family
+                        </span>
+                      )}
                     </span>
-                    {inPromote && <ChevronUp size={16} className="text-[#3fbf5f]" />}
-                    {inDemote && <ChevronDown size={16} className="text-[#ef5350]" />}
                     <span className="flex items-center gap-1 font-display font-extrabold text-[#17b8c9] tabular-nums">
                       <Star size={14} className="fill-[#ffc93c] text-[#ffc93c]" />
                       {e.xp}
@@ -250,11 +274,11 @@ export default function Leaderboard() {
           </div>
 
           {/* How it works */}
-          <div className="mt-5 rounded-2xl bg-white border-2 border-[#e4edf2] px-4 py-3 text-[12px] text-[#46586f] leading-relaxed">
+          <div className="mt-5 rounded-2xl bg-white border-2 border-[#e4edf2] px-4 py-3 text-[14px] text-[#46586f] leading-relaxed">
             <p className="font-extrabold text-[#15294d] mb-1">How leagues work</p>
-            Earn XP by completing missions and quizzes to climb the ranks. Each week, the
-            <span className="text-[#2e9e4c] font-bold"> top {PROMOTE_COUNT} agents</span> promote to the next league and the
-            <span className="text-[#d2403d] font-bold"> bottom {DEMOTE_COUNT} agents</span> drop down a league — then the board resets.
+            Earn XP from lessons, reviews and missions this week to climb the ranks. When the week ends, finish in the
+            <span className="text-[#2e9e4c] font-bold"> top {PROMOTE_COUNT}</span> to move up a league, or in the
+            <span className="text-[#d2403d] font-bold"> bottom {DEMOTE_COUNT}</span> to drop down one. Then everyone starts the new week at 0 XP.
           </div>
         </div>
       </div>
@@ -267,7 +291,7 @@ function ZoneLabel({ kind, text }: { kind: "promote" | "demote"; text: string })
   return (
     <div className="flex items-center gap-2 px-1 py-1">
       <span
-        className="text-[11px] font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1"
+        className="text-[12px] font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1"
         style={{
           color: promote ? "#1f7a3a" : "#a8302d",
           background: promote ? "rgba(63,191,95,0.16)" : "rgba(239,83,80,0.14)",

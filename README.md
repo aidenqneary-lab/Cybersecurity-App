@@ -1,10 +1,17 @@
 # CyberShield Academy
 
-A static React + TypeScript cybersecurity learning prototype for children aged 7–13. It includes lessons, quizzes, missions, a character shop, parent screens, and ten Shield Leagues. Learning content and leaderboard opponents are prototype placeholders; game state is in memory.
+A static React + TypeScript cybersecurity learning app for children aged 7–13. It includes lessons, quizzes, boss battles, a review mode, missions, a character shop, a parent dashboard, and ten weekly Shield Leagues. Lesson and quiz text is still placeholder content.
+
+## How it works
+
+- **Parent-first accounts.** On first launch a grown-up sets a 4-digit PIN and accepts the privacy policy, then creates agent profiles. Agent names are generated (e.g. `SwiftFalcon42`) so kids never type real names.
+- **Saved on the device only.** Progress is stored in the browser's local storage through [`client/src/lib/storage.ts`](client/src/lib/storage.ts). Nothing is sent to a server, and there are no analytics or outside font requests. To add online accounts later, replace that file with API calls.
+- **Game rules in one place.** Rewards, pass marks, streaks and freezes, badges, missions, world unlocks and league promotion live in [`client/src/lib/gameRules.ts`](client/src/lib/gameRules.ts) as pure functions, covered by `gameRules.test.ts`.
+- **Leagues.** Each week, the top 5 move up a league and the bottom 5 move down. Until online accounts exist, the other players are clearly labelled practice bots plus any other profiles on the same device.
 
 ## Run locally
 
-Use Node.js 22+ and pnpm 10. Install dependencies with `pnpm install --frozen-lockfile`, then run `pnpm dev`. The terminal prints the local URL. Run `pnpm check` for TypeScript validation and `pnpm build` for a production build; `pnpm preview` serves that build for inspection.
+Use Node.js 22+ and pnpm 10. Install dependencies with `pnpm install --frozen-lockfile`, then run `pnpm dev`. The terminal prints the local URL. Run `pnpm check` for TypeScript validation, `pnpm test` for the game-rule tests, and `pnpm build` for a production build; `pnpm preview` serves that build for inspection.
 
 ## Artwork is included in this repository
 
@@ -12,7 +19,7 @@ The actual PNG and WebP binaries are tracked under [`assets/images`](assets/imag
 
 [`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. The images preserve the original file bytes; no backgrounds were changed, and the transparent hero cutouts were not re-encoded.
 
-[`client/src/lib/imageAssets.ts`](client/src/lib/imageAssets.ts) uses static `new URL(..., import.meta.url).href` references. Vite serves these local files during development and copies/fingerprints them into production build assets. The UI no longer needs Manus storage credentials or the old storage proxy to load its artwork. The existing Manus preview is managed separately and retains its hosted image paths.
+The app doesn't ship these full-size originals (about 70 MB). `pnpm images` ([`scripts/optimize-images.mjs`](scripts/optimize-images.mjs)) generates small WebP copies in `assets/web` (about 1 MB in total), and [`client/src/lib/imageAssets.ts`](client/src/lib/imageAssets.ts) points at those. Re-run `pnpm images` after adding or changing artwork. The UI no longer needs Manus storage credentials or the old storage proxy to load its artwork.
 
 ### For Claude or another coding assistant
 
@@ -22,6 +29,6 @@ A GitHub connector that supports only text may not display image content. In tha
 
 ## Verify the artwork
 
-Run `node scripts/verify-assets.mjs` from the repository root. It checks that every manifest entry exists, is a real PNG/WebP image, and matches its recorded size and SHA-256 digest.
+Run `pnpm verify-assets` from the repository root. It checks that every manifest entry exists, is a real PNG/WebP image, and matches its recorded size and SHA-256 digest.
 
-Keep new source artwork at repo-root `assets/images`, add its mapping to `imageAssets.ts`, and update the manifest. Do not commit secrets, `.env` files, dependency folders, or production build output. Exporting artwork does not establish a new license or change rights in the original images.
+Keep new source artwork at repo-root `assets/images`, run `pnpm images`, add its mapping to `imageAssets.ts`, and update the manifest. Do not commit secrets, `.env` files, dependency folders, or production build output. Exporting artwork does not establish a new license or change rights in the original images.

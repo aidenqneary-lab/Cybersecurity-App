@@ -15,7 +15,7 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { CHARACTERS, RARITY, RARITY_ORDER, ASSETS, type Character, type Rarity } from "@/lib/gameData";
-import { useGame } from "@/contexts/GameContext";
+import { usePlayer } from "@/contexts/GameContext";
 import { ChunkyButton, Confetti } from "@/components/cyber/UI";
 import { Lock, Check, Award, Sparkles, Star, X } from "lucide-react";
 import { toast } from "sonner";
@@ -28,14 +28,8 @@ export function CharacterShop({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
-  const {
-    gems,
-    badgeCount,
-    selectedCharacter,
-    ownedCharacters,
-    selectCharacter,
-    unlockCharacter,
-  } = useGame();
+  const { keys, badgeCount, progress, selectCharacter, unlockCharacter } = usePlayer();
+  const { selectedCharacter, ownedCharacters } = progress;
   const [burst, setBurst] = useState(false);
 
   // Group characters by rarity, ordered common -> mythical
@@ -103,11 +97,11 @@ export function CharacterShop({
               {/* Wallet — Cyber Keys & Badges, on the title row for clear visibility */}
               <div className="flex gap-2 shrink-0">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 font-extrabold text-sm border border-white/25 shadow-sm">
-                  <img src={ASSETS.colKey} alt="" className="w-4 h-4" />
-                  {gems}
+                  <img src={ASSETS.colKey} alt="Cyber Keys" className="w-4 h-4" />
+                  {keys}
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 font-extrabold text-sm border border-white/25 shadow-sm">
-                  <Award size={15} className="text-[#ffc93c]" />
+                  <Award size={15} className="text-[#ffc93c]" aria-label="Badges" />
                   {badgeCount}
                 </span>
               </div>
@@ -146,7 +140,7 @@ export function CharacterShop({
             </div>
           ))}
 
-          <p className="text-center text-[11px] font-bold text-[#9aa7bd] mt-5 pb-2">
+          <p className="text-center text-[13px] font-bold text-[#6b7a90] mt-5 pb-2">
             More heroes coming soon — keep learning to earn Cyber Keys! 🔑
           </p>
         </div>
@@ -169,7 +163,7 @@ export function CharacterShop({
     const isMythical = c.rarity === "mythical";
     const isAngelic = c.rarity === "angelic";
     const isPremium = isMythical || isAngelic;
-    const affordable = c.currency === "keys" ? gems >= c.cost : badgeCount >= c.cost;
+    const affordable = c.currency === "keys" ? keys >= c.cost : badgeCount >= c.cost;
 
     return (
       <div
@@ -196,7 +190,7 @@ export function CharacterShop({
       >
         {isPremium && <span className="char-mythic-shine" aria-hidden />}
         <span
-          className="absolute left-2 top-2 text-[9px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-full border"
+          className="absolute left-2 top-2 text-[11px] font-extrabold uppercase tracking-wide px-1.5 py-0.5 rounded-full border"
           style={{ color: r.color, background: r.bg, borderColor: r.border }}
         >
           {r.label}
@@ -232,7 +226,7 @@ export function CharacterShop({
         <h3 className="font-display font-extrabold text-[#15294d] text-sm mt-2 leading-tight">
           {c.name}
         </h3>
-        <p className="text-[11px] font-bold text-[#5b6b85] leading-snug mt-1 min-h-[44px]">
+        <p className="text-[12px] font-bold text-[#5b6b85] leading-snug mt-1 min-h-[48px]">
           {c.desc}
         </p>
 
@@ -291,7 +285,7 @@ function SectionLabel({
       </span>
       <div className="leading-tight">
         <h4 className="font-display font-extrabold text-[#15294d] text-sm">{title}</h4>
-        <p className="text-[10px] font-bold text-[#9aa7bd] -mt-0.5">{sub}</p>
+        <p className="text-[12px] font-bold text-[#6b7a90] -mt-0.5">{sub}</p>
       </div>
     </div>
   );

@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { ASSETS } from "@/lib/gameData";
 import { PhoneShell } from "@/components/cyber/UI";
+import { useGame } from "@/contexts/GameContext";
 
 export default function Loading() {
   const [, navigate] = useLocation();
   const [progress, setProgress] = useState(0);
+  // Returning agents go straight to Home; everyone else to setup / profile picker.
+  const destination = useGame().kid ? "/home" : "/login";
 
   useEffect(() => {
     const start = Date.now();
@@ -15,11 +18,11 @@ export default function Loading() {
       setProgress(p);
       if (p >= 100) {
         clearInterval(id);
-        setTimeout(() => navigate("/login"), 250);
+        setTimeout(() => navigate(destination), 250);
       }
     }, 30);
     return () => clearInterval(id);
-  }, [navigate]);
+  }, [navigate, destination]);
 
   return (
     <PhoneShell>
@@ -47,7 +50,7 @@ export default function Loading() {
             A C A D E M Y
           </p>
           <p className="mt-3 text-sm font-bold text-white/80 text-center">
-            Like Duolingo, but for hackers — way cooler 😎
+            Train to become a cyber defender! 🛡️
           </p>
         </div>
 
@@ -69,7 +72,7 @@ export default function Loading() {
               }}
             />
           </div>
-          <p className="text-center mt-4 text-xs font-extrabold tracking-widest text-white/70 uppercase">
+          <p className="text-center mt-4 text-[13px] font-extrabold tracking-widest text-white/80 uppercase">
             Booting secure systems… {Math.round(progress)}%
           </p>
         </div>
