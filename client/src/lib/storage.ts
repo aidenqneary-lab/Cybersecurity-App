@@ -21,8 +21,12 @@ export interface Family {
   pinHash: string | null;
   pinSalt: string | null;
   consentAt: string | null; // when the grown-up accepted the privacy policy
+  /** Who set up grown-up access; teachers see the class overview first. */
+  role?: GrownupRole | null;
   kids: KidProfile[];
 }
+
+export type GrownupRole = "parent" | "teacher";
 
 const FAMILY_KEY = "cybershield:family:v1";
 const ACTIVE_KID_KEY = "cybershield:active-kid";

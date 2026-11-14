@@ -2,7 +2,8 @@ import { type ComponentType } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Redirect, Route, Switch } from "wouter";
+import { Redirect, Route, Router as WouterRouter, Switch } from "wouter";
+import { useHashLocation } from "wouter/use-hash-location";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { GameProvider, useGame } from "./contexts/GameContext";
@@ -65,7 +66,10 @@ function App() {
         <TooltipProvider>
           <GameProvider>
             <Toaster />
-            <Router />
+            {/* Hash URLs (/#/home) so the app works on any static host, no server rewrites needed. */}
+            <WouterRouter hook={useHashLocation}>
+              <Router />
+            </WouterRouter>
           </GameProvider>
         </TooltipProvider>
       </ThemeProvider>

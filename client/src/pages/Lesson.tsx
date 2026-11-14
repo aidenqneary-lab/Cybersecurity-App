@@ -4,7 +4,8 @@ import { WORLDS, WORLD_THEMES, ASSETS } from "@/lib/gameData";
 import { isLessonUnlocked } from "@/lib/gameRules";
 import { startLessonClock } from "@/lib/lessonClock";
 import { usePlayer } from "@/contexts/GameContext";
-import { PhoneShell, ChunkyButton, ReadAloud, stopReading } from "@/components/cyber/UI";
+import { PhoneShell, ChunkyButton, ChatBubble, RichText } from "@/components/cyber/UI";
+import { PassphraseLab } from "@/components/cyber/PassphraseLab";
 import { X, ArrowRight, ArrowLeft } from "lucide-react";
 
 export default function Lesson() {
@@ -18,9 +19,7 @@ export default function Lesson() {
 
   useEffect(() => {
     if (lesson) startLessonClock(lesson.id);
-    return stopReading;
   }, [lesson]);
-  useEffect(stopReading, [step]);
 
   if (!world || !lesson || !isLessonUnlocked(world, lessonIndex, progress)) return <Redirect to="/learn" />;
   // Quizzes and boss battles skip the teaching cards.
@@ -71,16 +70,19 @@ export default function Lesson() {
         <div className="flex-1 px-5 pt-4 overflow-y-auto app-scroll">
           <div key={step} className="animate-pop-in">
             <div className="card-chunky p-6">
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <div className="text-5xl">{card.emoji}</div>
-                <ReadAloud text={`${card.heading}. ${card.body}`} />
-              </div>
+              <div className="text-5xl mb-3">{card.emoji}</div>
               <h2 className="font-display font-extrabold text-xl text-[#15294d]">
                 {card.heading}
               </h2>
-              <p className="mt-2 text-[15px] leading-relaxed font-semibold text-[#3c4a63]">
-                {card.body}
+              <p className="mt-2 text-[16px] leading-relaxed font-semibold text-[#3c4a63]">
+                <RichText text={card.body} />
               </p>
+              {card.chat && (
+                <div className="mt-3">
+                  <ChatBubble from={card.chat.from} text={card.chat.text} />
+                </div>
+              )}
+              {card.activity === "passphrase" && <PassphraseLab />}
             </div>
 
             <div className="mt-4 flex items-end gap-2">

@@ -30,16 +30,15 @@ const SECTIONS: { heading: string; body: string[] }[] = [
     ],
   },
   {
-    heading: "Fonts and outside services",
+    heading: "Outside services",
     body: [
       "The app's fonts and images are bundled with the app, so loading it doesn't contact outside services such as Google Fonts.",
-      "The read-aloud button uses the speech feature built into your device's browser. Depending on the device, the browser may use its own speech service; see your browser's privacy settings.",
     ],
   },
   {
     heading: "Your choices",
     body: [
-      "Kids can start without a grown-up because nothing leaves the device. A grown-up can add a PIN at any time from the \"Grown-ups\" button to see progress.",
+      "Kids can start without a grown-up because nothing leaves the device. A grown-up can add a PIN at any time from the \"Parents & teachers\" button to see progress.",
       "From the parent dashboard you can reset or remove any agent profile, or delete all data on this device. Clearing your browser's site data also removes everything.",
     ],
   },

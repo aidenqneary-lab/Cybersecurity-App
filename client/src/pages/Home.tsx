@@ -12,7 +12,7 @@ import { useLocation } from "wouter";
 import { ASSETS, CHARACTERS, COLLECTIBLES, SHOP_THEMES, RARITY } from "@/lib/gameData";
 import { FREEZE_COST, MAX_FREEZES, MISSIONS, missionStatus, nextLesson, tipForDay } from "@/lib/gameRules";
 import { AppLayout } from "@/components/cyber/AppLayout";
-import { ChunkyButton, ReadAloud, StatPill } from "@/components/cyber/UI";
+import { ChunkyButton, StatPill } from "@/components/cyber/UI";
 import { CharacterShop } from "@/components/cyber/CharacterShop";
 import { usePlayer } from "@/contexts/GameContext";
 import { toast } from "sonner";
@@ -126,12 +126,9 @@ export default function Home() {
               className="absolute -left-1.5 top-4 w-3 h-3 bg-white rotate-45"
               style={{ boxShadow: "-2px 2px 0 #e2ecef" }}
             />
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[12px] font-extrabold uppercase tracking-wider text-[#76a716] leading-none flex items-center gap-1">
-                <Lightbulb size={13} /> {myHero.name.split(" ")[0]}'s tip of the day
-              </p>
-              <ReadAloud text={tip} className="w-8 h-8" />
-            </div>
+            <p className="text-[12px] font-extrabold uppercase tracking-wider text-[#5f8a14] leading-none flex items-center gap-1">
+              <Lightbulb size={13} /> {myHero.name.split(" ")[0]}'s tip of the day
+            </p>
             <p className="font-display font-bold text-[#15294d] text-[15px] leading-snug mt-1">{tip}</p>
           </div>
         </div>

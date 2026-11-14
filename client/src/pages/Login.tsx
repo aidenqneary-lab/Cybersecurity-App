@@ -13,9 +13,11 @@ import { levelFromXp } from "@/lib/gameData";
 import { PhoneShell, ChunkyButton, PinField } from "@/components/cyber/UI";
 import { KidSetup } from "@/components/cyber/KidSetup";
 import { useGame } from "@/contexts/GameContext";
-import { ChevronLeft, Lock, Plus, ShieldCheck, UserRound, Users } from "lucide-react";
+import { ChevronLeft, GraduationCap, Lock, Minus, Plus, ShieldCheck, UserRound, Users } from "lucide-react";
+import type { GrownupRole } from "@/lib/storage";
+import { BUILD_LABEL } from "@/lib/version";
 
-type SetupStep = "welcome" | "pin" | "kid";
+type SetupStep = "welcome" | "pin" | "kid" | "class";
 
 export default function Login() {
   const [isGrownups] = useRoute("/grownups");
@@ -31,13 +33,24 @@ export default function Login() {
           <h1 className="mt-2 font-display font-extrabold text-2xl text-[#15294d]">CyberShield Academy</h1>
         </div>
         {!family ? <FirstTimeSetup /> : isGrownups ? <GrownupGate /> : <ProfilePicker />}
+        <p className="mt-auto pt-6 text-center text-[12px] font-bold text-[#5b6b85]">{BUILD_LABEL}</p>
       </div>
     </PhoneShell>
   );
 }
 
 /** PIN + confirm + privacy consent. Used at first launch and when adding grown-up access later. */
-function GrownupPinForm({ cta, onDone }: { cta: string; onDone: (pin: string) => void }) {
+function GrownupPinForm({
+  cta,
+  onDone,
+  role: fixedRole,
+}: {
+  cta: string;
+  onDone: (pin: string, role: GrownupRole) => void;
+  /** Leave out to let the grown-up choose parent or teacher. */
+  role?: GrownupRole;
+}) {
+  const [role, setRole] = useState<GrownupRole>(fixedRole ?? "parent");
   const [pin, setPin] = useState("");
   const [pin2, setPin2] = useState("");
   const [consent, setConsent] = useState(false);
@@ -47,17 +60,37 @@ function GrownupPinForm({ cta, onDone }: { cta: string; onDone: (pin: string) =>
     if (pin !== pin2) return setError("The two PINs don't match.");
     if (!consent) return setError("Please accept the privacy policy to continue.");
     setError("");
-    onDone(pin);
+    onDone(pin, role);
   };
   return (
     <div className="space-y-4">
       <div className="card-chunky p-5 space-y-4">
         <div>
-          <h2 className="font-display font-extrabold text-xl text-[#15294d]">Grown-up setup</h2>
+          <h2 className="font-display font-extrabold text-xl text-[#15294d]">
+            {role === "teacher" ? "Teacher setup" : "Grown-up setup"}
+          </h2>
           <p className="text-[14px] font-bold text-[#5b6b85]">
-            Your PIN unlocks the parent dashboard, where you can see progress and manage profiles.
+            Your PIN unlocks the {role === "teacher" ? "teacher" : "parent"} dashboard, where you can see progress and
+            manage agents.
           </p>
         </div>
+        {!fixedRole && (
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="I'm a">
+            {(["parent", "teacher"] as const).map((r) => (
+              <button
+                key={r}
+                role="radio"
+                aria-checked={role === r}
+                onClick={() => setRole(r)}
+                className={`rounded-xl border-2 py-2.5 text-[14px] font-extrabold ${
+                  role === r ? "border-[#17b8c9] bg-[#eaf7f9] text-[#0e6b78]" : "border-[#dce7ea] bg-white text-[#5b6b85]"
+                }`}
+              >
+                {r === "parent" ? "I'm a parent" : "I'm a teacher"}
+              </button>
+            ))}
+          </div>
+        )}
         <PinField label="Create a PIN" value={pin} onChange={setPin} autoFocus />
         <PinField label="Type it again" value={pin2} onChange={setPin2} />
         <label className="flex items-start gap-3 text-[14px] font-bold text-[#3c4a63]">
@@ -83,9 +116,10 @@ function GrownupPinForm({ cta, onDone }: { cta: string; onDone: (pin: string) =>
 
 function FirstTimeSetup() {
   const [, navigate] = useLocation();
-  const { createFamily } = useGame();
+  const { createFamily, setupGrownup, addKids } = useGame();
   const [step, setStep] = useState<SetupStep>("welcome");
   const [pin, setPin] = useState<string | null>(null);
+  const [role, setRole] = useState<GrownupRole>("parent");
 
   if (step === "welcome") {
     return (
@@ -111,19 +145,37 @@ function FirstTimeSetup() {
           </span>
         </button>
         <button
-          onClick={() => setStep("pin")}
+          onClick={() => {
+            setRole("parent");
+            setStep("pin");
+          }}
           className="w-full card-chunky p-4 flex items-center gap-3 text-left active:translate-y-[2px] transition-transform"
         >
           <span className="w-12 h-12 rounded-2xl grid place-items-center bg-[#fff1ec] text-[#ff7a59] shrink-0">
             <Users size={26} />
           </span>
           <span>
-            <span className="block font-display font-extrabold text-lg text-[#15294d] leading-tight">I'm a grown-up</span>
-            <span className="block text-[14px] font-bold text-[#5b6b85]">Set up a PIN to follow progress</span>
+            <span className="block font-display font-extrabold text-lg text-[#15294d] leading-tight">I'm a parent</span>
+            <span className="block text-[14px] font-bold text-[#5b6b85]">Set up a PIN to follow my child's progress</span>
+          </span>
+        </button>
+        <button
+          onClick={() => {
+            setRole("teacher");
+            setStep("pin");
+          }}
+          className="w-full card-chunky p-4 flex items-center gap-3 text-left active:translate-y-[2px] transition-transform"
+        >
+          <span className="w-12 h-12 rounded-2xl grid place-items-center bg-[#efe6ff] text-[#6a3ad6] shrink-0">
+            <GraduationCap size={26} />
+          </span>
+          <span>
+            <span className="block font-display font-extrabold text-lg text-[#15294d] leading-tight">I'm a teacher</span>
+            <span className="block text-[14px] font-bold text-[#5b6b85]">Set up agents for my class and track them</span>
           </span>
         </button>
         <p className="text-center text-[13px] font-bold text-[#5b6b85]">
-          Starting on your own? A grown-up can add a PIN any time from "Grown-ups".
+          Starting on your own? A grown-up can add a PIN any time from "Parents & teachers".
         </p>
       </div>
     );
@@ -136,10 +188,28 @@ function FirstTimeSetup() {
           <ChevronLeft size={20} /> Back
         </button>
         <GrownupPinForm
-          cta="Next: create an agent"
+          role={role}
+          cta={role === "teacher" ? "Next: add your class" : "Next: create an agent"}
           onDone={(p) => {
             setPin(p);
-            setStep("kid");
+            setStep(role === "teacher" ? "class" : "kid");
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (step === "class") {
+    return (
+      <div className="mt-6 space-y-3">
+        <button onClick={() => setStep("pin")} className="inline-flex items-center gap-1 text-[15px] font-extrabold text-[#15294d]">
+          <ChevronLeft size={20} /> Back
+        </button>
+        <ClassSetup
+          onDone={async (count) => {
+            await setupGrownup(pin!, "teacher");
+            addKids(count);
+            navigate("/parent");
           }}
         />
       </div>
@@ -153,10 +223,49 @@ function FirstTimeSetup() {
       </button>
       <KidSetup
         onDone={async (username, starter) => {
-          await createFamily(pin, { username, starter });
+          await createFamily(pin, { username, starter }, role);
           navigate("/home");
         }}
       />
+    </div>
+  );
+}
+
+/** Teachers pick how many students will share this device; each gets a generated agent. */
+function ClassSetup({ onDone }: { onDone: (count: number) => void }) {
+  const [count, setCount] = useState(10);
+  const clamp = (n: number) => Math.max(1, Math.min(40, n));
+  return (
+    <div className="space-y-4">
+      <div className="card-chunky p-5 space-y-3">
+        <h2 className="font-display font-extrabold text-xl text-[#15294d]">Add your class</h2>
+        <p className="text-[14px] font-bold text-[#5b6b85]">
+          How many students will use this device? Each gets an agent with a generated name, like "SwiftFalcon42". Write
+          each student's agent name down so they can find it. You can add more later.
+        </p>
+        <div className="flex items-center justify-center gap-4 py-2">
+          <button
+            onClick={() => setCount((c) => clamp(c - 1))}
+            aria-label="Fewer students"
+            className="w-12 h-12 rounded-full bg-[#eef3f5] text-[#15294d] grid place-items-center"
+          >
+            <Minus size={22} />
+          </button>
+          <span className="font-display font-extrabold text-4xl text-[#15294d] w-16 text-center" aria-live="polite">
+            {count}
+          </span>
+          <button
+            onClick={() => setCount((c) => clamp(c + 1))}
+            aria-label="More students"
+            className="w-12 h-12 rounded-full bg-[#eef3f5] text-[#15294d] grid place-items-center"
+          >
+            <Plus size={22} />
+          </button>
+        </div>
+      </div>
+      <ChunkyButton color="lime" className="w-full py-4 text-lg" onClick={() => onDone(count)}>
+        <GraduationCap size={20} /> Create {count} agent{count === 1 ? "" : "s"}
+      </ChunkyButton>
     </div>
   );
 }
@@ -221,7 +330,7 @@ function ProfilePicker() {
           </button>
       </div>
       <ChunkyButton color="navy" className="w-full py-3.5" onClick={() => navigate("/grownups")}>
-        <Lock size={18} /> Grown-ups
+        <Lock size={18} /> Parents & teachers
       </ChunkyButton>
     </div>
   );
@@ -241,8 +350,8 @@ function GrownupGate() {
         </p>
         <GrownupPinForm
           cta="Open dashboard"
-          onDone={async (pin) => {
-            await setupGrownup(pin);
+          onDone={async (pin, role) => {
+            await setupGrownup(pin, role);
             navigate("/parent");
           }}
         />
@@ -280,8 +389,8 @@ function GrownupPinEntry({
       </button>
       <div className="card-chunky p-5 space-y-4">
         <div>
-          <h2 className="font-display font-extrabold text-xl text-[#15294d]">Grown-ups only</h2>
-          <p className="text-[14px] font-bold text-[#5b6b85]">Enter your PIN to open the parent dashboard.</p>
+          <h2 className="font-display font-extrabold text-xl text-[#15294d]">Parents & teachers only</h2>
+          <p className="text-[14px] font-bold text-[#5b6b85]">Enter your PIN to open the parent or teacher dashboard.</p>
         </div>
         <PinField label="PIN" value={pin} onChange={setPin} autoFocus />
         {error && <p className="text-[14px] font-extrabold text-[#d23a3f]">{error}</p>}

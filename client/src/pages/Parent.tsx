@@ -8,6 +8,7 @@ import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 import { PhoneShell, ChunkyButton, PinField } from "@/components/cyber/UI";
 import { KidSetup } from "@/components/cyber/KidSetup";
+import { ClassOverview } from "@/components/cyber/ClassOverview";
 import { useGame } from "@/contexts/GameContext";
 import { ASSETS, CHARACTERS, WORLDS, levelFromXp } from "@/lib/gameData";
 import {
@@ -22,6 +23,7 @@ import {
 import type { KidProfile } from "@/lib/storage";
 import {
   BookOpen,
+  LayoutGrid,
   CheckCircle2,
   Circle,
   Clock,
@@ -40,7 +42,7 @@ import { cn } from "@/lib/utils";
 const TOTAL_LESSONS = WORLDS.reduce((n, w) => n + w.lessons.length, 0);
 
 const CONVERSATION_STARTERS: Record<string, string> = {
-  "tech-town": "What makes a password strong? Who is it OK to share it with?",
+  "tech-town": "What info should stay private online? What makes a strong passphrase?",
   "spy-hq": "How can you tell when a message or link might be a trick?",
   "cyber-core": "What would you do if a pop-up or download seemed strange?",
 };
@@ -54,9 +56,15 @@ export default function Parent() {
   const [, navigate] = useLocation();
   const { family, today, lockParent, addKid } = useGame();
   const kids = family?.kids ?? [];
-  const [selectedId, setSelectedId] = useState(kids[0]?.id ?? "");
-  const [adding, setAdding] = useState(kids.length === 0);
-  const kid = kids.find((k) => k.id === selectedId) ?? kids[0];
+  const isTeacher = family?.role === "teacher";
+  // "overview" = everyone at a glance; otherwise an agent's id. Teachers and
+  // families with several agents start on the overview.
+  const [view, setView] = useState<string>(() =>
+    isTeacher || kids.length !== 1 ? "overview" : kids[0].id,
+  );
+  const [adding, setAdding] = useState(false);
+  const kid = kids.find((k) => k.id === view);
+  const showOverview = !adding && (view === "overview" || !kid);
 
   return (
     <PhoneShell>
@@ -65,7 +73,7 @@ export default function Parent() {
         {/* header */}
         <div className="bg-[#15294d] text-white px-5 pt-5 pb-6 rounded-b-3xl">
           <div className="flex items-center justify-between gap-3">
-            <h1 className="font-display font-extrabold text-xl">Parent Dashboard</h1>
+            <h1 className="font-display font-extrabold text-xl">{isTeacher ? "Teacher" : "Parent"} Dashboard</h1>
             <button
               onClick={() => {
                 lockParent();
@@ -77,14 +85,26 @@ export default function Parent() {
             </button>
           </div>
           <div className="mt-4 flex gap-2 overflow-x-auto app-scroll pb-1">
+            <button
+              onClick={() => {
+                setView("overview");
+                setAdding(false);
+              }}
+              className={cn(
+                "shrink-0 flex items-center gap-1.5 rounded-2xl px-3 py-1.5 border-2 text-[14px] font-extrabold",
+                showOverview ? "bg-white text-[#15294d] border-white" : "bg-white/10 border-white/20 text-white",
+              )}
+            >
+              <LayoutGrid size={16} /> {isTeacher ? "Class" : "Overview"}
+            </button>
             {kids.map((k) => {
               const hero = CHARACTERS.find((c) => c.id === k.progress.selectedCharacter) ?? CHARACTERS[0];
-              const active = !adding && k.id === kid?.id;
+              const active = !adding && k.id === view;
               return (
                 <button
                   key={k.id}
                   onClick={() => {
-                    setSelectedId(k.id);
+                    setView(k.id);
                     setAdding(false);
                   }}
                   className={cn(
@@ -123,6 +143,8 @@ export default function Parent() {
                 }}
               />
             </div>
+          ) : showOverview ? (
+            <ClassOverview onOpenAgent={setView} />
           ) : kid ? (
             <KidReport kid={kid} today={today} />
           ) : null}
@@ -314,14 +336,15 @@ function KidReport({ kid, today }: { kid: KidProfile; today: string }) {
 
 function FamilySettings() {
   const [, navigate] = useLocation();
-  const { changePin, deleteAllData } = useGame();
+  const { family, changePin, deleteAllData } = useGame();
   const [pin, setPin] = useState("");
   const [pin2, setPin2] = useState("");
   const [erase, setErase] = useState("");
 
   return (
     <>
-      {/* Agent Plus: grown-ups only, nothing to buy yet */}
+      {/* Agent Plus: parents only, nothing to buy yet */}
+      {family?.role !== "teacher" && (
       <div className="rounded-3xl p-5 relative overflow-hidden" style={{ background: "linear-gradient(135deg,#6a3ad6,#4521a6)" }}>
         <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wider text-[#ffd86b]">
           <Crown size={13} className="fill-[#ffd86b] text-[#ffd86b]" /> Agent Plus · Coming soon
@@ -333,6 +356,7 @@ function FamilySettings() {
           Paid plans will only ever be offered here, to grown-ups. Kids never see purchase buttons.
         </p>
       </div>
+      )}
 
       <div className="card-chunky p-4 space-y-3">
         <h2 className="font-display font-extrabold text-[#15294d] flex items-center gap-2">

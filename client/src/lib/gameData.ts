@@ -1,7 +1,9 @@
 import { IMAGE_ASSETS } from "@/lib/imageAssets";
+import { TECH_TOWN_LESSONS } from "@/lib/content/techTown";
 
-// CyberShield Academy — central placeholder data + asset URLs.
-// NOTE: All course/lesson copy here is PLACEHOLDER content for the prototype.
+// CyberShield Academy — central game data + asset URLs.
+// Level 1 (Tech Town) has real content in content/techTown.ts. Spy HQ and Cyber Core
+// still use the PLACEHOLDER lessons generated below.
 
 export const ASSETS = {
   mascotWave:
@@ -368,11 +370,41 @@ export const WORLD_THEMES: Record<ThemeKey, WorldTheme> = {
   },
 };
 
-export interface QuizQuestion {
+/** A short chat message shown as an example, e.g. a message from a stranger. */
+export interface ChatExample {
+  from: string;
+  text: string;
+}
+
+/** Pick one answer. `answer` is the index of the right option (options are shuffled when shown). */
+export interface ChoiceQuestion {
+  type?: "choice";
   q: string;
   options: string[];
   answer: number;
   explain: string;
+  chat?: ChatExample;
+}
+
+/** Put each item in one of two bins. Correct only if every item is in the right bin. */
+export interface SortQuestion {
+  type: "sort";
+  q: string;
+  bins: [string, string];
+  items: { text: string; bin: 0 | 1; why: string }[];
+  explain: string;
+}
+
+export type QuizQuestion = ChoiceQuestion | SortQuestion;
+
+export interface LessonCard {
+  heading: string;
+  /** Plain text; wrap key words in **double asterisks** to highlight them. */
+  body: string;
+  emoji: string;
+  chat?: ChatExample;
+  /** An interactive mini-activity shown on this card. */
+  activity?: "passphrase";
 }
 
 export interface Lesson {
@@ -381,7 +413,7 @@ export interface Lesson {
   topic: string;
   kind: "lesson" | "quiz" | "boss";
   xp: number;
-  cards: { heading: string; body: string; emoji: string }[];
+  cards: LessonCard[];
   quiz: QuizQuestion[];
 }
 
@@ -471,16 +503,10 @@ export const WORLDS: World[] = [
   {
     id: "tech-town",
     name: "Tech Town",
-    tagline: "Learn the basics of staying safe online.",
+    tagline: "Guard your secrets and share with care.",
     theme: "tech",
     icon: "🏙️",
-    lessons: [
-      makeLesson("t1", "Strong Passwords", "lesson", 15, "Strong Passwords"),
-      makeLesson("t2", "Password Quiz", "quiz", 20, "Strong Passwords"),
-      makeLesson("t3", "Personal Info", "lesson", 15, "Personal Information"),
-      makeLesson("t4", "Safe Sharing", "lesson", 15, "Safe Sharing"),
-      makeLesson("t5", "Town Boss: Vault Lock", "boss", 40, "Online Safety Basics"),
-    ],
+    lessons: TECH_TOWN_LESSONS,
   },
   {
     id: "spy-hq",
@@ -526,7 +552,7 @@ export interface Badge {
 // Badges are earned automatically; the rules live in gameRules.ts (BADGE_RULES).
 export const BADGES: Badge[] = [
   { id: "b1", name: "First Steps", desc: "Finish your first lesson", icon: "👣", img: IMAGE_ASSETS.firstStepsBadge },
-  { id: "b2", name: "Password Pro", desc: "Pass both password lessons", icon: "🔑" },
+  { id: "b2", name: "Password Pro", desc: "Pass Password Power and Passphrase Lab", icon: "🔑" },
   { id: "b3", name: "Phish Spotter", desc: "Answer 5 phishing questions right", icon: "🎣" },
   { id: "b4", name: "Streak Star", desc: "Reach a 3-day streak", icon: "🔥" },
   { id: "b5", name: "Quiz Whiz", desc: "Ace a quiz with no mistakes", icon: "🧠" },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BADGES, CHARACTERS, LEAGUES, WORLDS } from "./gameData";
+import { BADGES, CHARACTERS, LEAGUES, WORLDS, type ChoiceQuestion, type SortQuestion } from "./gameData";
 import {
   FIRST_PASS_KEYS,
   FREEZE_COST,
@@ -21,6 +21,7 @@ import {
   passMark,
   prepareQuestion,
   prepareQuiz,
+  recordFeedback,
   seededRandom,
   settleLeague,
   unlockCharacter,
@@ -77,20 +78,66 @@ describe("quiz questions", () => {
   });
 
   it("shuffles answers but keeps the right one marked, without the '(correct)' tag", () => {
-    const source = lesson("t1").quiz[0];
-    for (let seed = 1; seed < 20; seed++) {
-      const q = prepareQuestion("t1", 0, seededRandom(seed))!;
-      expect(q.options.join()).not.toContain("(correct)");
-      expect(q.options[q.answer]).toBe(source.options[source.answer].replace(" (correct)", ""));
+    // s1 is a placeholder lesson whose options still carry the "(correct)" tag.
+    for (const [lessonId, qIndex] of [["t1", 0], ["s1", 0]] as const) {
+      const source = lesson(lessonId).quiz[qIndex] as ChoiceQuestion;
+      for (let seed = 1; seed < 20; seed++) {
+        const q = prepareQuestion(lessonId, qIndex, seededRandom(seed * 7919))!;
+        if (q.type !== "choice") throw new Error("expected a choice question");
+        expect(q.options.join()).not.toContain("(correct)");
+        expect(q.options[q.answer]).toBe(source.options[source.answer].replace(" (correct)", ""));
+      }
     }
-    const positions = new Set(Array.from({ length: 30 }, (_, s) => prepareQuestion("t1", 0, seededRandom((s + 1) * 104729))!.answer));
+    const positions = new Set(
+      Array.from({ length: 30 }, (_, s) => {
+        const q = prepareQuestion("t1", 0, seededRandom((s + 1) * 104729))!;
+        return q.type === "choice" ? q.answer : -1;
+      }),
+    );
     expect(positions.size).toBeGreaterThan(1);
   });
 
-  it("gives boss battles questions from across the world, with no repeats", () => {
-    const qs = prepareQuiz(world("tech-town"), lesson("t5"), seededRandom(7));
+  it("shuffles sorting items and keeps their bins", () => {
+    const q = prepareQuestion("t2", 0, seededRandom(4242))!;
+    expect(q.type).toBe("sort");
+    if (q.type !== "sort") return;
+    const source = lesson("t2").quiz[0] as SortQuestion;
+    expect(q.items).toHaveLength(source.items.length);
+    for (const item of q.items) expect(source.items.find((s) => s.text === item.text)?.bin).toBe(item.bin);
+  });
+
+  it("gives boss battles their own questions plus review from earlier lessons, with no repeats", () => {
+    const boss = lesson("t5");
+    const qs = prepareQuiz(world("tech-town"), boss, seededRandom(7));
+    expect(qs).toHaveLength(6);
     expect(new Set(qs.map((q) => q.q)).size).toBe(qs.length);
-    expect(qs.length).toBeGreaterThan(0);
+    expect(qs.filter((q) => q.lessonId === "t5")).toHaveLength(boss.quiz.length);
+    expect(qs.some((q) => q.lessonId !== "t5")).toBe(true);
+  });
+});
+
+describe("Level 1 content", () => {
+  const tech = world("tech-town").lessons;
+
+  it("has no placeholder text", () => {
+    expect(JSON.stringify(tech)).not.toMatch(/placeholder|\(correct\)/i);
+  });
+
+  it("has well-formed questions", () => {
+    for (const l of tech) {
+      expect(l.quiz.length).toBeGreaterThanOrEqual(3);
+      if (l.kind === "lesson") expect(l.cards.length).toBeGreaterThanOrEqual(3);
+      for (const q of l.quiz) {
+        expect(q.explain.length).toBeGreaterThan(10);
+        if (q.type === "sort") {
+          expect(q.items.some((i) => i.bin === 0) && q.items.some((i) => i.bin === 1)).toBe(true);
+        } else {
+          expect(q.answer).toBeGreaterThanOrEqual(0);
+          expect(q.answer).toBeLessThan(q.options.length);
+          expect(new Set(q.options).size).toBe(q.options.length);
+        }
+      }
+    }
   });
 });
 
@@ -132,6 +179,19 @@ describe("finishing a lesson", () => {
     const first = play(p, "t5", lesson("t5").quiz.length);
     expect(first.outcome.collectible).toBe("col1");
     expect(play(first.progress, "t5", lesson("t5").quiz.length).outcome.collectible).toBeUndefined();
+  });
+
+  it("counts right and wrong answers per question", () => {
+    let p = play(newProgress("bolt", TODAY), "t1", 1).progress;
+    p = play(p, "t1", 3).progress;
+    expect(p.questions?.["t1:0"]).toEqual({ right: 2, wrong: 0 });
+    expect(p.questions?.["t1:1"]).toEqual({ right: 1, wrong: 1 });
+  });
+
+  it("keeps one feedback rating per lesson", () => {
+    let p = recordFeedback(newProgress("bolt", TODAY), "t1", "confusing", TODAY);
+    p = recordFeedback(p, "t1", "fun", TODAY);
+    expect(p.feedback).toEqual([{ lessonId: "t1", rating: "fun", date: TODAY }]);
   });
 
   it("clears a missed question once it's answered right", () => {

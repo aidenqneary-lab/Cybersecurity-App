@@ -19,7 +19,9 @@ import {
   PROMOTE_COUNT,
   WORLDS,
   levelFromXp,
+  type ChatExample,
   type Lesson,
+  type SortQuestion,
   type World,
 } from "./gameData";
 
@@ -81,6 +83,18 @@ export interface KidProgress {
   mistakes: Mistake[];
   activity: ActivityEntry[];
   league: LeagueState;
+  /** Right/wrong counts per question (`lessonId:qIndex`), for parent/teacher insights. */
+  questions?: Record<string, { right: number; wrong: number }>;
+  /** How the kid rated each lesson when testing ("fun", "ok", "confusing"). */
+  feedback?: LessonFeedback[];
+}
+
+export type FeedbackRating = "fun" | "ok" | "confusing";
+
+export interface LessonFeedback {
+  lessonId: string;
+  rating: FeedbackRating;
+  date: string;
 }
 
 /* ============================================================
@@ -217,15 +231,18 @@ export function findLesson(lessonId: string) {
  * Quiz questions
  * ========================================================== */
 
-export interface PreparedQuestion {
+interface PreparedBase {
   key: string; // `${lessonId}:${qIndex}`
   lessonId: string;
   qIndex: number;
   q: string;
-  options: string[];
-  answer: number;
   explain: string;
+  chat?: ChatExample;
 }
+
+export type PreparedQuestion =
+  | (PreparedBase & { type: "choice"; options: string[]; answer: number })
+  | (PreparedBase & { type: "sort"; bins: [string, string]; items: SortQuestion["items"] });
 
 export function shuffle<T>(items: T[], rand: () => number = Math.random) {
   const out = [...items];
@@ -244,28 +261,35 @@ export function prepareQuestion(
   const found = findLesson(lessonId);
   const source = found?.lesson.quiz[qIndex];
   if (!source) return null;
+  const base = { key: `${lessonId}:${qIndex}`, lessonId, qIndex, q: source.q, explain: source.explain };
+  if (source.type === "sort") {
+    return { ...base, type: "sort", bins: source.bins, items: shuffle(source.items, rand) };
+  }
   // Shuffle the answers so the right one isn't always in the same spot.
   const order = shuffle(source.options.map((_, i) => i), rand);
   return {
-    key: `${lessonId}:${qIndex}`,
-    lessonId,
-    qIndex,
-    q: source.q,
+    ...base,
+    type: "choice",
+    chat: source.chat,
     options: order.map((i) => source.options[i].replace(" (correct)", "")),
     answer: order.indexOf(source.answer),
-    explain: source.explain,
   };
 }
 
-/** Questions for one run of a lesson's quiz. Bosses mix questions from the whole world. */
+/**
+ * Questions for one run of a lesson's quiz. Bosses use their own questions plus a
+ * random mix from earlier lessons in the world (spaced review), up to 6 in total.
+ */
 export function prepareQuiz(world: World, lesson: Lesson, rand: () => number = Math.random) {
   let refs = lesson.quiz.map((_, i) => ({ lessonId: lesson.id, qIndex: i }));
   if (lesson.kind === "boss") {
-    const seen = new Set<string>();
-    const pool = world.lessons
+    const seen = new Set(lesson.quiz.map((q) => q.q));
+    const review = world.lessons
+      .filter((l) => l.id !== lesson.id)
       .flatMap((l) => l.quiz.map((q, i) => ({ lessonId: l.id, qIndex: i, text: q.q })))
       .filter((r) => (seen.has(r.text) ? false : (seen.add(r.text), true)));
-    refs = shuffle(pool, rand).slice(0, BOSS_QUESTION_COUNT);
+    const fill = shuffle(review, rand).slice(0, Math.max(0, BOSS_QUESTION_COUNT - refs.length));
+    refs = shuffle([...refs, ...fill], rand);
   }
   return refs
     .map((r) => prepareQuestion(r.lessonId, r.qIndex, rand))
@@ -318,7 +342,7 @@ const worldById = (id: string) => WORLDS.find((w) => w.id === id)!;
 
 export const BADGE_RULES: Record<string, (p: KidProgress) => boolean> = {
   b1: (p) => Object.values(p.lessons).some((l) => l.passed),
-  b2: (p) => isPassed(p, "t1") && isPassed(p, "t2"),
+  b2: (p) => isPassed(p, "t3") && isPassed(p, "t4"),
   b3: (p) => totalPhishCorrect(p) >= 5,
   b4: (p) => p.streak.best >= 3,
   b5: (p) => Object.values(p.lessons).some((l) => l.perfect),
@@ -353,6 +377,22 @@ export function achievementProgress(p: KidProgress): Record<string, number> {
 /* ============================================================
  * Activity log helpers
  * ========================================================== */
+
+/** Add one run's answers to the per-question right/wrong counts. */
+function tallyQuestions(p: KidProgress, answers: AnswerResult[]): KidProgress {
+  const questions = { ...(p.questions ?? {}) };
+  for (const a of answers) {
+    const prev = questions[a.key] ?? { right: 0, wrong: 0 };
+    questions[a.key] = a.correct ? { ...prev, right: prev.right + 1 } : { ...prev, wrong: prev.wrong + 1 };
+  }
+  return { ...p, questions };
+}
+
+/** Save (or replace) the kid's rating for a lesson. */
+export function recordFeedback(p: KidProgress, lessonId: string, rating: FeedbackRating, today: string): KidProgress {
+  const rest = (p.feedback ?? []).filter((f) => f.lessonId !== lessonId);
+  return { ...p, feedback: [...rest, { lessonId, rating, date: today }] };
+}
 
 function logActivity(p: KidProgress, entry: ActivityEntry): KidProgress {
   const cutoff = addDays(entry.date, -ACTIVITY_DAYS_KEPT);
@@ -427,6 +467,7 @@ export function applyLessonResult(
       },
     },
   };
+  next = tallyQuestions(next, answers);
   next = logActivity(next, {
     date: today,
     kind: "lesson",
@@ -483,6 +524,7 @@ export function applyReviewResult(
     mistakes: p.mistakes.filter((m) => !fixedKeys.has(`${m.lessonId}:${m.qIndex}`)),
     streak: fixed > 0 ? updateStreak(p.streak, today) : p.streak,
   };
+  next = tallyQuestions(next, answers);
   next = logActivity(next, {
     date: today,
     kind: "review",

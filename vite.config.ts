@@ -4,6 +4,8 @@ import path from "node:path";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  // Relative asset paths so the build can be served from any folder or link.
+  base: "./",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

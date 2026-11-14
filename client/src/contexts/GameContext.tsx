@@ -10,7 +10,7 @@ import {
 import { toast } from "sonner";
 import { BADGES, CHARACTERS, COLLECTIBLES, FEATURED_POOL, LEAGUES, levelFromXp, type Lesson } from "@/lib/gameData";
 import * as rules from "@/lib/gameRules";
-import type { AnswerResult, KidProgress, LessonOutcome } from "@/lib/gameRules";
+import type { AnswerResult, FeedbackRating, KidProgress, LessonOutcome } from "@/lib/gameRules";
 import {
   clearAllData,
   hashPin,
@@ -21,6 +21,7 @@ import {
   saveActiveKidId,
   saveFamily,
   type Family,
+  type GrownupRole,
   type KidProfile,
 } from "@/lib/storage";
 
@@ -32,10 +33,12 @@ interface GameState {
 
   // accounts
   /** First launch. `pin` is null when a kid starts on their own. */
-  createFamily: (pin: string | null, firstKid: { username: string; starter: string }) => Promise<void>;
-  /** Add a grown-up PIN (and privacy consent) to a family that started without one. */
-  setupGrownup: (pin: string) => Promise<void>;
+  createFamily: (pin: string | null, firstKid: { username: string; starter: string }, role?: GrownupRole) => Promise<void>;
+  /** Add a grown-up PIN (and privacy consent) to a family that started without one, or a new class. */
+  setupGrownup: (pin: string, role: GrownupRole) => Promise<void>;
   addKid: (username: string, starter: string) => string;
+  /** Add several agents at once (e.g. a class sharing one device). */
+  addKids: (count: number) => void;
   removeKid: (id: string) => void;
   resetKid: (id: string) => void;
   selectKid: (id: string) => void;
@@ -49,6 +52,7 @@ interface GameState {
   finishLesson: (lesson: Lesson, answers: AnswerResult[], seconds: number) => LessonOutcome;
   finishReview: (answers: AnswerResult[], seconds: number) => { xp: number; fixed: number };
   claimMission: (id: string) => boolean;
+  rateLesson: (lessonId: string, rating: FeedbackRating) => void;
   unlockCharacter: (id: string) => { ok: boolean; reason?: string };
   selectCharacter: (id: string) => void;
   buyFreeze: () => { ok: boolean; reason?: string };
@@ -140,7 +144,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const createFamily = useCallback(
-    async (pin: string | null, firstKid: { username: string; starter: string }) => {
+    async (pin: string | null, firstKid: { username: string; starter: string }, role?: GrownupRole) => {
       const k = makeKid(firstKid.username, firstKid.starter);
       const salt = pin ? newSalt() : null;
       commit({
@@ -148,6 +152,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         pinSalt: salt,
         pinHash: pin && salt ? await hashPin(pin, salt) : null,
         consentAt: pin ? new Date().toISOString() : null,
+        role: pin ? (role ?? "parent") : null,
         kids: [k],
       });
       selectKid(k.id);
@@ -156,12 +161,29 @@ export function GameProvider({ children }: { children: ReactNode }) {
   );
 
   const setupGrownup = useCallback(
-    async (pin: string) => {
+    async (pin: string, role: GrownupRole) => {
+      const salt = newSalt();
+      const access = { pinSalt: salt, pinHash: await hashPin(pin, salt), consentAt: new Date().toISOString(), role };
+      const fam = familyRef.current;
+      commit(fam ? { ...fam, ...access } : { version: 1, ...access, kids: [] });
+      setParentUnlocked(true);
+    },
+    [commit],
+  );
+
+  const addKids = useCallback(
+    (count: number) => {
       const fam = familyRef.current;
       if (!fam) return;
-      const salt = newSalt();
-      commit({ ...fam, pinSalt: salt, pinHash: await hashPin(pin, salt), consentAt: new Date().toISOString() });
-      setParentUnlocked(true);
+      const taken = new Set(fam.kids.map((k) => k.username));
+      const fresh: KidProfile[] = [];
+      for (let i = 0; i < count; i++) {
+        let name = rules.generateUsername();
+        while (taken.has(name)) name = rules.generateUsername();
+        taken.add(name);
+        fresh.push(makeKid(name, "bolt"));
+      }
+      commit({ ...fam, kids: [...fam.kids, ...fresh] });
     },
     [commit],
   );
@@ -271,6 +293,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     [updateKid],
   );
 
+  const rateLesson = useCallback(
+    (lessonId: string, rating: FeedbackRating) => {
+      updateKid((p, day) => ({ progress: rules.recordFeedback(p, lessonId, rating, day) }));
+    },
+    [updateKid],
+  );
+
   const unlockCharacter = useCallback(
     (id: string) => {
       const r = updateKid((p) => rules.unlockCharacter(p, id));
@@ -312,6 +341,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         createFamily,
         setupGrownup,
         addKid,
+        addKids,
         removeKid,
         resetKid,
         selectKid,
@@ -323,6 +353,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         finishLesson,
         finishReview,
         claimMission,
+        rateLesson,
         unlockCharacter,
         selectCharacter,
         buyFreeze,

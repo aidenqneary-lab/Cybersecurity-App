@@ -1,6 +1,5 @@
 import { type ReactNode, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import { Volume2 } from "lucide-react";
 
 /* ===== Phone-shaped app shell, centered on desktop ===== */
 export function PhoneShell({
@@ -183,35 +182,6 @@ export function SectionTitle({
   );
 }
 
-/* ===== Read-aloud button (uses the browser's built-in speech) ===== */
-export function ReadAloud({ text, className }: { text: string; className?: string }) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
-  const speak = () => {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.92;
-    window.speechSynthesis.speak(u);
-  };
-  return (
-    <button
-      type="button"
-      onClick={speak}
-      aria-label="Read this out loud"
-      className={cn(
-        "shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#eaf7f9] text-[#0e8a98] border-2 border-[#bfe7ec] active:scale-95 transition-transform",
-        className,
-      )}
-    >
-      <Volume2 size={20} strokeWidth={2.6} />
-    </button>
-  );
-}
-
-/** Stop any read-aloud speech (call when leaving a screen). */
-export function stopReading() {
-  if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
-}
-
 /* ===== 4-digit PIN field ===== */
 export function PinField({
   value,
@@ -239,5 +209,33 @@ export function PinField({
         className="mt-1.5 w-full rounded-xl border-2 border-[#dce7ea] bg-[#f4fafb] px-4 py-3 text-center text-2xl tracking-[0.6em] font-extrabold text-[#15294d] placeholder:text-[#c4cfdb] outline-none focus:border-[#17b8c9]"
       />
     </label>
+  );
+}
+
+/* ===== Text with **highlighted** key words ===== */
+export function RichText({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.startsWith("**") && part.endsWith("**") ? (
+          <strong key={i} className="font-extrabold text-[#0e6b78] bg-[#dff6f9] rounded px-0.5">
+            {part.slice(2, -2)}
+          </strong>
+        ) : (
+          <span key={i}>{part.replace(/\*([^*]+)\*/g, "$1")}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+/* ===== Example chat message (e.g. a message from a stranger in a game) ===== */
+export function ChatBubble({ from, text }: { from: string; text: string }) {
+  return (
+    <div className="rounded-2xl bg-[#15294d] p-3 shadow-[0_4px_0_#0a1730]" role="figure" aria-label={`Example message from ${from}`}>
+      <p className="text-[12px] font-extrabold uppercase tracking-wider text-[#9bd42b]">Message from {from}</p>
+      <p className="mt-1 rounded-xl rounded-tl-sm bg-white px-3 py-2 text-[15px] font-bold text-[#15294d]">{text}</p>
+    </div>
   );
 }
