@@ -1,0 +1,96 @@
+/**
+ * Saved data for CyberShield Academy.
+ *
+ * Everything is stored on this device only (localStorage); nothing is sent to a
+ * server. When online accounts are added, swap these functions for API calls;
+ * the rest of the app only talks to storage through this file.
+ */
+import type { KidProgress } from "./gameRules";
+
+export interface KidProfile {
+  id: string;
+  username: string; // generated agent name, never a real name
+  createdAt: string;
+  progress: KidProgress;
+}
+
+export interface Family {
+  version: 1;
+  // Grown-up access is optional: kids can start on their own, and a grown-up can
+  // add a PIN later. All three are null until then.
+  pinHash: string | null;
+  pinSalt: string | null;
+  consentAt: string | null; // when the grown-up accepted the privacy policy
+  /** Who set up grown-up access; teachers see the class overview first. */
+  role?: GrownupRole | null;
+  kids: KidProfile[];
+}
+
+export type GrownupRole = "parent" | "teacher";
+
+const FAMILY_KEY = "cybershield:family:v1";
+const ACTIVE_KID_KEY = "cybershield:active-kid";
+
+function read(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: string | null) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadFamily(): Family | null {
+  const raw = read(FAMILY_KEY);
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw) as Family;
+    return data?.version === 1 && Array.isArray(data.kids) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveFamily(family: Family) {
+  return write(FAMILY_KEY, JSON.stringify(family));
+}
+
+export const loadActiveKidId = () => read(ACTIVE_KID_KEY);
+export const saveActiveKidId = (id: string | null) => write(ACTIVE_KID_KEY, id);
+
+export function clearAllData() {
+  write(FAMILY_KEY, null);
+  write(ACTIVE_KID_KEY, null);
+}
+
+const toHex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+
+export function newId() {
+  return toHex(crypto.getRandomValues(new Uint8Array(12)));
+}
+
+export function newSalt() {
+  return toHex(crypto.getRandomValues(new Uint8Array(16)));
+}
+
+/** The grown-up PIN is a parental gate, so only a salted hash is kept. */
+export async function hashPin(pin: string, salt: string, like?: string) {
+  const text = `${salt}:${pin}`;
+  // crypto.subtle only exists on https/localhost; fall back to FNV-1a when testing over a LAN IP.
+  // `like` is a stored hash: checking a PIN uses whichever method created it.
+  if (like ? like.startsWith("fnv:") : !crypto.subtle) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    return `fnv:${(h >>> 0).toString(16)}`;
+  }
+  return toHex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))));
+}

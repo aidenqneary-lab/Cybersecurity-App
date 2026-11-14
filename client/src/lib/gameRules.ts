@@ -1,0 +1,830 @@
+/**
+ * CyberShield Academy — game rules.
+ *
+ * Every rule that changes a kid's progress lives here as a pure function:
+ * (progress, input) -> new progress. Screens call these through GameContext, and
+ * gameRules.test.ts covers them. Nothing in this file touches React or storage.
+ */
+import {
+  BADGES,
+  BOSS_COLLECTIBLES,
+  BOT_AVATARS,
+  BOT_NAMES,
+  CHARACTERS,
+  DAILY_TIPS,
+  DEMOTE_COUNT,
+  LEAGUES,
+  LEAGUE_SIZE,
+  PHISHING_LESSONS,
+  PROMOTE_COUNT,
+  WORLDS,
+  levelFromXp,
+  type ChatExample,
+  type Lesson,
+  type SortQuestion,
+  type World,
+} from "./gameData";
+
+/* ============================================================
+ * Types
+ * ========================================================== */
+
+export interface LessonRecord {
+  attempts: number;
+  passed: boolean;
+  bestCorrect: number;
+  total: number;
+  perfect: boolean;
+  firstPassedOn?: string;
+}
+
+export interface Mistake {
+  lessonId: string;
+  qIndex: number;
+  addedOn: string;
+}
+
+export interface ActivityEntry {
+  date: string; // YYYY-MM-DD, local time
+  kind: "lesson" | "review" | "mission";
+  lessonId?: string;
+  correct: number;
+  total: number;
+  passed: boolean;
+  perfect: boolean;
+  xp: number;
+  seconds: number;
+  phishCorrect: number;
+}
+
+export interface StreakState {
+  count: number;
+  best: number;
+  lastDate: string | null;
+  freezes: number;
+}
+
+export interface LeagueState {
+  index: number;
+  weekKey: string;
+  lastChange?: { weekKey: string; from: number; to: number };
+}
+
+export interface KidProgress {
+  xp: number;
+  keys: number;
+  lessons: Record<string, LessonRecord>;
+  streak: StreakState;
+  ownedCharacters: string[];
+  selectedCharacter: string;
+  collectibles: string[];
+  badges: string[];
+  claimedMissions: string[]; // `${missionId}@${periodKey}`
+  mistakes: Mistake[];
+  activity: ActivityEntry[];
+  league: LeagueState;
+  /** Right/wrong counts per question (`lessonId:qIndex`), for parent/teacher insights. */
+  questions?: Record<string, { right: number; wrong: number }>;
+  /** How the kid rated each lesson when testing ("fun", "ok", "confusing"). */
+  feedback?: LessonFeedback[];
+}
+
+export type FeedbackRating = "fun" | "ok" | "confusing";
+
+export interface LessonFeedback {
+  lessonId: string;
+  rating: FeedbackRating;
+  date: string;
+}
+
+/* ============================================================
+ * Tunable numbers
+ * ========================================================== */
+
+export const FIRST_PASS_KEYS = 10;
+export const PERFECT_BONUS_KEYS = 5;
+export const PRACTICE_XP_SHARE = 0.2; // replays earn 20% of the lesson's XP, no keys
+export const REVIEW_XP_PER_FIX = 5;
+export const FREEZE_COST = 20;
+export const MAX_FREEZES = 2;
+export const ACTIVITY_DAYS_KEPT = 90;
+export const BOSS_QUESTION_COUNT = 6;
+
+/** Correct answers needed to pass: two-thirds, rounded up (2 of 3, 4 of 6). */
+export function passMark(total: number) {
+  return Math.ceil((total * 2) / 3);
+}
+
+/* ============================================================
+ * Dates (local calendar days, stored as YYYY-MM-DD)
+ * ========================================================== */
+
+export function dateKey(d = new Date()) {
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+function parseKey(k: string) {
+  const [y, m, d] = k.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+export function addDays(k: string, n: number) {
+  const d = parseKey(k);
+  d.setDate(d.getDate() + n);
+  return dateKey(d);
+}
+
+export function daysBetween(a: string, b: string) {
+  return Math.round((parseKey(b).getTime() - parseKey(a).getTime()) / 86_400_000);
+}
+
+/** The Monday that starts the week containing `day`. */
+export function weekKey(day: string) {
+  const d = parseKey(day);
+  return addDays(day, -((d.getDay() + 6) % 7));
+}
+
+/** How far through the current week we are, 0..1 (weeks start Monday 00:00 local). */
+export function weekFraction(now = new Date()) {
+  const start = parseKey(weekKey(dateKey(now))).getTime();
+  return Math.min(1, Math.max(0, (now.getTime() - start) / (7 * 86_400_000)));
+}
+
+export function msUntilWeeklyReset(now = new Date()) {
+  const next = parseKey(addDays(weekKey(dateKey(now)), 7)).getTime();
+  return next - now.getTime();
+}
+
+/* ============================================================
+ * New players
+ * ========================================================== */
+
+export function newProgress(starterId: string, today: string): KidProgress {
+  const starters = CHARACTERS.filter((c) => c.cost === 0).map((c) => c.id);
+  return {
+    xp: 0,
+    keys: 0,
+    lessons: {},
+    streak: { count: 0, best: 0, lastDate: null, freezes: 0 },
+    ownedCharacters: starters,
+    selectedCharacter: starters.includes(starterId) ? starterId : starters[0],
+    collectibles: [],
+    badges: [],
+    claimedMissions: [],
+    mistakes: [],
+    activity: [],
+    league: { index: 0, weekKey: weekKey(today) },
+  };
+}
+
+const ADJECTIVES = [
+  "Swift", "Brave", "Clever", "Mighty", "Sneaky", "Turbo", "Cosmic", "Pixel",
+  "Laser", "Shadow", "Thunder", "Silver", "Rocket", "Frosty", "Zippy", "Lucky",
+];
+const ANIMALS = [
+  "Falcon", "Otter", "Panda", "Tiger", "Fox", "Owl", "Dolphin", "Lynx",
+  "Badger", "Koala", "Gecko", "Hawk", "Wolf", "Moose", "Raven", "Turtle",
+];
+
+/** Agent names are generated, never typed, so kids can't put real names on leaderboards. */
+export function generateUsername(rand: () => number = Math.random) {
+  const pick = <T,>(list: T[]) => list[Math.floor(rand() * list.length)];
+  return `${pick(ADJECTIVES)}${pick(ANIMALS)}${10 + Math.floor(rand() * 90)}`;
+}
+
+/* ============================================================
+ * Worlds and lessons
+ * ========================================================== */
+
+export const isPassed = (p: KidProgress, lessonId: string) => !!p.lessons[lessonId]?.passed;
+
+export function isWorldUnlocked(world: World, p: KidProgress) {
+  return !world.unlockAfter || isPassed(p, world.unlockAfter);
+}
+
+export function isLessonUnlocked(world: World, index: number, p: KidProgress) {
+  if (!isWorldUnlocked(world, p)) return false;
+  return index === 0 || isPassed(p, world.lessons[index - 1].id) || isPassed(p, world.lessons[index].id);
+}
+
+/** The next lesson to play: the first unlocked lesson that hasn't been passed yet. */
+export function nextLesson(p: KidProgress): { world: World; lesson: Lesson } | null {
+  for (const world of WORLDS) {
+    if (!isWorldUnlocked(world, p)) continue;
+    const i = world.lessons.findIndex((l) => !isPassed(p, l.id));
+    if (i >= 0 && isLessonUnlocked(world, i, p)) return { world, lesson: world.lessons[i] };
+  }
+  return null;
+}
+
+export function findLesson(lessonId: string) {
+  for (const world of WORLDS) {
+    const lesson = world.lessons.find((l) => l.id === lessonId);
+    if (lesson) return { world, lesson };
+  }
+  return null;
+}
+
+/* ============================================================
+ * Quiz questions
+ * ========================================================== */
+
+interface PreparedBase {
+  key: string; // `${lessonId}:${qIndex}`
+  lessonId: string;
+  qIndex: number;
+  q: string;
+  explain: string;
+  chat?: ChatExample;
+}
+
+export type PreparedQuestion =
+  | (PreparedBase & { type: "choice"; options: string[]; answer: number })
+  | (PreparedBase & { type: "sort"; bins: [string, string]; items: SortQuestion["items"] });
+
+export function shuffle<T>(items: T[], rand: () => number = Math.random) {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+export function prepareQuestion(
+  lessonId: string,
+  qIndex: number,
+  rand: () => number = Math.random,
+): PreparedQuestion | null {
+  const found = findLesson(lessonId);
+  const source = found?.lesson.quiz[qIndex];
+  if (!source) return null;
+  const base = { key: `${lessonId}:${qIndex}`, lessonId, qIndex, q: source.q, explain: source.explain };
+  if (source.type === "sort") {
+    return { ...base, type: "sort", bins: source.bins, items: shuffle(source.items, rand) };
+  }
+  // Shuffle the answers so the right one isn't always in the same spot.
+  const order = shuffle(source.options.map((_, i) => i), rand);
+  return {
+    ...base,
+    type: "choice",
+    chat: source.chat,
+    options: order.map((i) => source.options[i].replace(" (correct)", "")),
+    answer: order.indexOf(source.answer),
+  };
+}
+
+/**
+ * Questions for one run of a lesson's quiz. Bosses use their own questions plus a
+ * random mix from earlier lessons in the world (spaced review), up to 6 in total.
+ */
+export function prepareQuiz(world: World, lesson: Lesson, rand: () => number = Math.random) {
+  let refs = lesson.quiz.map((_, i) => ({ lessonId: lesson.id, qIndex: i }));
+  if (lesson.kind === "boss") {
+    const seen = new Set(lesson.quiz.map((q) => q.q));
+    const review = world.lessons
+      .filter((l) => l.id !== lesson.id)
+      .flatMap((l) => l.quiz.map((q, i) => ({ lessonId: l.id, qIndex: i, text: q.q })))
+      .filter((r) => (seen.has(r.text) ? false : (seen.add(r.text), true)));
+    const fill = shuffle(review, rand).slice(0, Math.max(0, BOSS_QUESTION_COUNT - refs.length));
+    refs = shuffle([...refs, ...fill], rand);
+  }
+  return refs
+    .map((r) => prepareQuestion(r.lessonId, r.qIndex, rand))
+    .filter((q): q is PreparedQuestion => q !== null);
+}
+
+export interface AnswerResult {
+  key: string;
+  lessonId: string;
+  qIndex: number;
+  correct: boolean;
+}
+
+/* ============================================================
+ * Streaks
+ * ========================================================== */
+
+/** Record activity on `today`. Freezes cover missed days automatically. */
+export function updateStreak(s: StreakState, today: string): StreakState {
+  if (s.lastDate === today) return s;
+  let { count, freezes } = s;
+  if (!s.lastDate) {
+    count = 1;
+  } else {
+    const missed = daysBetween(s.lastDate, today) - 1;
+    if (missed <= 0) count += 1;
+    else if (freezes >= missed) {
+      freezes -= missed;
+      count += 1;
+    } else count = 1;
+  }
+  return { count, freezes, lastDate: today, best: Math.max(s.best, count) };
+}
+
+/** The streak to show right now (0 if it has already been broken). */
+export function displayStreak(s: StreakState, today: string) {
+  if (!s.lastDate) return 0;
+  const missed = daysBetween(s.lastDate, today) - 1;
+  return missed <= s.freezes ? s.count : 0;
+}
+
+/* ============================================================
+ * Badges and achievements
+ * ========================================================== */
+
+const totalPhishCorrect = (p: KidProgress) =>
+  p.activity.reduce((n, a) => n + a.phishCorrect, 0);
+
+const worldById = (id: string) => WORLDS.find((w) => w.id === id)!;
+
+export const BADGE_RULES: Record<string, (p: KidProgress) => boolean> = {
+  b1: (p) => Object.values(p.lessons).some((l) => l.passed),
+  b2: (p) => isPassed(p, "t3") && isPassed(p, "t4"),
+  b3: (p) => totalPhishCorrect(p) >= 5,
+  b4: (p) => p.streak.best >= 3,
+  b5: (p) => Object.values(p.lessons).some((l) => l.perfect),
+  b6: (p) => isWorldUnlocked(worldById("spy-hq"), p),
+  b7: (p) => isPassed(p, "s3"),
+  b8: (p) => isWorldUnlocked(worldById("cyber-core"), p),
+  b9: (p) => p.collectibles.length >= 4,
+};
+
+/** Adds any badges whose rules are now met. Badges are never taken away. */
+export function syncBadges(p: KidProgress): { progress: KidProgress; newBadges: string[] } {
+  const newBadges = BADGES.map((b) => b.id).filter(
+    (id) => !p.badges.includes(id) && BADGE_RULES[id]?.(p),
+  );
+  if (!newBadges.length) return { progress: p, newBadges };
+  return { progress: { ...p, badges: [...p.badges, ...newBadges] }, newBadges };
+}
+
+const pct = (n: number, goal: number) => Math.min(100, Math.round((n / goal) * 100));
+
+export function achievementProgress(p: KidProgress): Record<string, number> {
+  const passed = Object.values(p.lessons).filter((l) => l.passed).length;
+  const unlocked = WORLDS.filter((w) => isWorldUnlocked(w, p)).length;
+  return {
+    a1: pct(passed, 10),
+    a2: pct(p.streak.best, 7),
+    a3: pct(p.xp, 1000),
+    a4: pct(unlocked, WORLDS.length),
+  };
+}
+
+/* ============================================================
+ * Activity log helpers
+ * ========================================================== */
+
+/** Add one run's answers to the per-question right/wrong counts. */
+function tallyQuestions(p: KidProgress, answers: AnswerResult[]): KidProgress {
+  const questions = { ...(p.questions ?? {}) };
+  for (const a of answers) {
+    const prev = questions[a.key] ?? { right: 0, wrong: 0 };
+    questions[a.key] = a.correct ? { ...prev, right: prev.right + 1 } : { ...prev, wrong: prev.wrong + 1 };
+  }
+  return { ...p, questions };
+}
+
+/** Save (or replace) the kid's rating for a lesson. */
+export function recordFeedback(p: KidProgress, lessonId: string, rating: FeedbackRating, today: string): KidProgress {
+  const rest = (p.feedback ?? []).filter((f) => f.lessonId !== lessonId);
+  return { ...p, feedback: [...rest, { lessonId, rating, date: today }] };
+}
+
+function logActivity(p: KidProgress, entry: ActivityEntry): KidProgress {
+  const cutoff = addDays(entry.date, -ACTIVITY_DAYS_KEPT);
+  return { ...p, activity: [...p.activity.filter((a) => a.date >= cutoff), entry] };
+}
+
+export function weeklyXp(p: KidProgress, wk: string) {
+  return p.activity.filter((a) => weekKey(a.date) === wk).reduce((n, a) => n + a.xp, 0);
+}
+
+/* ============================================================
+ * Finishing a lesson quiz
+ * ========================================================== */
+
+export interface LessonOutcome {
+  correct: number;
+  total: number;
+  passMark: number;
+  passed: boolean;
+  perfect: boolean;
+  firstPass: boolean;
+  practice: boolean; // passed a lesson that was already passed before
+  xp: number;
+  keys: number;
+  collectible?: string;
+  newBadges: string[];
+}
+
+export function applyLessonResult(
+  p: KidProgress,
+  input: { lesson: Lesson; answers: AnswerResult[]; seconds: number; today: string },
+): { progress: KidProgress; outcome: LessonOutcome } {
+  const { lesson, answers, seconds, today } = input;
+  const total = answers.length;
+  const correct = answers.filter((a) => a.correct).length;
+  const mark = passMark(total);
+  const passed = correct >= mark;
+  const perfect = total > 0 && correct === total;
+
+  const prev = p.lessons[lesson.id];
+  const firstPass = passed && !prev?.passed;
+  const xp = firstPass ? lesson.xp : passed ? Math.max(2, Math.round(lesson.xp * PRACTICE_XP_SHARE)) : 0;
+  const keys = (firstPass ? FIRST_PASS_KEYS : 0) + (perfect && !prev?.perfect ? PERFECT_BONUS_KEYS : 0);
+
+  const bossPrize = BOSS_COLLECTIBLES[lesson.id];
+  const collectible = firstPass && bossPrize && !p.collectibles.includes(bossPrize) ? bossPrize : undefined;
+
+  // Wrong answers go to the review list; right answers clear them from it.
+  const fixed = new Set(answers.filter((a) => a.correct).map((a) => a.key));
+  const kept = p.mistakes.filter((m) => !fixed.has(`${m.lessonId}:${m.qIndex}`));
+  const keptKeys = new Set(kept.map((m) => `${m.lessonId}:${m.qIndex}`));
+  const added = answers
+    .filter((a) => !a.correct && !keptKeys.has(a.key))
+    .map((a) => ({ lessonId: a.lessonId, qIndex: a.qIndex, addedOn: today }));
+
+  let next: KidProgress = {
+    ...p,
+    xp: p.xp + xp,
+    keys: p.keys + keys,
+    collectibles: collectible ? [...p.collectibles, collectible] : p.collectibles,
+    mistakes: [...kept, ...added],
+    streak: passed ? updateStreak(p.streak, today) : p.streak,
+    lessons: {
+      ...p.lessons,
+      [lesson.id]: {
+        attempts: (prev?.attempts ?? 0) + 1,
+        passed: passed || !!prev?.passed,
+        bestCorrect: Math.max(prev?.bestCorrect ?? 0, correct),
+        total,
+        perfect: perfect || !!prev?.perfect,
+        firstPassedOn: prev?.firstPassedOn ?? (passed ? today : undefined),
+      },
+    },
+  };
+  next = tallyQuestions(next, answers);
+  next = logActivity(next, {
+    date: today,
+    kind: "lesson",
+    lessonId: lesson.id,
+    correct,
+    total,
+    passed,
+    perfect,
+    xp,
+    seconds,
+    phishCorrect: answers.filter((a) => a.correct && PHISHING_LESSONS.includes(a.lessonId)).length,
+  });
+  const synced = syncBadges(next);
+  return {
+    progress: synced.progress,
+    outcome: {
+      correct,
+      total,
+      passMark: mark,
+      passed,
+      perfect,
+      firstPass,
+      practice: passed && !firstPass,
+      xp,
+      keys,
+      collectible,
+      newBadges: synced.newBadges,
+    },
+  };
+}
+
+/* ============================================================
+ * Review (practising past mistakes)
+ * ========================================================== */
+
+export function reviewQuestions(p: KidProgress, rand: () => number = Math.random, limit = 6) {
+  return shuffle(p.mistakes, rand)
+    .slice(0, limit)
+    .map((m) => prepareQuestion(m.lessonId, m.qIndex, rand))
+    .filter((q): q is PreparedQuestion => q !== null);
+}
+
+export function applyReviewResult(
+  p: KidProgress,
+  input: { answers: AnswerResult[]; seconds: number; today: string },
+): { progress: KidProgress; xp: number; fixed: number; newBadges: string[] } {
+  const { answers, seconds, today } = input;
+  const fixedKeys = new Set(answers.filter((a) => a.correct).map((a) => a.key));
+  const fixed = fixedKeys.size;
+  const xp = fixed * REVIEW_XP_PER_FIX;
+  let next: KidProgress = {
+    ...p,
+    xp: p.xp + xp,
+    mistakes: p.mistakes.filter((m) => !fixedKeys.has(`${m.lessonId}:${m.qIndex}`)),
+    streak: fixed > 0 ? updateStreak(p.streak, today) : p.streak,
+  };
+  next = tallyQuestions(next, answers);
+  next = logActivity(next, {
+    date: today,
+    kind: "review",
+    correct: fixed,
+    total: answers.length,
+    passed: fixed > 0,
+    perfect: fixed === answers.length,
+    xp,
+    seconds,
+    phishCorrect: answers.filter((a) => a.correct && PHISHING_LESSONS.includes(a.lessonId)).length,
+  });
+  const synced = syncBadges(next);
+  return { progress: synced.progress, xp, fixed, newBadges: synced.newBadges };
+}
+
+/* ============================================================
+ * Missions
+ * ========================================================== */
+
+export interface MissionDef {
+  id: string;
+  title: string;
+  desc: string;
+  tag: "Daily" | "Weekly" | "Special";
+  period: "daily" | "weekly" | "once";
+  goal: number;
+  color: string;
+  reward: { xp?: number; keys?: number; collectible?: string };
+  rewardLabel: string;
+  progress: (p: KidProgress, today: string) => number;
+}
+
+const lessonRunsOn = (p: KidProgress, day: string) =>
+  p.activity.filter((a) => a.kind === "lesson" && a.date === day);
+const thisWeek = (p: KidProgress, today: string) =>
+  p.activity.filter((a) => weekKey(a.date) === weekKey(today));
+
+export const MISSIONS: MissionDef[] = [
+  {
+    id: "daily-drill",
+    title: "Daily Drill",
+    desc: "Pass 1 lesson today",
+    tag: "Daily",
+    period: "daily",
+    goal: 1,
+    color: "#17b8c9",
+    reward: { xp: 20, keys: 10, collectible: "col2" },
+    rewardLabel: "+20 XP",
+    progress: (p, today) => lessonRunsOn(p, today).filter((a) => a.passed).length,
+  },
+  {
+    id: "perfect-day",
+    title: "Perfect Practice",
+    desc: "Get a perfect score today",
+    tag: "Daily",
+    period: "daily",
+    goal: 1,
+    color: "#9bd42b",
+    reward: { keys: 15 },
+    rewardLabel: "+15 Keys",
+    progress: (p, today) => lessonRunsOn(p, today).filter((a) => a.perfect).length,
+  },
+  {
+    id: "phish-hunter",
+    title: "Phish Hunter",
+    desc: "Answer 5 phishing questions right this week",
+    tag: "Weekly",
+    period: "weekly",
+    goal: 5,
+    color: "#ff7a59",
+    reward: { xp: 50 },
+    rewardLabel: "+50 XP",
+    progress: (p, today) => thisWeek(p, today).reduce((n, a) => n + a.phishCorrect, 0),
+  },
+  {
+    id: "weekly-xp",
+    title: "Weekly Grind",
+    desc: "Earn 100 XP from lessons this week",
+    tag: "Weekly",
+    period: "weekly",
+    goal: 100,
+    color: "#ffc93c",
+    reward: { keys: 25 },
+    rewardLabel: "+25 Keys",
+    progress: (p, today) =>
+      thisWeek(p, today).filter((a) => a.kind !== "mission").reduce((n, a) => n + a.xp, 0),
+  },
+  {
+    id: "streak-keeper",
+    title: "Streak Keeper",
+    desc: "Reach a 3-day streak",
+    tag: "Special",
+    period: "once",
+    goal: 3,
+    color: "#ff5a5f",
+    reward: { keys: 30 },
+    rewardLabel: "+30 Keys",
+    progress: (p) => p.streak.best,
+  },
+  {
+    id: "level-five",
+    title: "Secret Mission",
+    desc: "Reach Level 5",
+    tag: "Special",
+    period: "once",
+    goal: 5,
+    color: "#2a4474",
+    reward: { keys: 50 },
+    rewardLabel: "🎁 50 Keys",
+    progress: (p) => levelFromXp(p.xp).level,
+  },
+];
+
+export function missionPeriodKey(m: MissionDef, today: string) {
+  return m.period === "daily" ? today : m.period === "weekly" ? weekKey(today) : "once";
+}
+
+export function missionStatus(m: MissionDef, p: KidProgress, today: string) {
+  const progress = Math.min(m.goal, m.progress(p, today));
+  const claimed = p.claimedMissions.includes(`${m.id}@${missionPeriodKey(m, today)}`);
+  return { progress, done: progress >= m.goal, claimed };
+}
+
+export function claimMission(
+  p: KidProgress,
+  missionId: string,
+  today: string,
+): { ok: boolean; progress: KidProgress; xp: number; keys: number; collectible?: string; newBadges: string[] } {
+  const m = MISSIONS.find((x) => x.id === missionId);
+  const fail = { ok: false, progress: p, xp: 0, keys: 0, newBadges: [] };
+  if (!m) return fail;
+  const status = missionStatus(m, p, today);
+  if (!status.done || status.claimed) return fail;
+
+  const xp = m.reward.xp ?? 0;
+  const keys = m.reward.keys ?? 0;
+  const prize = m.reward.collectible;
+  const collectible = prize && !p.collectibles.includes(prize) ? prize : undefined;
+  let next: KidProgress = {
+    ...p,
+    xp: p.xp + xp,
+    keys: p.keys + keys,
+    collectibles: collectible ? [...p.collectibles, collectible] : p.collectibles,
+    claimedMissions: [...p.claimedMissions, `${m.id}@${missionPeriodKey(m, today)}`],
+  };
+  if (xp) {
+    next = logActivity(next, {
+      date: today, kind: "mission", correct: 0, total: 0, passed: true, perfect: false,
+      xp, seconds: 0, phishCorrect: 0,
+    });
+  }
+  const synced = syncBadges(next);
+  return { ok: true, progress: synced.progress, xp, keys, collectible, newBadges: synced.newBadges };
+}
+
+/* ============================================================
+ * Shop: characters and streak freezes
+ * ========================================================== */
+
+export function unlockCharacter(
+  p: KidProgress,
+  id: string,
+): { ok: boolean; reason?: string; progress: KidProgress } {
+  const char = CHARACTERS.find((c) => c.id === id);
+  if (!char) return { ok: false, reason: "Not found", progress: p };
+  if (p.ownedCharacters.includes(id)) return { ok: true, progress: { ...p, selectedCharacter: id } };
+  if (char.currency === "keys") {
+    if (p.keys < char.cost)
+      return { ok: false, reason: `You need ${char.cost - p.keys} more Cyber Keys!`, progress: p };
+    p = { ...p, keys: p.keys - char.cost };
+  } else if (p.badges.length < char.cost) {
+    // Badges are a requirement, not spent.
+    return { ok: false, reason: `You need ${char.cost - p.badges.length} more badges!`, progress: p };
+  }
+  return { ok: true, progress: { ...p, ownedCharacters: [...p.ownedCharacters, id], selectedCharacter: id } };
+}
+
+export function buyFreeze(p: KidProgress): { ok: boolean; reason?: string; progress: KidProgress } {
+  if (p.streak.freezes >= MAX_FREEZES)
+    return { ok: false, reason: `You can hold up to ${MAX_FREEZES} freezes.`, progress: p };
+  if (p.keys < FREEZE_COST)
+    return { ok: false, reason: `You need ${FREEZE_COST - p.keys} more Cyber Keys!`, progress: p };
+  return {
+    ok: true,
+    progress: { ...p, keys: p.keys - FREEZE_COST, streak: { ...p.streak, freezes: p.streak.freezes + 1 } },
+  };
+}
+
+/* ============================================================
+ * Shield Leagues
+ * ========================================================== */
+
+export interface LeagueRanker {
+  rank: number;
+  name: string;
+  xp: number;
+  avatar: string;
+  isMe?: boolean;
+  isBot?: boolean;
+  isFamily?: boolean;
+}
+
+function hashString(s: string) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/** Small deterministic random generator, so a league's bots are the same all week. */
+export function seededRandom(seed: number) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+
+/** The XP each practice bot finishes the week with. Higher leagues are tougher. */
+export function botWeeklyXp(leagueIndex: number, wk: string, count: number) {
+  const rand = seededRandom(hashString(`${wk}#${leagueIndex}`));
+  const base = 20 + leagueIndex * 35;
+  const spread = 120 + leagueIndex * 25;
+  return Array.from({ length: count }, (_, i) => Math.round(base + rand() * spread + (count - 1 - i) * 4));
+}
+
+export function buildLeagueBoard(opts: {
+  leagueIndex: number;
+  weekKey: string;
+  fraction: number; // how far through the week; bots earn their XP gradually
+  me: { name: string; avatar: string; xp: number };
+  family?: { name: string; avatar: string; xp: number }[];
+}): LeagueRanker[] {
+  const family = (opts.family ?? []).slice(0, LEAGUE_SIZE - 6);
+  const botCount = LEAGUE_SIZE - 1 - family.length;
+  const offset = hashString(opts.weekKey) % BOT_NAMES.length;
+  const bots: LeagueRanker[] = botWeeklyXp(opts.leagueIndex, opts.weekKey, botCount).map((xp, i) => ({
+    rank: 0,
+    name: BOT_NAMES[(offset + i) % BOT_NAMES.length],
+    avatar: BOT_AVATARS[(offset + i) % BOT_AVATARS.length],
+    xp: Math.round(xp * opts.fraction),
+    isBot: true,
+  }));
+  const everyone: LeagueRanker[] = [
+    ...bots,
+    ...family.map((f) => ({ rank: 0, ...f, isFamily: true })),
+    { rank: 0, ...opts.me, isMe: true },
+  ];
+  return everyone
+    .sort((a, b) => b.xp - a.xp || Number(!!b.isMe) - Number(!!a.isMe))
+    .map((e, i) => ({ ...e, rank: i + 1 }));
+}
+
+/**
+ * At the start of a new week, settle last week's league: top 5 promote, bottom 5 demote
+ * (never below Bronze). Missing a whole week counts as 0 XP for that week.
+ */
+export function settleLeague(p: KidProgress, today: string): { progress: KidProgress; changed: boolean } {
+  const current = weekKey(today);
+  if (p.league.weekKey >= current) return { progress: p, changed: false };
+  const lastWeek = addDays(current, -7);
+  const board = buildLeagueBoard({
+    leagueIndex: p.league.index,
+    weekKey: lastWeek,
+    fraction: 1,
+    me: { name: "me", avatar: "", xp: weeklyXp(p, lastWeek) },
+  });
+  const rank = board.find((e) => e.isMe)!.rank;
+  let to = p.league.index;
+  if (rank <= PROMOTE_COUNT) to = Math.min(LEAGUES.length - 1, to + 1);
+  else if (rank > LEAGUE_SIZE - DEMOTE_COUNT) to = Math.max(0, to - 1);
+  const lastChange = to !== p.league.index ? { weekKey: current, from: p.league.index, to } : p.league.lastChange;
+  return { progress: { ...p, league: { index: to, weekKey: current, lastChange } }, changed: true };
+}
+
+/* ============================================================
+ * Home and parent dashboard helpers
+ * ========================================================== */
+
+export function tipForDay(today: string) {
+  const n = daysBetween("2026-01-01", today);
+  return DAILY_TIPS[((n % DAILY_TIPS.length) + DAILY_TIPS.length) % DAILY_TIPS.length];
+}
+
+/** Minutes of learning on each day of the current week, Monday first. */
+export function weekMinutes(p: KidProgress, today: string) {
+  const monday = weekKey(today);
+  return ["M", "T", "W", "T", "F", "S", "S"].map((label, i) => {
+    const day = addDays(monday, i);
+    const seconds = p.activity.filter((a) => a.date === day).reduce((n, a) => n + a.seconds, 0);
+    return { label, day, minutes: Math.round(seconds / 60) };
+  });
+}
+
+/** Lessons the kid found hardest: open review questions first, then failed attempts. */
+export function weakAreas(p: KidProgress) {
+  const counts = new Map<string, number>();
+  for (const m of p.mistakes) counts.set(m.lessonId, (counts.get(m.lessonId) ?? 0) + 1);
+  for (const [id, rec] of Object.entries(p.lessons)) {
+    if (!rec.passed && rec.attempts > 0 && !counts.has(id)) counts.set(id, 0);
+  }
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([lessonId, openQuestions]) => ({ ...findLesson(lessonId)!, openQuestions }))
+    .filter((x) => x.lesson);
+}

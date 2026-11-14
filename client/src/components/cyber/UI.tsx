@@ -63,7 +63,7 @@ export function ChunkyButton({
   );
 }
 
-/* ===== Stat pill (XP, streak, gems, hearts) ===== */
+/* ===== Stat pill (streak, keys) ===== */
 export function StatPill({
   icon,
   value,
@@ -179,5 +179,63 @@ export function SectionTitle({
     >
       {children}
     </h2>
+  );
+}
+
+/* ===== 4-digit PIN field ===== */
+export function PinField({
+  value,
+  onChange,
+  label,
+  autoFocus,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  label: string;
+  autoFocus?: boolean;
+}) {
+  return (
+    <label className="block">
+      <span className="text-[13px] font-extrabold uppercase tracking-wider text-[#5b6b85]">{label}</span>
+      <input
+        type="password"
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={4}
+        autoFocus={autoFocus}
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 4))}
+        placeholder="••••"
+        className="mt-1.5 w-full rounded-xl border-2 border-[#dce7ea] bg-[#f4fafb] px-4 py-3 text-center text-2xl tracking-[0.6em] font-extrabold text-[#15294d] placeholder:text-[#c4cfdb] outline-none focus:border-[#17b8c9]"
+      />
+    </label>
+  );
+}
+
+/* ===== Text with **highlighted** key words ===== */
+export function RichText({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.startsWith("**") && part.endsWith("**") ? (
+          <strong key={i} className="font-extrabold text-[#0e6b78] bg-[#dff6f9] rounded px-0.5">
+            {part.slice(2, -2)}
+          </strong>
+        ) : (
+          <span key={i}>{part.replace(/\*([^*]+)\*/g, "$1")}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+/* ===== Example chat message (e.g. a message from a stranger in a game) ===== */
+export function ChatBubble({ from, text }: { from: string; text: string }) {
+  return (
+    <div className="rounded-2xl bg-[#15294d] p-3 shadow-[0_4px_0_#0a1730]" role="figure" aria-label={`Example message from ${from}`}>
+      <p className="text-[12px] font-extrabold uppercase tracking-wider text-[#9bd42b]">Message from {from}</p>
+      <p className="mt-1 rounded-xl rounded-tl-sm bg-white px-3 py-2 text-[15px] font-bold text-[#15294d]">{text}</p>
+    </div>
   );
 }

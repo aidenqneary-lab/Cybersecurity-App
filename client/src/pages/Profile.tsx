@@ -3,16 +3,17 @@ import { useLocation } from "wouter";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton } from "@/components/cyber/UI";
 import { CharacterShop } from "@/components/cyber/CharacterShop";
-import { useGame } from "@/contexts/GameContext";
+import { usePlayer } from "@/contexts/GameContext";
 import { ASSETS, BADGES, COLLECTIBLES } from "@/lib/gameData";
-import { Flame, Gem, Star, Trophy, Users, LogOut, BookOpenCheck, Pencil } from "lucide-react";
+import { Flame, Star, Trophy, Lock, LogOut, BookOpenCheck, Pencil } from "lucide-react";
 
 export default function Profile() {
   const [, navigate] = useLocation();
-  const { name, xp, gems, streak, level, levelInto, levelNeed, completed, logout, characterImg } = useGame();
+  const { name, xp, keys, streak, level, levelInto, levelNeed, progress, signOutKid, characterImg } = usePlayer();
   const [shopOpen, setShopOpen] = useState(false);
-  const earnedBadges = BADGES.filter((b) => b.earned);
-  const owned = COLLECTIBLES.filter((c) => c.owned);
+  const earnedBadges = BADGES.filter((b) => progress.badges.includes(b.id));
+  const owned = COLLECTIBLES.filter((c) => progress.collectibles.includes(c.id));
+  const passedCount = Object.values(progress.lessons).filter((l) => l.passed).length;
 
   return (
     <AppLayout>
@@ -26,13 +27,13 @@ export default function Profile() {
         <div className="absolute top-4 right-4">
           <button
             onClick={() => {
-              logout();
+              signOutKid();
               navigate("/login");
             }}
-            className="bg-white/90 rounded-full p-2 text-[#5b6b85] shadow"
-            aria-label="Log out"
+            className="bg-white/90 rounded-full pl-3 pr-3.5 py-2 text-[#15294d] shadow inline-flex items-center gap-1.5 text-[13px] font-extrabold"
+            aria-label="Switch agent"
           >
-            <LogOut size={18} />
+            <LogOut size={16} /> Switch agent
           </button>
         </div>
         {/* avatar — tap to open the Character Shop */}
@@ -55,9 +56,9 @@ export default function Profile() {
         <p className="text-sm font-bold text-[#5b6b85]">Cyber Agent • Level {level}</p>
         <button
           onClick={() => setShopOpen(true)}
-          className="mt-1 text-xs font-extrabold text-[#17b8c9] inline-flex items-center gap-1"
+          className="mt-1 text-[13px] font-extrabold text-[#0e8a98] inline-flex items-center gap-1"
         >
-          <Pencil size={11} strokeWidth={3} /> Tap your avatar to change character
+          <Pencil size={12} strokeWidth={3} /> Tap your avatar to change character
         </button>
 
         {/* level bar */}
@@ -79,13 +80,13 @@ export default function Profile() {
           {[
             { icon: <Star className="text-[#ffc93c] fill-[#ffc93c]" size={18} />, v: xp, l: "XP" },
             { icon: <Flame className="text-[#ff7a59]" size={18} />, v: streak, l: "Streak" },
-            { icon: <Gem className="text-[#17b8c9]" size={18} />, v: gems, l: "Gems" },
-            { icon: <BookOpenCheck className="text-[#9bd42b]" size={18} />, v: completed.length, l: "Lessons" },
+            { icon: <img src={ASSETS.colKey} alt="" className="w-[18px] h-[18px]" />, v: keys, l: "Keys" },
+            { icon: <BookOpenCheck className="text-[#9bd42b]" size={18} />, v: passedCount, l: "Lessons" },
           ].map((s, i) => (
             <div key={i} className="card-chunky py-3 flex flex-col items-center">
               {s.icon}
               <p className="font-display font-extrabold text-[#15294d] mt-1 leading-none">{s.v}</p>
-              <p className="text-[10px] font-bold text-[#5b6b85]">{s.l}</p>
+              <p className="text-[12px] font-bold text-[#5b6b85]">{s.l}</p>
             </div>
           ))}
         </div>
@@ -101,6 +102,9 @@ export default function Profile() {
             </button>
           </div>
           <div className="mt-2 flex gap-2 overflow-x-auto app-scroll">
+            {!earnedBadges.length && (
+              <p className="text-[14px] font-bold text-[#5b6b85]">Pass your first lesson to earn a badge!</p>
+            )}
             {earnedBadges.map((b) => (
               <div key={b.id} className="shrink-0 w-14 h-14 rounded-2xl bg-[#fff4d6] flex items-center justify-center text-2xl border-2 border-[#ffe09e]">
                 {b.icon}
@@ -118,6 +122,9 @@ export default function Profile() {
             </button>
           </div>
           <div className="mt-2 flex gap-2">
+            {!owned.length && (
+              <p className="text-[14px] font-bold text-[#5b6b85]">Beat a boss to find your first collectible!</p>
+            )}
             {owned.map((c) => (
               <div key={c.id} className="card-chunky p-2 w-16 h-16 flex items-center justify-center">
                 <img src={c.img} alt={c.name} className="w-12 h-12" />
@@ -130,8 +137,8 @@ export default function Profile() {
         <ChunkyButton color="sun" className="w-full py-3.5" onClick={() => navigate("/leaderboard")}>
           <Trophy size={18} /> View Leaderboard
         </ChunkyButton>
-        <ChunkyButton color="navy" className="w-full py-3.5" onClick={() => navigate("/parent")}>
-          <Users size={18} /> Parent Dashboard
+        <ChunkyButton color="navy" className="w-full py-3.5" onClick={() => navigate("/grownups")}>
+          <Lock size={18} /> Grown-ups
         </ChunkyButton>
       </div>
 
