@@ -16,9 +16,11 @@ export interface KidProfile {
 
 export interface Family {
   version: 1;
-  pinHash: string;
-  pinSalt: string;
-  consentAt: string; // when the grown-up accepted the privacy policy
+  // Grown-up access is optional: kids can start on their own, and a grown-up can
+  // add a PIN later. All three are null until then.
+  pinHash: string | null;
+  pinSalt: string | null;
+  consentAt: string | null; // when the grown-up accepted the privacy policy
   kids: KidProfile[];
 }
 

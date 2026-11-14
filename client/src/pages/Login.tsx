@@ -1,9 +1,10 @@
 /**
  * Login — three modes:
- *  - First visit: a grown-up sets a PIN and accepts the privacy policy, then creates
- *    the first agent profile (parent-first accounts).
- *  - /login with a family: "Who's training?" profile picker.
- *  - /grownups: PIN gate in front of the parent dashboard.
+ *  - First visit: choose "I'm a kid" (create an agent and start right away) or
+ *    "I'm a grown-up" (set a PIN + accept the privacy policy, then create an agent).
+ *  - /login with a family: "Who's training?" profile picker, plus "New agent".
+ *  - /grownups: PIN gate in front of the parent dashboard, or PIN setup if no
+ *    grown-up has set one yet.
  */
 import { useState } from "react";
 import { Link, useLocation, useRoute } from "wouter";
@@ -12,7 +13,7 @@ import { levelFromXp } from "@/lib/gameData";
 import { PhoneShell, ChunkyButton, PinField } from "@/components/cyber/UI";
 import { KidSetup } from "@/components/cyber/KidSetup";
 import { useGame } from "@/contexts/GameContext";
-import { ChevronLeft, Lock, ShieldCheck, Users } from "lucide-react";
+import { ChevronLeft, Lock, Plus, ShieldCheck, UserRound, Users } from "lucide-react";
 
 type SetupStep = "welcome" | "pin" | "kid";
 
@@ -35,14 +36,56 @@ export default function Login() {
   );
 }
 
-function FirstTimeSetup() {
-  const [, navigate] = useLocation();
-  const { createFamily } = useGame();
-  const [step, setStep] = useState<SetupStep>("welcome");
+/** PIN + confirm + privacy consent. Used at first launch and when adding grown-up access later. */
+function GrownupPinForm({ cta, onDone }: { cta: string; onDone: (pin: string) => void }) {
   const [pin, setPin] = useState("");
   const [pin2, setPin2] = useState("");
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
+  const next = () => {
+    if (pin.length !== 4) return setError("Choose a 4-digit PIN.");
+    if (pin !== pin2) return setError("The two PINs don't match.");
+    if (!consent) return setError("Please accept the privacy policy to continue.");
+    setError("");
+    onDone(pin);
+  };
+  return (
+    <div className="space-y-4">
+      <div className="card-chunky p-5 space-y-4">
+        <div>
+          <h2 className="font-display font-extrabold text-xl text-[#15294d]">Grown-up setup</h2>
+          <p className="text-[14px] font-bold text-[#5b6b85]">
+            Your PIN unlocks the parent dashboard, where you can see progress and manage profiles.
+          </p>
+        </div>
+        <PinField label="Create a PIN" value={pin} onChange={setPin} autoFocus />
+        <PinField label="Type it again" value={pin2} onChange={setPin2} />
+        <label className="flex items-start gap-3 text-[14px] font-bold text-[#3c4a63]">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            className="mt-1 w-5 h-5 accent-[#17b8c9] shrink-0"
+          />
+          <span>
+            I'm a parent, guardian or teacher, and I agree to the{" "}
+            <Link href="/privacy" className="text-[#0e8a98] underline">privacy policy</Link>.
+          </span>
+        </label>
+        {error && <p className="text-[14px] font-extrabold text-[#d23a3f]">{error}</p>}
+      </div>
+      <ChunkyButton color="lime" className="w-full py-4 text-lg" onClick={next}>
+        {cta}
+      </ChunkyButton>
+    </div>
+  );
+}
+
+function FirstTimeSetup() {
+  const [, navigate] = useLocation();
+  const { createFamily } = useGame();
+  const [step, setStep] = useState<SetupStep>("welcome");
+  const [pin, setPin] = useState<string | null>(null);
 
   if (step === "welcome") {
     return (
@@ -50,59 +93,64 @@ function FirstTimeSetup() {
         <div className="card-chunky p-5 text-center">
           <img src={ASSETS.mascotWave} alt="" className="w-24 h-24 mx-auto" />
           <h2 className="font-display font-extrabold text-xl text-[#15294d] mt-1">Welcome, future agent!</h2>
-          <p className="mt-1 text-[15px] font-bold text-[#5b6b85]">
-            Ask a grown-up to help you set things up. It only takes a minute.
-          </p>
+          <p className="mt-1 text-[15px] font-bold text-[#5b6b85]">Who's getting started?</p>
         </div>
-        <ChunkyButton color="lime" className="w-full py-4 text-lg" onClick={() => setStep("pin")}>
-          <Users size={20} /> I'm a grown-up
-        </ChunkyButton>
+        <button
+          onClick={() => {
+            setPin(null);
+            setStep("kid");
+          }}
+          className="w-full card-chunky p-4 flex items-center gap-3 text-left ring-4 ring-[#9bd42b] border-[#9bd42b] active:translate-y-[2px] transition-transform"
+        >
+          <span className="w-12 h-12 rounded-2xl grid place-items-center bg-[#eaf7f9] text-[#17b8c9] shrink-0">
+            <UserRound size={26} />
+          </span>
+          <span>
+            <span className="block font-display font-extrabold text-lg text-[#15294d] leading-tight">I'm a kid</span>
+            <span className="block text-[14px] font-bold text-[#5b6b85]">Make my agent and start training now</span>
+          </span>
+        </button>
+        <button
+          onClick={() => setStep("pin")}
+          className="w-full card-chunky p-4 flex items-center gap-3 text-left active:translate-y-[2px] transition-transform"
+        >
+          <span className="w-12 h-12 rounded-2xl grid place-items-center bg-[#fff1ec] text-[#ff7a59] shrink-0">
+            <Users size={26} />
+          </span>
+          <span>
+            <span className="block font-display font-extrabold text-lg text-[#15294d] leading-tight">I'm a grown-up</span>
+            <span className="block text-[14px] font-bold text-[#5b6b85]">Set up a PIN to follow progress</span>
+          </span>
+        </button>
+        <p className="text-center text-[13px] font-bold text-[#5b6b85]">
+          Starting on your own? A grown-up can add a PIN any time from "Grown-ups".
+        </p>
       </div>
     );
   }
 
   if (step === "pin") {
-    const next = () => {
-      if (pin.length !== 4) return setError("Choose a 4-digit PIN.");
-      if (pin !== pin2) return setError("The two PINs don't match.");
-      if (!consent) return setError("Please accept the privacy policy to continue.");
-      setError("");
-      setStep("kid");
-    };
     return (
-      <div className="mt-6 space-y-4">
-        <div className="card-chunky p-5 space-y-4">
-          <div>
-            <h2 className="font-display font-extrabold text-xl text-[#15294d]">Grown-up setup</h2>
-            <p className="text-[14px] font-bold text-[#5b6b85]">
-              Your PIN unlocks the parent dashboard, where you can see progress and manage profiles.
-            </p>
-          </div>
-          <PinField label="Create a PIN" value={pin} onChange={setPin} autoFocus />
-          <PinField label="Type it again" value={pin2} onChange={setPin2} />
-          <label className="flex items-start gap-3 text-[14px] font-bold text-[#3c4a63]">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-              className="mt-1 w-5 h-5 accent-[#17b8c9] shrink-0"
-            />
-            <span>
-              I'm this child's parent or guardian, and I agree to the{" "}
-              <Link href="/privacy" className="text-[#0e8a98] underline">privacy policy</Link>.
-            </span>
-          </label>
-          {error && <p className="text-[14px] font-extrabold text-[#d23a3f]">{error}</p>}
-        </div>
-        <ChunkyButton color="lime" className="w-full py-4 text-lg" onClick={next}>
-          Next: create an agent
-        </ChunkyButton>
+      <div className="mt-6 space-y-3">
+        <button onClick={() => setStep("welcome")} className="inline-flex items-center gap-1 text-[15px] font-extrabold text-[#15294d]">
+          <ChevronLeft size={20} /> Back
+        </button>
+        <GrownupPinForm
+          cta="Next: create an agent"
+          onDone={(p) => {
+            setPin(p);
+            setStep("kid");
+          }}
+        />
       </div>
     );
   }
 
   return (
-    <div className="mt-6">
+    <div className="mt-6 space-y-3">
+      <button onClick={() => setStep(pin ? "pin" : "welcome")} className="inline-flex items-center gap-1 text-[15px] font-extrabold text-[#15294d]">
+        <ChevronLeft size={20} /> Back
+      </button>
       <KidSetup
         onDone={async (username, starter) => {
           await createFamily(pin, { username, starter });
@@ -115,18 +163,31 @@ function FirstTimeSetup() {
 
 function ProfilePicker() {
   const [, navigate] = useLocation();
-  const { family, selectKid } = useGame();
+  const { family, selectKid, addKid } = useGame();
   const kids = family?.kids ?? [];
+  const [creating, setCreating] = useState(false);
+
+  if (creating) {
+    return (
+      <div className="mt-6 space-y-3">
+        <button onClick={() => setCreating(false)} className="inline-flex items-center gap-1 text-[15px] font-extrabold text-[#15294d]">
+          <ChevronLeft size={20} /> Back
+        </button>
+        <KidSetup
+          taken={kids.map((k) => k.username)}
+          onDone={(username, starter) => {
+            selectKid(addKid(username, starter));
+            navigate("/home");
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="mt-8 space-y-4">
       <h2 className="font-display font-extrabold text-xl text-[#15294d] text-center">Who's training today?</h2>
-      {kids.length === 0 ? (
-        <div className="card-chunky p-5 text-center text-[15px] font-bold text-[#5b6b85]">
-          No agents yet. Ask a grown-up to add one from the parent dashboard.
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3">
           {kids.map((k) => {
             const hero = CHARACTERS.find((c) => c.id === k.progress.selectedCharacter) ?? CHARACTERS[0];
             return (
@@ -148,8 +209,17 @@ function ProfilePicker() {
               </button>
             );
           })}
-        </div>
-      )}
+          <button
+            onClick={() => setCreating(true)}
+            className="rounded-[1.25rem] border-2 border-dashed border-[#9fb3c2] bg-white/70 p-3 flex flex-col items-center justify-center text-center min-h-[150px] active:translate-y-[2px] transition-transform"
+          >
+            <span className="w-14 h-14 rounded-2xl bg-[#eaf7f9] text-[#0e8a98] grid place-items-center">
+              <Plus size={28} strokeWidth={3} />
+            </span>
+            <span className="mt-2 font-display font-extrabold text-[15px] text-[#15294d]">New agent</span>
+            <span className="text-[13px] font-bold text-[#5b6b85]">Start fresh</span>
+          </button>
+      </div>
       <ChunkyButton color="navy" className="w-full py-3.5" onClick={() => navigate("/grownups")}>
         <Lock size={18} /> Grown-ups
       </ChunkyButton>
@@ -159,7 +229,37 @@ function ProfilePicker() {
 
 function GrownupGate() {
   const [, navigate] = useLocation();
-  const { unlockParent, deleteAllData } = useGame();
+  const { family, unlockParent, deleteAllData, setupGrownup } = useGame();
+  if (!family?.pinHash) {
+    return (
+      <div className="mt-6 space-y-3">
+        <button onClick={() => navigate("/login")} className="inline-flex items-center gap-1 text-[15px] font-extrabold text-[#15294d]">
+          <ChevronLeft size={20} /> Back
+        </button>
+        <p className="text-[14px] font-bold text-[#3c4a63] card-chunky p-4">
+          No grown-up has set up access yet. Grown-ups: create a PIN to see progress and manage agents.
+        </p>
+        <GrownupPinForm
+          cta="Open dashboard"
+          onDone={async (pin) => {
+            await setupGrownup(pin);
+            navigate("/parent");
+          }}
+        />
+      </div>
+    );
+  }
+  return <GrownupPinEntry unlockParent={unlockParent} deleteAllData={deleteAllData} />;
+}
+
+function GrownupPinEntry({
+  unlockParent,
+  deleteAllData,
+}: {
+  unlockParent: (pin: string) => Promise<boolean>;
+  deleteAllData: () => void;
+}) {
+  const [, navigate] = useLocation();
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const [forgot, setForgot] = useState(false);

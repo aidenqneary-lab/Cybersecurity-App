@@ -4,7 +4,7 @@ A static React + TypeScript cybersecurity learning app for children aged 7–13.
 
 ## How it works
 
-- **Parent-first accounts.** On first launch a grown-up sets a 4-digit PIN and accepts the privacy policy, then creates agent profiles. Agent names are generated (e.g. `SwiftFalcon42`) so kids never type real names.
+- **Accounts.** On first launch, a kid can create an agent and start right away, or a grown-up can first set a 4-digit PIN and accept the privacy policy. Grown-up access can also be added later from "Grown-ups", and anyone can add a "New agent" from the profile picker. Agent names are generated (e.g. `SwiftFalcon42`) so kids never type real names. Before adding online accounts, kid sign-up will need parental consent under children's privacy laws such as COPPA.
 - **Saved on the device only.** Progress is stored in the browser's local storage through [`client/src/lib/storage.ts`](client/src/lib/storage.ts). Nothing is sent to a server, and there are no analytics or outside font requests. To add online accounts later, replace that file with API calls.
 - **Game rules in one place.** Rewards, pass marks, streaks and freezes, badges, missions, world unlocks and league promotion live in [`client/src/lib/gameRules.ts`](client/src/lib/gameRules.ts) as pure functions, covered by `gameRules.test.ts`.
 - **Leagues.** Each week, the top 5 move up a league and the bottom 5 move down. Until online accounts exist, the other players are clearly labelled practice bots plus any other profiles on the same device.

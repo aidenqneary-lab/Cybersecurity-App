@@ -31,8 +31,11 @@ interface GameState {
   today: string;
 
   // accounts
-  createFamily: (pin: string, firstKid: { username: string; starter: string }) => Promise<void>;
-  addKid: (username: string, starter: string) => void;
+  /** First launch. `pin` is null when a kid starts on their own. */
+  createFamily: (pin: string | null, firstKid: { username: string; starter: string }) => Promise<void>;
+  /** Add a grown-up PIN (and privacy consent) to a family that started without one. */
+  setupGrownup: (pin: string) => Promise<void>;
+  addKid: (username: string, starter: string) => string;
   removeKid: (id: string) => void;
   resetKid: (id: string) => void;
   selectKid: (id: string) => void;
@@ -137,19 +140,38 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const createFamily = useCallback(
-    async (pin: string, firstKid: { username: string; starter: string }) => {
-      const salt = newSalt();
+    async (pin: string | null, firstKid: { username: string; starter: string }) => {
       const k = makeKid(firstKid.username, firstKid.starter);
-      commit({ version: 1, pinSalt: salt, pinHash: await hashPin(pin, salt), consentAt: new Date().toISOString(), kids: [k] });
+      const salt = pin ? newSalt() : null;
+      commit({
+        version: 1,
+        pinSalt: salt,
+        pinHash: pin && salt ? await hashPin(pin, salt) : null,
+        consentAt: pin ? new Date().toISOString() : null,
+        kids: [k],
+      });
       selectKid(k.id);
     },
     [commit, selectKid],
   );
 
+  const setupGrownup = useCallback(
+    async (pin: string) => {
+      const fam = familyRef.current;
+      if (!fam) return;
+      const salt = newSalt();
+      commit({ ...fam, pinSalt: salt, pinHash: await hashPin(pin, salt), consentAt: new Date().toISOString() });
+      setParentUnlocked(true);
+    },
+    [commit],
+  );
+
   const addKid = useCallback(
     (username: string, starter: string) => {
       const fam = familyRef.current;
-      if (fam) commit({ ...fam, kids: [...fam.kids, makeKid(username, starter)] });
+      const k = makeKid(username, starter);
+      if (fam) commit({ ...fam, kids: [...fam.kids, k] });
+      return k.id;
     },
     [commit],
   );
@@ -188,7 +210,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const unlockParent = useCallback(async (pin: string) => {
     const fam = familyRef.current;
-    if (!fam) return false;
+    if (!fam?.pinHash || !fam.pinSalt) return false;
     try {
       const ok = (await hashPin(pin, fam.pinSalt, fam.pinHash)) === fam.pinHash;
       setParentUnlocked(ok);
@@ -288,6 +310,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         parentUnlocked,
         today,
         createFamily,
+        setupGrownup,
         addKid,
         removeKid,
         resetKid,

@@ -18,7 +18,7 @@ const SECTIONS: { heading: string; body: string[] }[] = [
     heading: "What is stored, and where",
     body: [
       "To save progress, the app stores the following in your browser's local storage on this device: each agent's generated name (like \"SwiftFalcon42\"), chosen hero, lesson scores, XP, rewards, and the dates and minutes of practice.",
-      "It also stores a scrambled (hashed) copy of the grown-up PIN and the date a grown-up accepted this policy. The PIN itself is never stored.",
+      "If a grown-up sets up access, it also stores a scrambled (hashed) copy of their PIN and the date they accepted this policy. The PIN itself is never stored.",
       "This information never leaves your device. We have no servers that receive it, and we can't see it.",
     ],
   },
@@ -39,6 +39,7 @@ const SECTIONS: { heading: string; body: string[] }[] = [
   {
     heading: "Your choices",
     body: [
+      "Kids can start without a grown-up because nothing leaves the device. A grown-up can add a PIN at any time from the \"Grown-ups\" button to see progress.",
       "From the parent dashboard you can reset or remove any agent profile, or delete all data on this device. Clearing your browser's site data also removes everything.",
     ],
   },
