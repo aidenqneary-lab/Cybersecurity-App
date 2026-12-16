@@ -25,15 +25,18 @@ export default function Login() {
 
   return (
     <PhoneShell>
-      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${ASSETS.bgLogin})` }} />
-      <div className="absolute inset-0 bg-white/30" />
-      <div className="relative h-full flex flex-col px-6 pt-12 pb-8 app-scroll overflow-y-auto">
-        <div className="flex flex-col items-center shrink-0">
-          <img src={ASSETS.logo} alt="" className="w-16 h-16 animate-float-y" />
-          <h1 className="mt-2 font-display font-extrabold text-2xl text-[#15294d]">CyberShield Academy</h1>
+      {/* Fades in from the colour the loading page ends on. */}
+      <div className="absolute inset-0 animate-in fade-in duration-500 motion-reduce:animate-none">
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${ASSETS.bgLogin})` }} />
+        <div className="absolute inset-0 bg-white/30" />
+        <div className="relative h-full flex flex-col px-6 pt-12 pb-8 app-scroll overflow-y-auto">
+          <div className="flex flex-col items-center shrink-0">
+            <img src={ASSETS.logo} alt="" className="w-16 h-16 animate-float-y" />
+            <h1 className="mt-2 font-display font-extrabold text-2xl text-[#15294d]">CyberShield Academy</h1>
+          </div>
+          {!family ? <FirstTimeSetup /> : isGrownups ? <GrownupGate /> : <ProfilePicker />}
+          <p className="mt-auto pt-6 text-center text-[12px] font-bold text-[#5b6b85]">{BUILD_LABEL}</p>
         </div>
-        {!family ? <FirstTimeSetup /> : isGrownups ? <GrownupGate /> : <ProfilePicker />}
-        <p className="mt-auto pt-6 text-center text-[12px] font-bold text-[#5b6b85]">{BUILD_LABEL}</p>
       </div>
     </PhoneShell>
   );
