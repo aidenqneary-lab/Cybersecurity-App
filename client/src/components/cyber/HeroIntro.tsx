@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Alignment, Fit, Layout, Rive, RuntimeLoader } from "@rive-app/canvas";
-// Bundled with the app, so the player never loads from an outside CDN.
-import wasmUrl from "@rive-app/canvas/rive.wasm?url";
-import wasmFallbackUrl from "@rive-app/canvas/rive_fallback.wasm?url";
+import { Alignment, Fit, Layout, Rive } from "@rive-app/canvas";
+import { riveColor } from "@/lib/rive";
 import introUrl from "../../../../assets/animations/loading.riv?url";
-
-RuntimeLoader.setWasmUrl(wasmUrl);
-RuntimeLoader.setWasmFallbackUrl(wasmFallbackUrl);
 
 /** Moves on even if the animation never finishes (e.g. it fails or the tab was asleep). */
 const SAFETY_MS = 15_000;
@@ -55,7 +50,7 @@ export function HeroIntro({ pageColor, onDone }: { pageColor: string; onDone: ()
         rive.resizeDrawingSurfaceToCanvas();
         const controls = rive.viewModelInstance;
         const page = controls?.color("pageColor");
-        if (page) page.value = 0xff000000 + parseInt(pageColor.slice(1), 16);
+        if (page) page.value = riveColor(pageColor);
         controls?.trigger("done")?.on(finish);
         if (reducedMotion) {
           const calm = controls?.boolean("calm");

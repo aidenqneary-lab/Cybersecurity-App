@@ -23,7 +23,16 @@ export interface Family {
   consentAt: string | null; // when the grown-up accepted the privacy policy
   /** Who set up grown-up access; teachers see the class overview first. */
   role?: GrownupRole | null;
+  /** The Google account that signed in on this device. Missing on families set up before Google sign-in. */
+  google?: GoogleAccount | null;
   kids: KidProfile[];
+}
+
+/** Who signed in with Google. Kept on this device only; no Google tokens are stored. */
+export interface GoogleAccount {
+  sub: string; // Google's stable account id
+  email: string;
+  name: string;
 }
 
 export type GrownupRole = "parent" | "teacher";

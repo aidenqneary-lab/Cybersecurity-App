@@ -21,6 +21,7 @@ import {
   saveActiveKidId,
   saveFamily,
   type Family,
+  type GoogleAccount,
   type GrownupRole,
   type KidProfile,
 } from "@/lib/storage";
@@ -37,6 +38,8 @@ interface GameState {
   /** Add a grown-up PIN (and privacy consent) to a family that started without one, or a new class. */
   setupGrownup: (pin: string, role: GrownupRole) => Promise<void>;
   addKid: (username: string, starter: string) => string;
+  /** Remember which Google account this device's family belongs to. */
+  linkGoogle: (account: GoogleAccount) => void;
   /** Add several agents at once (e.g. a class sharing one device). */
   addKids: (count: number) => void;
   removeKid: (id: string) => void;
@@ -167,6 +170,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const fam = familyRef.current;
       commit(fam ? { ...fam, ...access } : { version: 1, ...access, kids: [] });
       setParentUnlocked(true);
+    },
+    [commit],
+  );
+
+  const linkGoogle = useCallback(
+    (account: GoogleAccount) => {
+      const fam = familyRef.current;
+      if (fam) commit({ ...fam, google: account });
     },
     [commit],
   );
@@ -342,6 +353,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         setupGrownup,
         addKid,
         addKids,
+        linkGoogle,
         removeKid,
         resetKid,
         selectKid,

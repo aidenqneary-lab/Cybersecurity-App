@@ -11,7 +11,7 @@ const SECTIONS: { heading: string; body: string[] }[] = [
   {
     heading: "The short version",
     body: [
-      "CyberShield Academy keeps everything on your device. We don't collect, sell or share any personal information, and there are no ads, analytics or tracking.",
+      "CyberShield Academy keeps your progress on your device. A grown-up signs in with Google so the app knows whose device it is. We don't sell or share any personal information, and there are no ads, analytics or tracking.",
     ],
   },
   {
@@ -19,6 +19,7 @@ const SECTIONS: { heading: string; body: string[] }[] = [
     body: [
       "To save progress, the app stores the following in your browser's local storage on this device: each agent's generated name (like \"SwiftFalcon42\"), chosen hero, lesson scores, XP, rewards, and the dates and minutes of practice.",
       "If a grown-up sets up access, it also stores a scrambled (hashed) copy of their PIN and the date they accepted this policy. The PIN itself is never stored.",
+      "When you sign in with Google, the app also stores the Google account's name, email address and account ID on this device, so it can recognise you next time. It does not keep the Google sign-in token.",
       "This information never leaves your device. We have no servers that receive it, and we can't see it.",
     ],
   },
@@ -32,13 +33,14 @@ const SECTIONS: { heading: string; body: string[] }[] = [
   {
     heading: "Outside services",
     body: [
-      "The app's fonts and images are bundled with the app, so loading it doesn't contact outside services such as Google Fonts.",
+      "Signing in uses Google. Google shows its own sign-in window and shares the account's name, email address and account ID with the app. Google's privacy policy covers what Google does with your sign-in.",
+      "Apart from sign-in, the app's fonts, images and animations are bundled with it, so using it doesn't contact other outside services such as Google Fonts.",
     ],
   },
   {
     heading: "Your choices",
     body: [
-      "Kids can start without a grown-up because nothing leaves the device. A grown-up can add a PIN at any time from the \"Parents & teachers\" button to see progress.",
+      "A grown-up should do the Google sign-in for a child. A grown-up can add a PIN at any time from the \"Parents & teachers\" button to see progress.",
       "From the parent dashboard you can reset or remove any agent profile, or delete all data on this device. Clearing your browser's site data also removes everything.",
     ],
   },
