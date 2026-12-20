@@ -1,7 +1,8 @@
 /**
  * Login — three modes:
- *  - First visit: choose "I'm a kid" (create an agent and start right away) or
- *    "I'm a grown-up" (set a PIN + accept the privacy policy, then create an agent).
+ *  - Not recognised (no family on this device, or one set up before Google
+ *    sign-in): the onboarding flow in SignInFlow (who's it for, Google
+ *    sign-in, then FirstTimeSetup below to make the first agent).
  *  - /login with a family: "Who's training?" profile picker, plus "New agent".
  *  - /grownups: PIN gate in front of the parent dashboard, or PIN setup if no
  *    grown-up has set one yet.
@@ -13,27 +14,41 @@ import { levelFromXp } from "@/lib/gameData";
 import { PhoneShell, ChunkyButton, PinField } from "@/components/cyber/UI";
 import { KidSetup } from "@/components/cyber/KidSetup";
 import { useGame } from "@/contexts/GameContext";
-import { ChevronLeft, GraduationCap, Lock, Minus, Plus, ShieldCheck, UserRound, Users } from "lucide-react";
-import type { GrownupRole } from "@/lib/storage";
+import { ChevronLeft, GraduationCap, Lock, Minus, Plus, ShieldCheck } from "lucide-react";
+import type { GoogleAccount, GrownupRole } from "@/lib/storage";
 import { BUILD_LABEL } from "@/lib/version";
+import { SignInFlow, type SetupPath } from "@/components/cyber/SignInFlow";
 
-type SetupStep = "welcome" | "pin" | "kid" | "class";
+type SetupStep = "pin" | "kid" | "class";
 
 export default function Login() {
   const [isGrownups] = useRoute("/grownups");
   const { family } = useGame();
 
+  // Not recognised: the onboarding flow (who's it for, Google sign-in, first agent).
+  // The grown-up PIN gate stays reachable on devices set up before Google sign-in.
+  if (!family || (!isGrownups && !family.google)) {
+    return (
+      <SignInFlow
+        renderSetup={(google, path) => <FirstTimeSetup google={google} path={path} />}
+      />
+    );
+  }
+
   return (
     <PhoneShell>
-      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${ASSETS.bgLogin})` }} />
-      <div className="absolute inset-0 bg-white/30" />
-      <div className="relative h-full flex flex-col px-6 pt-12 pb-8 app-scroll overflow-y-auto">
-        <div className="flex flex-col items-center shrink-0">
-          <img src={ASSETS.logo} alt="" className="w-16 h-16 animate-float-y" />
-          <h1 className="mt-2 font-display font-extrabold text-2xl text-[#15294d]">CyberShield Academy</h1>
+      {/* Fades in from the colour the loading page ends on. */}
+      <div className="absolute inset-0 animate-in fade-in duration-500 motion-reduce:animate-none">
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${ASSETS.bgLogin})` }} />
+        <div className="absolute inset-0 bg-white/30" />
+        <div className="relative h-full flex flex-col px-6 pt-12 pb-8 app-scroll overflow-y-auto">
+          <div className="flex flex-col items-center shrink-0">
+            <img src={ASSETS.logo} alt="" className="w-16 h-16 animate-float-y" />
+            <h1 className="mt-2 font-display font-extrabold text-2xl text-[#15294d]">CyberShield Academy</h1>
+          </div>
+          {isGrownups ? <GrownupGate /> : <ProfilePicker />}
+          <p className="mt-auto pt-6 text-center text-[12px] font-bold text-[#5b6b85]">{BUILD_LABEL}</p>
         </div>
-        {!family ? <FirstTimeSetup /> : isGrownups ? <GrownupGate /> : <ProfilePicker />}
-        <p className="mt-auto pt-6 text-center text-[12px] font-bold text-[#5b6b85]">{BUILD_LABEL}</p>
       </div>
     </PhoneShell>
   );
@@ -114,79 +129,20 @@ function GrownupPinForm({
   );
 }
 
-function FirstTimeSetup() {
+/**
+ * Last onboarding step, after Google sign-in. "personal" (Skip) goes straight to making an agent;
+ * "parent" and "teacher" set a PIN first (not offered on the first step yet).
+ */
+function FirstTimeSetup({ google, path }: { google: GoogleAccount; path: SetupPath }) {
   const [, navigate] = useLocation();
-  const { createFamily, setupGrownup, addKids } = useGame();
-  const [step, setStep] = useState<SetupStep>("welcome");
+  const { createFamily, setupGrownup, addKids, linkGoogle } = useGame();
+  const role: GrownupRole = path === "teacher" ? "teacher" : "parent";
+  const [step, setStep] = useState<SetupStep>(path === "personal" ? "kid" : "pin");
   const [pin, setPin] = useState<string | null>(null);
-  const [role, setRole] = useState<GrownupRole>("parent");
-
-  if (step === "welcome") {
-    return (
-      <div className="mt-8 space-y-4">
-        <div className="card-chunky p-5 text-center">
-          <img src={ASSETS.mascotWave} alt="" className="w-24 h-24 mx-auto" />
-          <h2 className="font-display font-extrabold text-xl text-[#15294d] mt-1">Welcome, future agent!</h2>
-          <p className="mt-1 text-[15px] font-bold text-[#5b6b85]">Who's getting started?</p>
-        </div>
-        <button
-          onClick={() => {
-            setPin(null);
-            setStep("kid");
-          }}
-          className="w-full card-chunky p-4 flex items-center gap-3 text-left ring-4 ring-[#9bd42b] border-[#9bd42b] active:translate-y-[2px] transition-transform"
-        >
-          <span className="w-12 h-12 rounded-2xl grid place-items-center bg-[#eaf7f9] text-[#17b8c9] shrink-0">
-            <UserRound size={26} />
-          </span>
-          <span>
-            <span className="block font-display font-extrabold text-lg text-[#15294d] leading-tight">I'm a kid</span>
-            <span className="block text-[14px] font-bold text-[#5b6b85]">Make my agent and start training now</span>
-          </span>
-        </button>
-        <button
-          onClick={() => {
-            setRole("parent");
-            setStep("pin");
-          }}
-          className="w-full card-chunky p-4 flex items-center gap-3 text-left active:translate-y-[2px] transition-transform"
-        >
-          <span className="w-12 h-12 rounded-2xl grid place-items-center bg-[#fff1ec] text-[#ff7a59] shrink-0">
-            <Users size={26} />
-          </span>
-          <span>
-            <span className="block font-display font-extrabold text-lg text-[#15294d] leading-tight">I'm a parent</span>
-            <span className="block text-[14px] font-bold text-[#5b6b85]">Set up a PIN to follow my child's progress</span>
-          </span>
-        </button>
-        <button
-          onClick={() => {
-            setRole("teacher");
-            setStep("pin");
-          }}
-          className="w-full card-chunky p-4 flex items-center gap-3 text-left active:translate-y-[2px] transition-transform"
-        >
-          <span className="w-12 h-12 rounded-2xl grid place-items-center bg-[#efe6ff] text-[#6a3ad6] shrink-0">
-            <GraduationCap size={26} />
-          </span>
-          <span>
-            <span className="block font-display font-extrabold text-lg text-[#15294d] leading-tight">I'm a teacher</span>
-            <span className="block text-[14px] font-bold text-[#5b6b85]">Set up agents for my class and track them</span>
-          </span>
-        </button>
-        <p className="text-center text-[13px] font-bold text-[#5b6b85]">
-          Starting on your own? A grown-up can add a PIN any time from "Parents & teachers".
-        </p>
-      </div>
-    );
-  }
 
   if (step === "pin") {
     return (
-      <div className="mt-6 space-y-3">
-        <button onClick={() => setStep("welcome")} className="inline-flex items-center gap-1 text-[15px] font-extrabold text-[#15294d]">
-          <ChevronLeft size={20} /> Back
-        </button>
+      <div className="space-y-3">
         <GrownupPinForm
           role={role}
           cta={role === "teacher" ? "Next: add your class" : "Next: create an agent"}
@@ -201,13 +157,14 @@ function FirstTimeSetup() {
 
   if (step === "class") {
     return (
-      <div className="mt-6 space-y-3">
+      <div className="space-y-3">
         <button onClick={() => setStep("pin")} className="inline-flex items-center gap-1 text-[15px] font-extrabold text-[#15294d]">
           <ChevronLeft size={20} /> Back
         </button>
         <ClassSetup
           onDone={async (count) => {
             await setupGrownup(pin!, "teacher");
+            linkGoogle(google);
             addKids(count);
             navigate("/parent");
           }}
@@ -217,13 +174,16 @@ function FirstTimeSetup() {
   }
 
   return (
-    <div className="mt-6 space-y-3">
-      <button onClick={() => setStep(pin ? "pin" : "welcome")} className="inline-flex items-center gap-1 text-[15px] font-extrabold text-[#15294d]">
-        <ChevronLeft size={20} /> Back
-      </button>
+    <div className="space-y-3">
+      {pin && (
+        <button onClick={() => setStep("pin")} className="inline-flex items-center gap-1 text-[15px] font-extrabold text-[#15294d]">
+          <ChevronLeft size={20} /> Back
+        </button>
+      )}
       <KidSetup
         onDone={async (username, starter) => {
           await createFamily(pin, { username, starter }, role);
+          linkGoogle(google);
           navigate("/home");
         }}
       />

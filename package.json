@@ -19,6 +19,7 @@
     "@fontsource/nunito": "5.2.7",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-tooltip": "^1.2.8",
+    "@rive-app/canvas": "2.57.0",
     "clsx": "^2.1.1",
     "express": "^4.21.2",
     "lucide-react": "^0.453.0",
