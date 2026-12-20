@@ -1,14 +1,16 @@
 /**
  * The animated pieces of the sign-in page, drawn by Rive.
  *
- * Rive file: assets/animations/signin.riv
- *  - Artboard "Hero", state machine "Hero", view model "Hero":
- *      tap (trigger in: plays the finger-tap ripple for a few seconds; clicking
- *      the hero does this by itself), calm (bool in: reduced motion, no float),
- *      lookX / lookY (numbers in: pupil offset in artboard px, about ±9).
- *    The hero is drawn in vectors (shield body, arms, legs, eyes as separate
- *    parts): he floats with swaying limbs, blinks, and taps when clicked.
- *  - Artboard "Button", state machine "Button", view model "Button":
+ * Rive files:
+ *  - assets/animations/mascot.riv (Rive file "Mascot Animation Google Login"):
+ *      artboard, state machine and view model all named "Mascot":
+ *      tap (trigger in: the blue ring at his fingertip bursts, pixels fly out
+ *      and he hops; the page fires it on click), calm (bool in: reduced
+ *      motion, no float), lookX / lookY (numbers in: pupil offset in artboard
+ *      px, about ±13). The body is the Bolt artwork; the eyes and fingertip
+ *      ring are vectors on top, so he can blink and look around.
+ *  - assets/animations/signin.riv:
+ *      Artboard "Button", state machine "Button", view model "Button":
  *      label (string), face / faceHover / edge / border / text (colours),
  *      hover, pressed (bools; Rive sets them from the pointer, the page sets
  *      them for keyboard focus and presses).
@@ -17,8 +19,10 @@ import { useEffect, useRef, type ButtonHTMLAttributes } from "react";
 import { Alignment, Fit, Layout, Rive, type ViewModelInstance } from "@rive-app/canvas";
 import { prefersReducedMotion, riveColor } from "@/lib/rive";
 import signinUrl from "../../../../assets/animations/signin.riv?url";
+import mascotUrl from "../../../../assets/animations/mascot.riv?url";
 
 function useRive(
+  src: string,
   canvas: React.RefObject<HTMLCanvasElement | null>,
   artboard: string,
   onReady: (vm: ViewModelInstance, rive: Rive) => void,
@@ -30,7 +34,7 @@ function useRive(
 
   useEffect(() => {
     const rive = new Rive({
-      src: signinUrl,
+      src,
       canvas: canvas.current!,
       artboard,
       stateMachine: artboard,
@@ -59,9 +63,10 @@ function useRive(
   return vmRef;
 }
 
-/** Where his eyes sit on the 600×600 Hero artboard, and how far the pupils can move (artboard px). */
-const EYES = { x: 320, y: 212 };
-const LOOK_MAX = 9;
+/** Where his eyes sit on the 1200×1200 Mascot artboard, and how far the pupils can move (artboard px). */
+const ARTBOARD = 1200;
+const EYES = { x: 609, y: 415 };
+const LOOK_MAX = 13;
 
 /** On computers (a mouse or trackpad), the hero's pupils follow the pointer around the page. */
 function useEyesFollowPointer(canvas: React.RefObject<HTMLCanvasElement | null>, vm: React.RefObject<ViewModelInstance | null>) {
@@ -77,8 +82,8 @@ function useEyesFollowPointer(canvas: React.RefObject<HTMLCanvasElement | null>,
       const r = el.getBoundingClientRect();
       // Fit.Contain on a square artboard: the artboard fills the smaller side, centred.
       const size = Math.min(r.width, r.height);
-      const ex = r.left + (r.width - size) / 2 + (EYES.x / 600) * size;
-      const ey = r.top + (r.height - size) / 2 + (EYES.y / 600) * size;
+      const ex = r.left + (r.width - size) / 2 + (EYES.x / ARTBOARD) * size;
+      const ey = r.top + (r.height - size) / 2 + (EYES.y / ARTBOARD) * size;
       const dx = e.clientX - ex;
       const dy = e.clientY - ey;
       const dist = Math.hypot(dx, dy) || 1;
@@ -114,8 +119,9 @@ function useEyesFollowPointer(canvas: React.RefObject<HTMLCanvasElement | null>,
 export function SignInHero({ className }: { className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const vm = useRive(
+    mascotUrl,
     canvas,
-    "Hero",
+    "Mascot",
     (v) => {
       const calm = v.boolean("calm");
       if (calm && prefersReducedMotion()) calm.value = true;
@@ -129,10 +135,8 @@ export function SignInHero({ className }: { className?: string }) {
       type="button"
       aria-label="Bolt, the CyberShield hero. Tap him!"
       className={`block cursor-pointer rounded-[2rem] outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]/50 ${className ?? ""}`}
-      // Pointer clicks reach Rive's own listener on the hero; only keyboard presses (detail 0) need the trigger.
-      onClick={(e) => {
-        if (e.detail === 0) vm.current?.trigger("tap")?.trigger();
-      }}
+      // Clicks, taps and Enter/Space all fire the Rive "tap" trigger.
+      onClick={() => vm.current?.trigger("tap")?.trigger()}
     >
       <canvas ref={canvas} className="block w-full h-full" />
     </button>
@@ -159,6 +163,7 @@ export function RiveButton({
 }: { label: string; variant: RiveButtonVariant } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const vm = useRive(
+    signinUrl,
     canvas,
     "Button",
     (v) => {

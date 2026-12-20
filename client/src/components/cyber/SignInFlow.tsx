@@ -130,11 +130,12 @@ function ProgressBar({ value, label }: { value: number; label: string }) {
       className="relative flex-1 h-4 rounded-full bg-[#e1eaee] overflow-hidden"
     >
       <div
-        className="h-full rounded-full bg-[#9bd42b] transition-[width] duration-700 ease-[cubic-bezier(.34,1.4,.64,1)] motion-reduce:transition-none"
+        className="relative h-full rounded-full bg-[#9bd42b] transition-[width] duration-700 ease-[cubic-bezier(.34,1.4,.64,1)] motion-reduce:transition-none"
         style={{ width: `${pct}%` }}
       >
-        {/* The lighter stripe along the top, like a shine. */}
-        <div className="mx-2.5 mt-[3px] h-[4px] rounded-full bg-white/35" />
+        {/* The lighter stripe along the top, like a shine. Positioned absolutely: a top
+            margin here would collapse through the fill and push it down out of the track. */}
+        <div className="absolute left-2.5 right-2.5 top-[3px] h-[4px] rounded-full bg-white/35" />
       </div>
     </div>
   );
