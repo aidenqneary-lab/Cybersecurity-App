@@ -11,6 +11,15 @@
  *      Bolt artwork; the eyes and fingertip ring are vectors on top, so he can
  *      blink and look around. The square pixels (Particles layer) and the hover
  *      pad under his feet (Pad layer) are separate pieces with their own loops.
+ *  - assets/animations/detective.riv (Rive file "Untitled", fileId 2811775):
+ *      artboard, state machine and view model all named "Detective": the
+ *      shield hero with a magnifying glass, used on the "who's using" step.
+ *      Loops a search (lifts the glass to his right eye, which grows huge and
+ *      scans around while the other eye squints, then winks and raises a
+ *      finger: "aha!"), breathes and blinks. tap (trigger in: he hops),
+ *      calm (bool in: reduced motion: he stands still, glass lowered),
+ *      lookX / lookY (numbers in: pupil offset, about ±13; the magnified eye
+ *      moves 2.2× as far).
  *  - assets/animations/signin.riv:
  *      Artboard "Button", state machine "Button", view model "Button":
  *      label (string), face / faceHover / edge / border / text (colours),
@@ -22,6 +31,7 @@ import { Alignment, Fit, Layout, Rive, type ViewModelInstance } from "@rive-app/
 import { prefersReducedMotion, riveColor } from "@/lib/rive";
 import signinUrl from "../../../../assets/animations/signin.riv?url";
 import mascotUrl from "../../../../assets/animations/mascot.riv?url";
+import detectiveUrl from "../../../../assets/animations/detective.riv?url";
 
 function useRive(
   src: string,
@@ -65,13 +75,19 @@ function useRive(
   return vmRef;
 }
 
-/** Where his eyes sit on the 1200×1200 Mascot artboard, and how far the pupils can move (artboard px). */
+/** Both hero artboards are 1200×1200; pupils can move about 13 artboard px. */
 const ARTBOARD = 1200;
-const EYES = { x: 609, y: 415 };
 const LOOK_MAX = 13;
+/** Where the eyes sit on each artboard (the midpoint between them). */
+const BOLT_EYES = { x: 609, y: 415 };
+const DETECTIVE_EYES = { x: 600, y: 508 };
 
 /** On computers (a mouse or trackpad), the hero's pupils follow the pointer around the page. */
-function useEyesFollowPointer(canvas: React.RefObject<HTMLCanvasElement | null>, vm: React.RefObject<ViewModelInstance | null>) {
+function useEyesFollowPointer(
+  canvas: React.RefObject<HTMLCanvasElement | null>,
+  vm: React.RefObject<ViewModelInstance | null>,
+  eyes: { x: number; y: number },
+) {
   useEffect(() => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let target = { x: 0, y: 0 };
@@ -84,8 +100,8 @@ function useEyesFollowPointer(canvas: React.RefObject<HTMLCanvasElement | null>,
       const r = el.getBoundingClientRect();
       // Fit.Contain on a square artboard: the artboard fills the smaller side, centred.
       const size = Math.min(r.width, r.height);
-      const ex = r.left + (r.width - size) / 2 + (EYES.x / ARTBOARD) * size;
-      const ey = r.top + (r.height - size) / 2 + (EYES.y / ARTBOARD) * size;
+      const ex = r.left + (r.width - size) / 2 + (eyes.x / ARTBOARD) * size;
+      const ey = r.top + (r.height - size) / 2 + (eyes.y / ARTBOARD) * size;
       const dx = e.clientX - ex;
       const dy = e.clientY - ey;
       const dist = Math.hypot(dx, dy) || 1;
@@ -114,7 +130,7 @@ function useEyesFollowPointer(canvas: React.RefObject<HTMLCanvasElement | null>,
       document.documentElement.removeEventListener("pointerleave", onLeave);
       cancelAnimationFrame(frame);
     };
-  }, [canvas, vm]);
+  }, [canvas, vm, eyes]);
 }
 
 /** The floating, blinking hero. Click (or Enter/Space) to make him tap; his eyes follow the mouse. */
@@ -130,7 +146,7 @@ export function SignInHero({ className }: { className?: string }) {
     },
     [],
   );
-  useEyesFollowPointer(canvas, vm);
+  useEyesFollowPointer(canvas, vm, BOLT_EYES);
 
   return (
     <button
@@ -138,6 +154,33 @@ export function SignInHero({ className }: { className?: string }) {
       aria-label="Bolt, the CyberShield hero. Tap him!"
       className={`block cursor-pointer rounded-[2rem] outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]/50 ${className ?? ""}`}
       // Clicks, taps and Enter/Space all fire the Rive "tap" trigger.
+      onClick={() => vm.current?.trigger("tap")?.trigger()}
+    >
+      <canvas ref={canvas} className="block w-full h-full" />
+    </button>
+  );
+}
+
+/** The shield detective with his magnifying glass. Click (or Enter/Space) to make him hop; his eyes follow the mouse. */
+export function DetectiveHero({ className }: { className?: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const vm = useRive(
+    detectiveUrl,
+    canvas,
+    "Detective",
+    (v) => {
+      const calm = v.boolean("calm");
+      if (calm && prefersReducedMotion()) calm.value = true;
+    },
+    [],
+  );
+  useEyesFollowPointer(canvas, vm, DETECTIVE_EYES);
+
+  return (
+    <button
+      type="button"
+      aria-label="Bolt the detective, searching with his magnifying glass. Tap him!"
+      className={`block cursor-pointer rounded-[2rem] outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]/50 ${className ?? ""}`}
       onClick={() => vm.current?.trigger("tap")?.trigger()}
     >
       <canvas ref={canvas} className="block w-full h-full" />
