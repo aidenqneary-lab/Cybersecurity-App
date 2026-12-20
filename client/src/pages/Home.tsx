@@ -10,7 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { ASSETS, CHARACTERS, COLLECTIBLES, SHOP_THEMES, RARITY } from "@/lib/gameData";
-import { FREEZE_COST, MAX_FREEZES, MISSIONS, missionStatus, nextLesson, tipForDay } from "@/lib/gameRules";
+import { FREEZE_COST, MAX_FREEZES, MISSIONS, lessonPath, missionStatus, nextLesson, tipForDay } from "@/lib/gameRules";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton, StatPill } from "@/components/cyber/UI";
 import { CharacterShop } from "@/components/cyber/CharacterShop";
@@ -66,7 +66,7 @@ export default function Home() {
   const drillReward = `+${drill.reward.xp} XP, +${drill.reward.keys} Cyber Keys${hasDataGem ? "" : ` and the ${COLLECTIBLES.find((c) => c.id === "col2")!.name} 💎`}`;
   const up = nextLesson(progress);
   const continueTraining = () =>
-    navigate(up ? (up.lesson.kind === "lesson" ? `/lesson/${up.world.id}/${up.lesson.id}` : `/quiz/${up.world.id}/${up.lesson.id}`) : "/learn");
+    navigate(up ? lessonPath(up.world, up.lesson) : "/learn");
   const reviewCount = progress.mistakes.length;
   const freezes = progress.streak.freezes;
 

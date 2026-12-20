@@ -21,7 +21,10 @@ import {
   levelFromXp,
   type ChatExample,
   type Lesson,
+  type MatchQuestion,
   type SortQuestion,
+  type SpotQuestion,
+  type Visual,
   type World,
 } from "./gameData";
 
@@ -36,6 +39,8 @@ export interface LessonRecord {
   total: number;
   perfect: boolean;
   firstPassedOn?: string;
+  /** Passed by testing out (skip test) rather than by playing the lesson. */
+  testedOut?: boolean;
 }
 
 export interface Mistake {
@@ -46,7 +51,7 @@ export interface Mistake {
 
 export interface ActivityEntry {
   date: string; // YYYY-MM-DD, local time
-  kind: "lesson" | "review" | "mission";
+  kind: "lesson" | "review" | "mission" | "skip";
   lessonId?: string;
   correct: number;
   total: number;
@@ -108,7 +113,15 @@ export const REVIEW_XP_PER_FIX = 5;
 export const FREEZE_COST = 20;
 export const MAX_FREEZES = 2;
 export const ACTIVITY_DAYS_KEPT = 90;
-export const BOSS_QUESTION_COUNT = 6;
+export const BOSS_QUESTION_COUNT = 8;
+/** Questions from earlier worlds mixed into each boss (interleaved review). */
+export const BOSS_PAST_WORLD_QUESTIONS = 2;
+export const RECHARGE_QUESTION_COUNT = 6;
+/** Skip tests: how many questions, and how many mistakes are allowed (3 shields = out on the 3rd). */
+export const SKIP_TEST_SIZE = 10;
+export const SKIP_MAX_MISTAKES = 2;
+export const SKIP_XP_PER_LESSON = 5;
+export const SKIP_KEYS = 20;
 
 /** Correct answers needed to pass: two-thirds, rounded up (2 of 3, 4 of 6). */
 export function passMark(total: number) {
@@ -238,11 +251,34 @@ interface PreparedBase {
   q: string;
   explain: string;
   chat?: ChatExample;
+  visual?: Visual;
 }
 
 export type PreparedQuestion =
   | (PreparedBase & { type: "choice"; options: string[]; answer: number })
-  | (PreparedBase & { type: "sort"; bins: [string, string]; items: SortQuestion["items"] });
+  | (PreparedBase & { type: "sort"; bins: [string, string]; items: SortQuestion["items"]; neutral?: boolean })
+  | (PreparedBase & { type: "spot"; frame: SpotQuestion["frame"]; parts: SpotQuestion["parts"] })
+  /** `steps` is the correct order; `shuffled` is the order the tiles are shown in (indices into steps). */
+  | (PreparedBase & { type: "order"; steps: string[]; shuffled: number[] })
+  /** `rights` holds indices into pairs, in the order the right-hand tiles are shown. */
+  | (PreparedBase & { type: "match"; pairs: MatchQuestion["pairs"]; rights: number[] })
+  | (PreparedBase & { type: "input"; accept: string[]; placeholder?: string; hint?: string });
+
+/** Lower-case letters and digits only, so "Cat flag.txt " matches "catflagtxt". */
+export function normalizeAnswer(text: string) {
+  return text.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+/** Shuffle so the result is never already in the right order (when there's more than one item). */
+function scrambled(n: number, rand: () => number) {
+  const ids = Array.from({ length: n }, (_, i) => i);
+  if (n < 2) return ids;
+  for (let tries = 0; tries < 10; tries++) {
+    const out = shuffle(ids, rand);
+    if (out.some((v, i) => v !== i)) return out;
+  }
+  return [...ids.slice(1), ids[0]];
+}
 
 export function shuffle<T>(items: T[], rand: () => number = Math.random) {
   const out = [...items];
@@ -261,39 +297,109 @@ export function prepareQuestion(
   const found = findLesson(lessonId);
   const source = found?.lesson.quiz[qIndex];
   if (!source) return null;
-  const base = { key: `${lessonId}:${qIndex}`, lessonId, qIndex, q: source.q, explain: source.explain };
-  if (source.type === "sort") {
-    return { ...base, type: "sort", bins: source.bins, items: shuffle(source.items, rand) };
+  const base = {
+    key: `${lessonId}:${qIndex}`,
+    lessonId,
+    qIndex,
+    q: source.q,
+    explain: source.explain,
+    chat: source.chat,
+    visual: source.visual,
+  };
+  switch (source.type) {
+    case "sort":
+      return { ...base, type: "sort", bins: source.bins, items: shuffle(source.items, rand), neutral: source.neutral };
+    case "spot":
+      return { ...base, type: "spot", frame: source.frame, parts: source.parts };
+    case "order":
+      return { ...base, type: "order", steps: source.steps, shuffled: scrambled(source.steps.length, rand) };
+    case "match":
+      return { ...base, type: "match", pairs: source.pairs, rights: scrambled(source.pairs.length, rand) };
+    case "input":
+      return { ...base, type: "input", accept: source.accept, placeholder: source.placeholder, hint: source.hint };
   }
   // Shuffle the answers so the right one isn't always in the same spot.
   const order = shuffle(source.options.map((_, i) => i), rand);
   return {
     ...base,
     type: "choice",
-    chat: source.chat,
     options: order.map((i) => source.options[i].replace(" (correct)", "")),
     answer: order.indexOf(source.answer),
   };
 }
 
+type QuestionRef = { lessonId: string; qIndex: number; text: string };
+
+const refsOf = (lessons: Lesson[]): QuestionRef[] =>
+  lessons.flatMap((l) => l.quiz.map((q, i) => ({ lessonId: l.id, qIndex: i, text: q.q })));
+
+/** Drop questions whose text was already used. */
+function unique(refs: QuestionRef[], seen: Set<string>) {
+  return refs.filter((r) => (seen.has(r.text) ? false : (seen.add(r.text), true)));
+}
+
 /**
- * Questions for one run of a lesson's quiz. Bosses use their own questions plus a
- * random mix from earlier lessons in the world (spaced review), up to 6 in total.
+ * Questions for one run of a lesson's quiz.
+ * - Lessons and quizzes: their own questions.
+ * - Recharge Stations: their own questions plus earlier lessons in the world, up to 6.
+ * - Bosses: their own questions, a couple from earlier worlds, and the rest of the
+ *   world's lessons, up to 8. Mixing old material back in (spacing and interleaving)
+ *   is what makes it stick.
  */
 export function prepareQuiz(world: World, lesson: Lesson, rand: () => number = Math.random) {
-  let refs = lesson.quiz.map((_, i) => ({ lessonId: lesson.id, qIndex: i }));
-  if (lesson.kind === "boss") {
-    const seen = new Set(lesson.quiz.map((q) => q.q));
-    const review = world.lessons
-      .filter((l) => l.id !== lesson.id)
-      .flatMap((l) => l.quiz.map((q, i) => ({ lessonId: l.id, qIndex: i, text: q.q })))
-      .filter((r) => (seen.has(r.text) ? false : (seen.add(r.text), true)));
-    const fill = shuffle(review, rand).slice(0, Math.max(0, BOSS_QUESTION_COUNT - refs.length));
-    refs = shuffle([...refs, ...fill], rand);
+  const own: QuestionRef[] = refsOf([lesson]);
+  let refs: QuestionRef[] = own;
+  const seen = new Set(own.map((r) => r.text));
+  const index = world.lessons.findIndex((l) => l.id === lesson.id);
+
+  if (lesson.kind === "review") {
+    const earlier = unique(refsOf(world.lessons.slice(0, index)), seen);
+    const fill = shuffle(earlier, rand).slice(0, Math.max(0, RECHARGE_QUESTION_COUNT - own.length));
+    refs = shuffle([...own, ...fill], rand);
+  } else if (lesson.kind === "boss") {
+    const wi = WORLDS.findIndex((w) => w.id === world.id);
+    const pastCount = lesson.pastWorldQuestions ?? BOSS_PAST_WORLD_QUESTIONS;
+    const total = BOSS_QUESTION_COUNT + Math.max(0, pastCount - BOSS_PAST_WORLD_QUESTIONS);
+    const pastPool = unique(refsOf(WORLDS.slice(0, Math.max(0, wi)).flatMap((w) => w.lessons)), seen);
+    const past = shuffle(pastPool, rand).slice(0, pastCount);
+    const worldPool = unique(
+      refsOf(world.lessons.filter((l) => l.id !== lesson.id && l.kind !== "review")),
+      seen,
+    );
+    const fill = shuffle(worldPool, rand).slice(0, Math.max(0, total - own.length - past.length));
+    refs = shuffle([...own, ...fill, ...past], rand);
   }
   return refs
     .map((r) => prepareQuestion(r.lessonId, r.qIndex, rand))
     .filter((q): q is PreparedQuestion => q !== null);
+}
+
+/**
+ * A skip test ("Jump here"): mostly this world's questions, plus a couple from
+ * earlier worlds, since passing it also credits those worlds.
+ */
+export function prepareSkipTest(world: World, rand: () => number = Math.random) {
+  const wi = WORLDS.findIndex((w) => w.id === world.id);
+  const seen = new Set<string>();
+  const here = unique(refsOf(world.lessons.filter((l) => l.kind !== "review")), seen);
+  const before = unique(refsOf(WORLDS.slice(0, Math.max(0, wi)).flatMap((w) => w.lessons)), seen);
+  const pastCount = before.length ? 2 : 0;
+  const picked = [
+    ...shuffle(here, rand).slice(0, SKIP_TEST_SIZE - pastCount),
+    ...shuffle(before, rand).slice(0, pastCount),
+  ];
+  return shuffle(picked, rand)
+    .map((r) => prepareQuestion(r.lessonId, r.qIndex, rand))
+    .filter((q): q is PreparedQuestion => q !== null);
+}
+
+/** Where a lesson starts: its teaching cards if it has any, otherwise straight to the quiz. */
+export function lessonPath(world: World, lesson: Lesson) {
+  return lesson.cards.length ? `/lesson/${world.id}/${lesson.id}` : `/quiz/${world.id}/${lesson.id}`;
+}
+
+export function isWorldComplete(world: World, p: KidProgress) {
+  return world.lessons.every((l) => isPassed(p, l.id));
 }
 
 export interface AnswerResult {
@@ -347,9 +453,21 @@ export const BADGE_RULES: Record<string, (p: KidProgress) => boolean> = {
   b4: (p) => p.streak.best >= 3,
   b5: (p) => Object.values(p.lessons).some((l) => l.perfect),
   b6: (p) => isWorldUnlocked(worldById("spy-hq"), p),
-  b7: (p) => isPassed(p, "s3"),
+  b7: (p) => isPassed(p, "x1"),
   b8: (p) => isWorldUnlocked(worldById("cyber-core"), p),
   b9: (p) => p.collectibles.length >= 4,
+  b10: (p) => isPassed(p, "hb"),
+  b11: (p) => isPassed(p, "gb"),
+  b12: (p) => isPassed(p, "mb"),
+  b13: (p) => isPassed(p, "nb"),
+  b14: (p) => isPassed(p, "kb"),
+  b15: (p) => isPassed(p, "wb"),
+  b16: (p) => isPassed(p, "ab"),
+  b17: (p) => isPassed(p, "fb"),
+  b18: (p) => Object.values(p.lessons).some((l) => l.testedOut),
+  b19: (p) =>
+    WORLDS.flatMap((w) => w.lessons).filter((l) => l.kind === "review" && p.lessons[l.id]?.passed && !p.lessons[l.id]?.testedOut)
+      .length >= 3,
 };
 
 /** Adds any badges whose rules are now met. Badges are never taken away. */
@@ -538,6 +656,100 @@ export function applyReviewResult(
   });
   const synced = syncBadges(next);
   return { progress: synced.progress, xp, fixed, newBadges: synced.newBadges };
+}
+
+/* ============================================================
+ * Skip tests ("Jump here")
+ * ========================================================== */
+
+export interface SkipOutcome {
+  passed: boolean;
+  correct: number;
+  total: number;
+  mistakes: number;
+  /** Lessons newly marked as passed. */
+  credited: number;
+  xp: number;
+  keys: number;
+  collectibles: string[];
+  newBadges: string[];
+}
+
+/**
+ * Finish a skip test for `world`. Passing (all questions answered, at most
+ * SKIP_MAX_MISTAKES wrong) marks every lesson in this world and every earlier world
+ * as passed, so the next world opens. Wrong answers go to Review either way.
+ */
+export function applySkipResult(
+  p: KidProgress,
+  input: { world: World; answers: AnswerResult[]; total: number; seconds: number; today: string },
+): { progress: KidProgress; outcome: SkipOutcome } {
+  const { world, answers, total, seconds, today } = input;
+  const correct = answers.filter((a) => a.correct).length;
+  const mistakes = answers.length - correct;
+  const passed = answers.length >= total && mistakes <= SKIP_MAX_MISTAKES;
+
+  const fixed = new Set(answers.filter((a) => a.correct).map((a) => a.key));
+  const kept = p.mistakes.filter((m) => !fixed.has(`${m.lessonId}:${m.qIndex}`));
+  const keptKeys = new Set(kept.map((m) => `${m.lessonId}:${m.qIndex}`));
+  const added = answers
+    .filter((a) => !a.correct && !keptKeys.has(a.key))
+    .map((a) => ({ lessonId: a.lessonId, qIndex: a.qIndex, addedOn: today }));
+
+  let lessons = p.lessons;
+  let credited = 0;
+  const collectibles: string[] = [];
+  if (passed) {
+    lessons = { ...p.lessons };
+    const wi = WORLDS.findIndex((w) => w.id === world.id);
+    for (const w of WORLDS.slice(0, wi + 1)) {
+      for (const l of w.lessons) {
+        const prev = lessons[l.id];
+        if (prev?.passed) continue;
+        credited++;
+        lessons[l.id] = {
+          attempts: prev?.attempts ?? 0,
+          passed: true,
+          bestCorrect: prev?.bestCorrect ?? 0,
+          total: prev?.total ?? l.quiz.length,
+          perfect: prev?.perfect ?? false,
+          firstPassedOn: today,
+          testedOut: true,
+        };
+        const prize = BOSS_COLLECTIBLES[l.id];
+        if (prize && !p.collectibles.includes(prize)) collectibles.push(prize);
+      }
+    }
+  }
+  const xp = passed ? credited * SKIP_XP_PER_LESSON : 0;
+  const keys = passed && credited ? SKIP_KEYS : 0;
+
+  let next: KidProgress = {
+    ...p,
+    xp: p.xp + xp,
+    keys: p.keys + keys,
+    lessons,
+    collectibles: [...p.collectibles, ...collectibles],
+    mistakes: [...kept, ...added],
+    streak: passed ? updateStreak(p.streak, today) : p.streak,
+  };
+  next = tallyQuestions(next, answers);
+  next = logActivity(next, {
+    date: today,
+    kind: "skip",
+    correct,
+    total,
+    passed,
+    perfect: passed && mistakes === 0,
+    xp,
+    seconds,
+    phishCorrect: answers.filter((a) => a.correct && PHISHING_LESSONS.includes(a.lessonId)).length,
+  });
+  const synced = syncBadges(next);
+  return {
+    progress: synced.progress,
+    outcome: { passed, correct, total, mistakes, credited, xp, keys, collectibles, newBadges: synced.newBadges },
+  };
 }
 
 /* ============================================================

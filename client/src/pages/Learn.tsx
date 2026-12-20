@@ -10,10 +10,17 @@
  */
 import { useState } from "react";
 import { useLocation, useRoute } from "wouter";
-import { WORLDS, WORLD_THEMES } from "@/lib/gameData";
+import { WORLDS, WORLD_THEMES, DIFFICULTY } from "@/lib/gameData";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { usePlayer } from "@/contexts/GameContext";
-import { isLessonUnlocked, isPassed, isWorldUnlocked } from "@/lib/gameRules";
+import {
+  isLessonUnlocked,
+  isPassed,
+  isWorldComplete,
+  isWorldUnlocked,
+  lessonPath,
+  SKIP_TEST_SIZE,
+} from "@/lib/gameRules";
 import {
   Lock,
   Check,
@@ -23,6 +30,9 @@ import {
   HelpCircle,
   ChevronDown,
   Play,
+  BatteryCharging,
+  Zap,
+  FastForward,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +56,7 @@ export default function Learn() {
           <span className="text-2xl">🌍</span> Our Worlds
         </h1>
         <p className="text-sm font-bold text-[#5b6b85] mt-0.5">
-          Tap a world to open its lessons and start training.
+          12 worlds, from Rookie to Master. Already know your stuff? Test out and jump ahead!
         </p>
       </div>
 
@@ -58,6 +68,9 @@ export default function Learn() {
           const doneCount = w.lessons.filter((l) => isPassed(progress, l.id)).length;
           const total = w.lessons.length;
           const pct = Math.round((doneCount / total) * 100);
+          const diff = DIFFICULTY[w.difficulty];
+          const picture = t.bg.startsWith("url(");
+          const complete = isWorldComplete(w, progress);
 
           return (
             <div
@@ -76,9 +89,23 @@ export default function Learn() {
                 }}
                 disabled={!unlocked}
                 className="w-full text-left relative h-28 bg-cover bg-center block"
-                style={{ backgroundImage: `url(${t.bg})` }}
+                style={{ backgroundImage: t.bg }}
               >
+                {!picture && (
+                  <span
+                    aria-hidden
+                    className="absolute -right-3 -bottom-6 text-[110px] leading-none opacity-30 rotate-[-12deg] select-none"
+                  >
+                    {w.icon}
+                  </span>
+                )}
                 <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/30 to-black/10" />
+                <span
+                  className="absolute top-2.5 right-3 text-[11px] font-extrabold uppercase tracking-wider rounded-full px-2 py-0.5"
+                  style={{ color: diff.color, background: diff.bg }}
+                >
+                  {diff.label} · {w.ages}
+                </span>
                 <div className="absolute inset-0 px-4 flex items-center justify-between">
                   <div className="text-white min-w-0">
                     <p className="font-display font-extrabold text-lg leading-tight flex items-center gap-2">
@@ -110,7 +137,7 @@ export default function Learn() {
                   {unlocked && (
                     <span
                       className={cn(
-                        "shrink-0 w-9 h-9 rounded-full bg-white/90 text-[#15294d] flex items-center justify-center transition-transform duration-200",
+                        "shrink-0 mt-5 w-9 h-9 rounded-full bg-white/90 text-[#15294d] flex items-center justify-center transition-transform duration-200",
                         isOpen && "rotate-180",
                       )}
                     >
@@ -120,9 +147,41 @@ export default function Learn() {
                 </div>
               </button>
 
+              {/* ===== Locked: prove you know it and jump ahead ===== */}
+              {!unlocked && (
+                <div className="px-3 py-2.5 flex items-center gap-2 bg-[#f7f9fb]">
+                  <p className="flex-1 text-[13px] font-bold text-[#5b6b85] leading-snug">
+                    {w.summary}
+                  </p>
+                  <button
+                    onClick={() => navigate(`/skip/${w.id}`)}
+                    className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#ffc93c] text-[#15294d] text-[13px] font-extrabold px-3 py-2 shadow-[0_3px_0_#d9a21a] active:translate-y-[2px] active:shadow-none"
+                  >
+                    <FastForward size={14} className="fill-[#15294d]" /> Jump here
+                  </button>
+                </div>
+              )}
+
               {/* ===== Expanded lessons ===== */}
               {isOpen && unlocked && (
                 <div className="p-3 space-y-2 bg-white">
+                  <p className="text-[13px] font-bold text-[#5b6b85] px-1 pb-1 leading-snug">{w.summary}</p>
+                  {!complete && (
+                    <button
+                      onClick={() => navigate(`/skip/${w.id}`)}
+                      className="w-full flex items-center gap-3 rounded-2xl border-2 border-dashed border-[#f2cf6b] bg-[#fff9e6] p-3 text-left"
+                    >
+                      <span className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center bg-[#ffc93c] border-[3px] border-white shadow-[0_3px_0_#d9a21a]">
+                        <Zap className="text-[#15294d] fill-[#15294d]" size={20} />
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block font-display font-extrabold text-[#15294d] leading-tight">Test out of this world</span>
+                        <span className="block text-[13px] font-bold text-[#7a6a3a]">
+                          {SKIP_TEST_SIZE} questions, 3 shields. Pass to skip ahead!
+                        </span>
+                      </span>
+                    </button>
+                  )}
                   {w.lessons.map((l, i) => {
                     const done = isPassed(progress, l.id);
                     const locked = !isLessonUnlocked(w, i, progress);
@@ -131,16 +190,18 @@ export default function Learn() {
                     const Icon =
                       l.kind === "boss"
                         ? Crown
-                        : l.kind === "quiz"
-                          ? HelpCircle
-                          : BookOpen;
+                        : l.kind === "review"
+                          ? BatteryCharging
+                          : l.kind === "quiz"
+                            ? HelpCircle
+                            : BookOpen;
 
                     return (
                       <button
                         key={l.id}
                         disabled={locked}
                         onClick={() =>
-                          navigate(l.kind === "lesson" ? `/lesson/${w.id}/${l.id}` : `/quiz/${w.id}/${l.id}`)
+                          navigate(lessonPath(w, l))
                         }
                         style={{ animationDelay: `${i * 45}ms` }}
                         className={cn(
@@ -184,10 +245,17 @@ export default function Learn() {
                           <p className="text-[13px] font-bold text-[#5b6b85]">
                             {l.kind === "boss"
                               ? "Boss Challenge"
-                              : l.kind === "quiz"
-                                ? "Quiz"
-                                : "Lesson"}{" "}
-                            • {done && rec ? `Best ${rec.bestCorrect}/${rec.total} · tap to practise` : `+${l.xp} XP`}
+                              : l.kind === "review"
+                                ? "Recharge Station"
+                                : l.kind === "quiz"
+                                  ? "Quiz"
+                                  : l.topic}{" "}
+                            •{" "}
+                            {rec?.testedOut && !rec.attempts
+                              ? "Tested out ⚡ · tap to practise"
+                              : done && rec
+                                ? `Best ${rec.bestCorrect}/${rec.total} · tap to practise`
+                                : `+${l.xp} XP`}
                           </p>
                         </div>
 

@@ -8,6 +8,14 @@ import {
   addDays,
   applyLessonResult,
   applyReviewResult,
+  applySkipResult,
+  BOSS_QUESTION_COUNT,
+  RECHARGE_QUESTION_COUNT,
+  SKIP_TEST_SIZE,
+  isWorldComplete,
+  lessonPath,
+  normalizeAnswer,
+  prepareSkipTest,
   buildLeagueBoard,
   buyFreeze,
   claimMission,
@@ -77,16 +85,12 @@ describe("quiz questions", () => {
     expect(passMark(6)).toBe(4);
   });
 
-  it("shuffles answers but keeps the right one marked, without the '(correct)' tag", () => {
-    // s1 is a placeholder lesson whose options still carry the "(correct)" tag.
-    for (const [lessonId, qIndex] of [["t1", 0], ["s1", 0]] as const) {
-      const source = lesson(lessonId).quiz[qIndex] as ChoiceQuestion;
-      for (let seed = 1; seed < 20; seed++) {
-        const q = prepareQuestion(lessonId, qIndex, seededRandom(seed * 7919))!;
-        if (q.type !== "choice") throw new Error("expected a choice question");
-        expect(q.options.join()).not.toContain("(correct)");
-        expect(q.options[q.answer]).toBe(source.options[source.answer].replace(" (correct)", ""));
-      }
+  it("shuffles answers but keeps the right one marked", () => {
+    const source = lesson("t1").quiz[0] as ChoiceQuestion;
+    for (let seed = 1; seed < 20; seed++) {
+      const q = prepareQuestion("t1", 0, seededRandom(seed * 7919))!;
+      if (q.type !== "choice") throw new Error("expected a choice question");
+      expect(q.options[q.answer]).toBe(source.options[source.answer]);
     }
     const positions = new Set(
       Array.from({ length: 30 }, (_, s) => {
@@ -109,35 +113,181 @@ describe("quiz questions", () => {
   it("gives boss battles their own questions plus review from earlier lessons, with no repeats", () => {
     const boss = lesson("t5");
     const qs = prepareQuiz(world("tech-town"), boss, seededRandom(7));
-    expect(qs).toHaveLength(6);
+    expect(qs).toHaveLength(BOSS_QUESTION_COUNT);
     expect(new Set(qs.map((q) => q.q)).size).toBe(qs.length);
     expect(qs.filter((q) => q.lessonId === "t5")).toHaveLength(boss.quiz.length);
     expect(qs.some((q) => q.lessonId !== "t5")).toBe(true);
   });
-});
 
-describe("Level 1 content", () => {
-  const tech = world("tech-town").lessons;
-
-  it("has no placeholder text", () => {
-    expect(JSON.stringify(tech)).not.toMatch(/placeholder|\(correct\)/i);
+  it("mixes questions from earlier worlds into later bosses", () => {
+    const boss = lesson("nb");
+    const own = new Set(world("network-city").lessons.map((l) => l.id));
+    for (let seed = 1; seed < 6; seed++) {
+      const qs = prepareQuiz(world("network-city"), boss, seededRandom(seed * 31));
+      expect(qs).toHaveLength(BOSS_QUESTION_COUNT);
+      expect(qs.filter((q) => !own.has(q.lessonId))).toHaveLength(2);
+    }
+    const finale = prepareQuiz(world("future-frontier"), lesson("fb"), seededRandom(3));
+    const frontier = new Set(world("future-frontier").lessons.map((l) => l.id));
+    expect(finale.filter((q) => !frontier.has(q.lessonId)).length).toBe(4);
   });
 
-  it("has well-formed questions", () => {
-    for (const l of tech) {
-      expect(l.quiz.length).toBeGreaterThanOrEqual(3);
-      if (l.kind === "lesson") expect(l.cards.length).toBeGreaterThanOrEqual(3);
-      for (const q of l.quiz) {
-        expect(q.explain.length).toBeGreaterThan(10);
-        if (q.type === "sort") {
-          expect(q.items.some((i) => i.bin === 0) && q.items.some((i) => i.bin === 1)).toBe(true);
-        } else {
-          expect(q.answer).toBeGreaterThanOrEqual(0);
-          expect(q.answer).toBeLessThan(q.options.length);
-          expect(new Set(q.options).size).toBe(q.options.length);
-        }
-      }
+  it("fills a Recharge Station with questions from earlier lessons in the world", () => {
+    const qs = prepareQuiz(world("spy-hq"), lesson("sr"), seededRandom(11));
+    expect(qs).toHaveLength(RECHARGE_QUESTION_COUNT);
+    const before = new Set(["sr", "s1", "s2", "s3"]);
+    for (const q of qs) expect(before.has(q.lessonId)).toBe(true);
+    expect(qs.some((q) => q.lessonId !== "sr")).toBe(true);
+  });
+
+  it("builds a skip test from the chosen world plus a little from earlier ones", () => {
+    const qs = prepareSkipTest(world("cipher-citadel"), seededRandom(5));
+    expect(qs).toHaveLength(SKIP_TEST_SIZE);
+    expect(new Set(qs.map((q) => `${q.lessonId}:${q.qIndex}`)).size).toBe(qs.length);
+    const here = new Set(world("cipher-citadel").lessons.map((l) => l.id));
+    expect(qs.filter((q) => !here.has(q.lessonId)).length).toBe(2);
+    expect(prepareSkipTest(world("tech-town"), seededRandom(5)).every((q) => q.lessonId.startsWith("t"))).toBe(true);
+  });
+
+  it("forgives capitals, spaces and punctuation in typed answers", () => {
+    expect(normalizeAnswer("  Cat Flag.TXT ")).toBe("catflagtxt");
+    expect(normalizeAnswer("S-P-Y!")).toBe("spy");
+  });
+
+  it("prepares every question in the curriculum", () => {
+    for (const l of WORLDS.flatMap((w) => w.lessons)) {
+      l.quiz.forEach((_, i) => expect(prepareQuestion(l.id, i, seededRandom(i + 1)), `${l.id}:${i}`).toBeTruthy());
     }
+  });
+});
+
+describe("curriculum", () => {
+  const all = WORLDS.flatMap((w) => w.lessons);
+
+  it("has 12 worlds that get harder as you go", () => {
+    const order = ["rookie", "agent", "specialist", "expert", "master"];
+    expect(WORLDS).toHaveLength(12);
+    for (let i = 1; i < WORLDS.length; i++) {
+      expect(order.indexOf(WORLDS[i].difficulty)).toBeGreaterThanOrEqual(order.indexOf(WORLDS[i - 1].difficulty));
+    }
+  });
+
+  it("has no placeholder text", () => {
+    const text = JSON.stringify(WORLDS).replace(/"placeholder":/g, "");
+    expect(text).not.toMatch(/placeholder|lorem ipsum|\(correct\)|\bTODO\b/i);
+  });
+
+  it("uses unique lesson ids", () => {
+    expect(new Set(all.map((l) => l.id)).size).toBe(all.length);
+  });
+
+  it("gives every world a Recharge Station and ends it with a boss", () => {
+    for (const w of WORLDS) {
+      expect(w.lessons.at(-1)!.kind, w.id).toBe("boss");
+      expect(w.lessons.filter((l) => l.kind === "boss"), w.id).toHaveLength(1);
+      expect(w.lessons.some((l) => l.kind === "review"), w.id).toBe(true);
+      expect(w.lessons.filter((l) => l.kind === "lesson").length, w.id).toBeGreaterThanOrEqual(4);
+      expect(w.summary.length && w.talkAbout.length && w.ages.length, w.id).toBeTruthy();
+    }
+  });
+
+  it("chains each world to the previous world's boss", () => {
+    expect(WORLDS[0].unlockAfter).toBeUndefined();
+    for (let i = 1; i < WORLDS.length; i++) expect(WORLDS[i].unlockAfter).toBe(WORLDS[i - 1].lessons.at(-1)!.id);
+  });
+
+  it("has well-formed lessons and questions", () => {
+    for (const l of all) {
+      const where = l.id;
+      if (l.kind === "lesson") {
+        expect(l.cards.length, where).toBeGreaterThanOrEqual(3);
+        expect(l.quiz.length, where).toBeGreaterThanOrEqual(3);
+      } else expect(l.quiz.length, where).toBeGreaterThanOrEqual(1);
+      for (const c of l.cards) expect(c.heading && c.body && c.emoji, where).toBeTruthy();
+      l.quiz.forEach((q, i) => {
+        const at = `${where}:${i}`;
+        expect(q.explain.length, at).toBeGreaterThan(10);
+        switch (q.type) {
+          case "sort":
+            expect(q.bins, at).toHaveLength(2);
+            expect(q.items.some((x) => x.bin === 0) && q.items.some((x) => x.bin === 1), at).toBe(true);
+            break;
+          case "spot":
+            expect(q.parts.some((x) => x.flag), at).toBe(true);
+            expect(q.parts.some((x) => !x.flag), at).toBe(true);
+            break;
+          case "order":
+            expect(q.steps.length, at).toBeGreaterThanOrEqual(3);
+            expect(new Set(q.steps).size, at).toBe(q.steps.length);
+            break;
+          case "match":
+            expect(q.pairs.length, at).toBeGreaterThanOrEqual(3);
+            expect(new Set(q.pairs.map((x) => x.right)).size, at).toBe(q.pairs.length);
+            break;
+          case "input":
+            expect(q.accept.length, at).toBeGreaterThan(0);
+            for (const a of q.accept) expect(normalizeAnswer(a).length, at).toBeGreaterThan(0);
+            break;
+          default:
+            expect(q.answer, at).toBeGreaterThanOrEqual(0);
+            expect(q.answer, at).toBeLessThan(q.options.length);
+            expect(new Set(q.options).size, at).toBe(q.options.length);
+        }
+      });
+    }
+  });
+
+  it("opens lessons with cards on the card screen and the rest on the quiz", () => {
+    expect(lessonPath(world("tech-town"), lesson("t1"))).toBe("/lesson/tech-town/t1");
+    const noCards = all.find((l) => !l.cards.length);
+    if (noCards) {
+      const w = WORLDS.find((x) => x.lessons.includes(noCards))!;
+      expect(lessonPath(w, noCards)).toBe(`/quiz/${w.id}/${noCards.id}`);
+    }
+  });
+});
+
+describe("testing out", () => {
+  const skip = (p: KidProgress, worldId: string, wrong: number) => {
+    const qs = prepareSkipTest(world(worldId), seededRandom(9));
+    const results: AnswerResult[] = qs.map((q, i) => ({
+      key: `${q.lessonId}:${q.qIndex}`,
+      lessonId: q.lessonId,
+      qIndex: q.qIndex,
+      correct: i >= wrong,
+    }));
+    return applySkipResult(p, { world: world(worldId), answers: results, total: qs.length, seconds: 120, today: TODAY });
+  };
+
+  it("passes with up to 2 mistakes and unlocks everything up to that world", () => {
+    const { progress, outcome } = skip(newProgress("bolt", TODAY), "friendship-harbor", 2);
+    expect(outcome.passed).toBe(true);
+    for (const id of ["tech-town", "spy-hq", "friendship-harbor"]) expect(isWorldComplete(world(id), progress)).toBe(true);
+    expect(isWorldUnlocked(world("gadget-garage"), progress)).toBe(true);
+    expect(isWorldUnlocked(world("mirror-maze"), progress)).toBe(false);
+    expect(outcome.credited).toBe(
+      ["tech-town", "spy-hq", "friendship-harbor"].reduce((n, id) => n + world(id).lessons.length, 0),
+    );
+    expect(progress.lessons.t1.testedOut).toBe(true);
+    expect(progress.collectibles).toEqual(expect.arrayContaining(["col1", "col3"]));
+    expect(progress.badges).toContain("b18");
+    expect(progress.mistakes).toHaveLength(2);
+  });
+
+  it("fails on a third mistake and changes no lessons", () => {
+    const start = newProgress("bolt", TODAY);
+    const { progress, outcome } = skip(start, "spy-hq", 3);
+    expect(outcome.passed).toBe(false);
+    expect(outcome.xp).toBe(0);
+    expect(progress.lessons).toEqual(start.lessons);
+    expect(isWorldUnlocked(world("friendship-harbor"), progress)).toBe(false);
+  });
+
+  it("does not re-credit lessons you already passed", () => {
+    const p = passThrough("t5");
+    const { progress, outcome } = skip(p, "spy-hq", 0);
+    expect(outcome.credited).toBe(world("spy-hq").lessons.length);
+    expect(progress.lessons.t1.testedOut).toBeUndefined();
   });
 });
 
