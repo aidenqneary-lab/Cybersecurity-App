@@ -6,9 +6,11 @@
  *      artboard, state machine and view model all named "Mascot":
  *      tap (trigger in: the blue ring at his fingertip bursts, pixels fly out
  *      and he hops; the page fires it on click), calm (bool in: reduced
- *      motion, no float), lookX / lookY (numbers in: pupil offset in artboard
- *      px, about ±13). The body is the Bolt artwork; the eyes and fingertip
- *      ring are vectors on top, so he can blink and look around.
+ *      motion: float, hover pad and particles all hold still), lookX / lookY
+ *      (numbers in: pupil offset in artboard px, about ±13). The body is the
+ *      Bolt artwork; the eyes and fingertip ring are vectors on top, so he can
+ *      blink and look around. The square pixels (Particles layer) and the hover
+ *      pad under his feet (Pad layer) are separate pieces with their own loops.
  *  - assets/animations/signin.riv:
  *      Artboard "Button", state machine "Button", view model "Button":
  *      label (string), face / faceHover / edge / border / text (colours),
