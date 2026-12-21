@@ -41,12 +41,6 @@ import { cn } from "@/lib/utils";
 
 const TOTAL_LESSONS = WORLDS.reduce((n, w) => n + w.lessons.length, 0);
 
-const CONVERSATION_STARTERS: Record<string, string> = {
-  "tech-town": "What info should stay private online? What makes a strong passphrase?",
-  "spy-hq": "How can you tell when a message or link might be a trick?",
-  "cyber-core": "What would you do if a pop-up or download seemed strange?",
-};
-
 function fmtMinutes(min: number) {
   if (min < 60) return `${min}m`;
   return `${Math.floor(min / 60)}h ${min % 60}m`;
@@ -296,7 +290,7 @@ function KidReport({ kid, today }: { kid: KidProfile; today: string }) {
         <ul className="mt-2 space-y-2">
           {unlockedWorlds.map((w) => (
             <li key={w.id} className="rounded-xl bg-[#eaf7f9] px-3 py-2 text-[14px] font-bold text-[#0e5d68]">
-              {w.icon} "{CONVERSATION_STARTERS[w.id]}"
+              {w.icon} "{w.talkAbout}"
             </li>
           ))}
         </ul>

@@ -6,7 +6,12 @@ import { startLessonClock } from "@/lib/lessonClock";
 import { usePlayer } from "@/contexts/GameContext";
 import { PhoneShell, ChunkyButton, ChatBubble, RichText } from "@/components/cyber/UI";
 import { PassphraseLab } from "@/components/cyber/PassphraseLab";
-import { X, ArrowRight, ArrowLeft } from "lucide-react";
+import { CaesarWheel, BinaryFlipper } from "@/components/cyber/Activities";
+import { VisualView } from "@/components/cyber/Visuals";
+import { X, ArrowRight, ArrowLeft, Microscope, ChevronDown } from "lucide-react";
+
+const KIND_LABEL = { lesson: "Lesson", quiz: "Quiz", review: "🔋 Recharge Station", boss: "👑 Boss Battle" } as const;
+const START_LABEL = { lesson: "Start Quiz 🚀", quiz: "Start Quiz 🚀", review: "Start Recharge 🔋", boss: "Start Boss Battle ⚔️" } as const;
 
 export default function Lesson() {
   const [, navigate] = useLocation();
@@ -15,6 +20,14 @@ export default function Lesson() {
   const lesson = world?.lessons.find((l) => l.id === params?.lessonId);
   const { progress } = usePlayer();
   const [step, setStep] = useState(0);
+  const [deeperOpen, setDeeperOpen] = useState(false);
+  // Start from the first card whenever the route switches to another lesson.
+  const [shownId, setShownId] = useState(lesson?.id);
+  if (shownId !== lesson?.id) {
+    setShownId(lesson?.id);
+    setStep(0);
+    setDeeperOpen(false);
+  }
   const lessonIndex = world?.lessons.findIndex((l) => l.id === lesson?.id) ?? -1;
 
   useEffect(() => {
@@ -22,8 +35,8 @@ export default function Lesson() {
   }, [lesson]);
 
   if (!world || !lesson || !isLessonUnlocked(world, lessonIndex, progress)) return <Redirect to="/learn" />;
-  // Quizzes and boss battles skip the teaching cards.
-  if (lesson.kind !== "lesson") return <Redirect to={`/quiz/${world.id}/${lesson.id}`} />;
+  // Lessons without teaching cards go straight to their questions.
+  if (!lesson.cards.length) return <Redirect to={`/quiz/${world.id}/${lesson.id}`} />;
   const theme = WORLD_THEMES[world.theme];
   const total = lesson.cards.length;
   const card = lesson.cards[step];
@@ -61,6 +74,11 @@ export default function Lesson() {
           >
             {world.icon} {world.name}
           </span>
+          {lesson.kind !== "lesson" && (
+            <span className="ml-1.5 inline-block text-[12px] font-extrabold uppercase tracking-wider rounded-full px-2.5 py-1 bg-[#15294d] text-white">
+              {KIND_LABEL[lesson.kind]}
+            </span>
+          )}
           <h1 className="font-display font-extrabold text-2xl text-[#15294d] mt-2">
             {lesson.title}
           </h1>
@@ -82,13 +100,42 @@ export default function Lesson() {
                   <ChatBubble from={card.chat.from} text={card.chat.text} />
                 </div>
               )}
+              {card.visual && (
+                <div className="mt-4">
+                  <VisualView visual={card.visual} />
+                </div>
+              )}
               {card.activity === "passphrase" && <PassphraseLab />}
+              {card.activity === "caesar" && <CaesarWheel />}
+              {card.activity === "binary" && <BinaryFlipper />}
+              {card.deeper && (
+                <div className="mt-4 rounded-2xl border-2 border-[#d8ccf5] bg-[#f6f2ff]">
+                  <button
+                    onClick={() => setDeeperOpen((o) => !o)}
+                    aria-expanded={deeperOpen}
+                    className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-[14px] font-extrabold text-[#5a2bb0]"
+                  >
+                    <Microscope size={18} /> <span className="flex-1">Go deeper</span>
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8a6cc9]">older agents</span>
+                    <ChevronDown size={18} className={deeperOpen ? "rotate-180 transition-transform" : "transition-transform"} />
+                  </button>
+                  {deeperOpen && (
+                    <p className="px-3 pb-3 text-[14px] leading-relaxed font-semibold text-[#3c3463] animate-rise-in">
+                      <RichText text={card.deeper} />
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="mt-4 flex items-end gap-2">
               <img src={ASSETS.mascotThink} alt="" className="w-16 h-16 animate-float-y" />
               <div className="card-chunky px-3 py-2 text-[13px] font-bold text-[#5b6b85] mb-2">
-                Card {step + 1} of {total}. Read carefully, there's a quiz at the end!
+                {lesson.kind === "boss"
+                  ? "Ready, Agent? This battle mixes questions from the whole world!"
+                  : lesson.kind === "review"
+                    ? `Key fact ${step + 1} of ${total}. Questions from earlier missions are next!`
+                    : `Card ${step + 1} of ${total}. Read carefully, there's a quiz at the end!`}
               </div>
             </div>
           </div>
@@ -97,14 +144,14 @@ export default function Lesson() {
         {/* footer nav */}
         <div className="px-5 py-4 border-t-2 border-[#e4eef0] bg-white flex items-center gap-3">
           {step > 0 ? (
-            <ChunkyButton color="white" onClick={() => setStep((s) => s - 1)}>
+            <ChunkyButton color="white" aria-label="Previous card" onClick={() => { setStep((s) => s - 1); setDeeperOpen(false); }}>
               <ArrowLeft size={18} />
             </ChunkyButton>
           ) : (
             <div className="w-[58px]" />
           )}
           {!last ? (
-            <ChunkyButton color="teal" className="flex-1 py-4" onClick={() => setStep((s) => s + 1)}>
+            <ChunkyButton color="teal" className="flex-1 py-4" onClick={() => { setStep((s) => s + 1); setDeeperOpen(false); }}>
               Next <ArrowRight size={18} />
             </ChunkyButton>
           ) : (
@@ -113,7 +160,7 @@ export default function Lesson() {
               className="flex-1 py-4 text-lg"
               onClick={() => navigate(`/quiz/${world.id}/${lesson.id}`)}
             >
-              Start Quiz 🚀
+              {START_LABEL[lesson.kind]}
             </ChunkyButton>
           )}
         </div>

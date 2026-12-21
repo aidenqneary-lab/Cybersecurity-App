@@ -1,9 +1,26 @@
 import { IMAGE_ASSETS } from "@/lib/imageAssets";
-import { TECH_TOWN_LESSONS } from "@/lib/content/techTown";
+import type { ThemeKey } from "@/lib/content/types";
 
 // CyberShield Academy — central game data + asset URLs.
-// Level 1 (Tech Town) has real content in content/techTown.ts. Spy HQ and Cyber Core
-// still use the PLACEHOLDER lessons generated below.
+// The curriculum (12 worlds) lives in lib/content; see content/worlds.ts.
+
+export type {
+  ChatExample,
+  ChoiceQuestion,
+  Difficulty,
+  InputQuestion,
+  Lesson,
+  LessonCard,
+  MatchQuestion,
+  OrderQuestion,
+  QuizQuestion,
+  SortQuestion,
+  SpotQuestion,
+  ThemeKey,
+  Visual,
+  World,
+} from "@/lib/content/types";
+export { WORLDS, DIFFICULTY } from "@/lib/content/worlds";
 
 export const ASSETS = {
   mascotWave:
@@ -332,9 +349,8 @@ export const CHARACTERS: Character[] = [
   },
 ];
 
-export type ThemeKey = "tech" | "spy" | "cyber";
-
 export interface WorldTheme {
+  /** CSS background-image for the world's banner: a picture or a gradient. */
   bg: string;
   accent: string;
   accentDark: string;
@@ -343,203 +359,24 @@ export interface WorldTheme {
   glow: string;
 }
 
+const art = (url: string) => `url(${url})`;
+const sky = (spot: string, from: string, to: string) =>
+  `radial-gradient(circle at 85% 15%, ${spot}, transparent 45%), radial-gradient(circle at 10% 110%, rgba(255,255,255,0.18), transparent 40%), linear-gradient(135deg, ${from}, ${to})`;
+
 export const WORLD_THEMES: Record<ThemeKey, WorldTheme> = {
-  tech: {
-    bg: ASSETS.bgTech,
-    accent: "#17b8c9",
-    accentDark: "#0e8a98",
-    panel: "from-[#17b8c9] to-[#5fd6e3]",
-    text: "#15294d",
-    glow: "rgba(23,184,201,0.35)",
-  },
-  spy: {
-    bg: ASSETS.bgSpy,
-    accent: "#3aa0d6",
-    accentDark: "#1f5f86",
-    panel: "from-[#15294d] to-[#2a4474]",
-    text: "#eaf7f9",
-    glow: "rgba(58,160,214,0.4)",
-  },
-  cyber: {
-    bg: ASSETS.bgCyber,
-    accent: "#9bd42b",
-    accentDark: "#5f8a14",
-    panel: "from-[#0c1a14] to-[#14351f]",
-    text: "#d8ffb0",
-    glow: "rgba(155,212,43,0.45)",
-  },
+  tech: { bg: art(ASSETS.bgTech), accent: "#17b8c9", accentDark: "#0e8a98", panel: "from-[#17b8c9] to-[#5fd6e3]", text: "#15294d", glow: "rgba(23,184,201,0.35)" },
+  spy: { bg: art(ASSETS.bgSpy), accent: "#3aa0d6", accentDark: "#1f5f86", panel: "from-[#15294d] to-[#2a4474]", text: "#eaf7f9", glow: "rgba(58,160,214,0.4)" },
+  harbor: { bg: sky("rgba(255,214,120,0.75)", "#0d6e8c", "#43c0cf"), accent: "#1aa7b8", accentDark: "#0b6f80", panel: "from-[#0d6e8c] to-[#43c0cf]", text: "#ffffff", glow: "rgba(67,192,207,0.4)" },
+  garage: { bg: sky("rgba(255,170,60,0.7)", "#3b3f52", "#6b5d4a"), accent: "#f08a24", accentDark: "#b15d0d", panel: "from-[#3b3f52] to-[#6b5d4a]", text: "#ffffff", glow: "rgba(240,138,36,0.4)" },
+  mirror: { bg: sky("rgba(255,255,255,0.6)", "#7b4fd6", "#e06fb6"), accent: "#9a5cf6", accentDark: "#6a35c2", panel: "from-[#7b4fd6] to-[#e06fb6]", text: "#ffffff", glow: "rgba(154,92,246,0.4)" },
+  network: { bg: sky("rgba(120,220,255,0.6)", "#0b2a5b", "#1673c9"), accent: "#2f8de4", accentDark: "#165ba3", panel: "from-[#0b2a5b] to-[#1673c9]", text: "#ffffff", glow: "rgba(47,141,228,0.4)" },
+  cipher: { bg: sky("rgba(255,215,90,0.65)", "#3a2a12", "#8a5a1c"), accent: "#d99a1e", accentDark: "#8f620d", panel: "from-[#3a2a12] to-[#8a5a1c]", text: "#fff6dc", glow: "rgba(217,154,30,0.4)" },
+  carnival: { bg: sky("rgba(255,220,90,0.7)", "#b3173c", "#ef6a3a"), accent: "#e8415f", accentDark: "#a3203a", panel: "from-[#b3173c] to-[#ef6a3a]", text: "#ffffff", glow: "rgba(232,65,95,0.4)" },
+  cyber: { bg: art(ASSETS.bgCyber), accent: "#9bd42b", accentDark: "#5f8a14", panel: "from-[#0c1a14] to-[#14351f]", text: "#d8ffb0", glow: "rgba(155,212,43,0.45)" },
+  fortress: { bg: sky("rgba(160,180,210,0.6)", "#1d2433", "#4a5670"), accent: "#6b8bd6", accentDark: "#3e5aa0", panel: "from-[#1d2433] to-[#4a5670]", text: "#e8eeff", glow: "rgba(107,139,214,0.4)" },
+  arena: { bg: sky("rgba(255,80,80,0.55)", "#120a0a", "#4a1414"), accent: "#ef3e3e", accentDark: "#a31f1f", panel: "from-[#120a0a] to-[#4a1414]", text: "#ffe0e0", glow: "rgba(239,62,62,0.45)" },
+  frontier: { bg: sky("rgba(180,140,255,0.7)", "#060b26", "#2a1b6e"), accent: "#7d6bff", accentDark: "#4b3bc4", panel: "from-[#060b26] to-[#2a1b6e]", text: "#ece8ff", glow: "rgba(125,107,255,0.45)" },
 };
-
-/** A short chat message shown as an example, e.g. a message from a stranger. */
-export interface ChatExample {
-  from: string;
-  text: string;
-}
-
-/** Pick one answer. `answer` is the index of the right option (options are shuffled when shown). */
-export interface ChoiceQuestion {
-  type?: "choice";
-  q: string;
-  options: string[];
-  answer: number;
-  explain: string;
-  chat?: ChatExample;
-}
-
-/** Put each item in one of two bins. Correct only if every item is in the right bin. */
-export interface SortQuestion {
-  type: "sort";
-  q: string;
-  bins: [string, string];
-  items: { text: string; bin: 0 | 1; why: string }[];
-  explain: string;
-}
-
-export type QuizQuestion = ChoiceQuestion | SortQuestion;
-
-export interface LessonCard {
-  heading: string;
-  /** Plain text; wrap key words in **double asterisks** to highlight them. */
-  body: string;
-  emoji: string;
-  chat?: ChatExample;
-  /** An interactive mini-activity shown on this card. */
-  activity?: "passphrase";
-}
-
-export interface Lesson {
-  id: string;
-  title: string;
-  topic: string;
-  kind: "lesson" | "quiz" | "boss";
-  xp: number;
-  cards: LessonCard[];
-  quiz: QuizQuestion[];
-}
-
-export interface World {
-  id: string;
-  name: string;
-  tagline: string;
-  theme: ThemeKey;
-  icon: string;
-  /** Boss lesson in an earlier world that must be passed first (none = always open). */
-  unlockAfter?: string;
-  unlockLabel?: string;
-  lessons: Lesson[];
-}
-
-// ---- Placeholder lesson factory ----
-const ph = (heading: string, body: string, emoji: string) => ({ heading, body, emoji });
-
-const samplePlaceholderCards = (topic: string) => [
-  ph(
-    `What is ${topic}?`,
-    `[Placeholder lesson text] This is where the lesson for "${topic}" will go. You can swap this for your own kid-friendly explanation later. For now, imagine Bolt explaining ${topic} in a simple, fun way with a short story and a clear example.`,
-    "📘",
-  ),
-  ph(
-    "Why it matters",
-    `[Placeholder] A couple of sentences on why ${topic} keeps you safe online. Moderate reading length — just enough for a 7–13 year old to follow without getting bored.`,
-    "🛡️",
-  ),
-  ph(
-    "Bolt's Top Tip",
-    `[Placeholder] One memorable rule kids can repeat. Example: "When in doubt, ask a grown-up!" Replace with your real tip for ${topic}.`,
-    "💡",
-  ),
-];
-
-const sampleQuiz = (topic: string): QuizQuestion[] => [
-  {
-    q: `[Placeholder] Quick check: which one is the smart choice about ${topic}?`,
-    options: [
-      "The safe, smart option (correct)",
-      "A tricky-looking wrong option",
-      "Another wrong option",
-      "A silly wrong option",
-    ],
-    answer: 0,
-    explain: `[Placeholder explanation] The first option is correct because it's the safe choice for ${topic}. Replace this with the real reason so kids learn from their mistake.`,
-  },
-  {
-    q: `[Placeholder] True or false — Bolt always double-checks before clicking links about ${topic}?`,
-    options: ["True (correct)", "False"],
-    answer: 0,
-    explain:
-      "[Placeholder] True! Double-checking links helps you avoid traps. Swap in your real explanation here.",
-  },
-  {
-    q: `[Placeholder] What should you do if something about ${topic} feels weird?`,
-    options: [
-      "Keep it secret",
-      "Tell a trusted grown-up (correct)",
-      "Click everything",
-      "Ignore it forever",
-    ],
-    answer: 1,
-    explain:
-      "[Placeholder] Telling a trusted grown-up is always a strong move. Replace with your real guidance.",
-  },
-];
-
-const makeLesson = (
-  id: string,
-  title: string,
-  kind: Lesson["kind"],
-  xp: number,
-  topic: string,
-): Lesson => ({
-  id,
-  title,
-  topic,
-  kind,
-  xp,
-  cards: samplePlaceholderCards(topic),
-  quiz: sampleQuiz(topic),
-});
-
-export const WORLDS: World[] = [
-  {
-    id: "tech-town",
-    name: "Tech Town",
-    tagline: "Guard your secrets and share with care.",
-    theme: "tech",
-    icon: "🏙️",
-    lessons: TECH_TOWN_LESSONS,
-  },
-  {
-    id: "spy-hq",
-    name: "Spy Agency HQ",
-    tagline: "Become a secret agent and spot the tricks.",
-    theme: "spy",
-    icon: "🕵️",
-    unlockAfter: "t5",
-    unlockLabel: "Beat the Tech Town boss to unlock",
-    lessons: [
-      makeLesson("s1", "Spot the Phish", "lesson", 15, "Phishing Scams"),
-      makeLesson("s2", "Phishing Mission", "quiz", 20, "Phishing Scams"),
-      makeLesson("s3", "Secret Messages", "lesson", 15, "Encryption Basics"),
-      makeLesson("s4", "Trust No Stranger", "lesson", 15, "Online Strangers"),
-      makeLesson("s5", "HQ Boss: The Imposter", "boss", 40, "Spotting Scams"),
-    ],
-  },
-  {
-    id: "cyber-core",
-    name: "Cyber Core",
-    tagline: "Enter the hacker grid. For top agents only!",
-    theme: "cyber",
-    icon: "💾",
-    unlockAfter: "s5",
-    unlockLabel: "Beat the Spy HQ boss to unlock",
-    lessons: [
-      makeLesson("c1", "Malware Monsters", "lesson", 20, "Malware & Viruses"),
-      makeLesson("c2", "Firewall Defense", "quiz", 25, "Firewalls"),
-      makeLesson("c3", "Hacker Tricks", "lesson", 20, "Social Engineering"),
-      makeLesson("c4", "Core Boss: System Breach", "boss", 50, "Cyber Defense"),
-    ],
-  },
-];
 
 export interface Badge {
   id: string;
@@ -557,9 +394,19 @@ export const BADGES: Badge[] = [
   { id: "b4", name: "Streak Star", desc: "Reach a 3-day streak", icon: "🔥" },
   { id: "b5", name: "Quiz Whiz", desc: "Ace a quiz with no mistakes", icon: "🧠" },
   { id: "b6", name: "Agent Rank", desc: "Unlock Spy Agency HQ", icon: "🕵️" },
-  { id: "b7", name: "Code Breaker", desc: "Pass the Secret Messages lesson", icon: "🔐" },
+  { id: "b7", name: "Code Breaker", desc: "Pass the Secret Codes lesson", icon: "🔐" },
   { id: "b8", name: "Cyber Hero", desc: "Unlock Cyber Core", icon: "🦸" },
   { id: "b9", name: "Collector", desc: "Find all 4 collectibles", icon: "💎" },
+  { id: "b10", name: "Upstander", desc: "Beat the Friendship Harbor boss", icon: "⚓" },
+  { id: "b11", name: "Gadget Guru", desc: "Beat the Gadget Garage boss", icon: "🔧" },
+  { id: "b12", name: "Truth Seeker", desc: "Beat the Mirror Maze boss", icon: "🪞" },
+  { id: "b13", name: "Net Navigator", desc: "Beat the Network City boss", icon: "🌐" },
+  { id: "b14", name: "Trick Buster", desc: "Beat the Trickster's Carnival boss", icon: "🎪" },
+  { id: "b15", name: "Code Guardian", desc: "Beat the Code Fortress boss", icon: "🧱" },
+  { id: "b16", name: "Flag Capturer", desc: "Beat the Hacker Arena boss", icon: "🚩" },
+  { id: "b17", name: "Cyber Legend", desc: "Beat the Grand Finale", icon: "🏆" },
+  { id: "b18", name: "Fast Tracker", desc: "Pass a skip test", icon: "⚡" },
+  { id: "b19", name: "Recharged", desc: "Finish 3 Recharge Stations", icon: "🔋" },
 ];
 
 export interface Achievement {
@@ -595,11 +442,11 @@ export const COLLECTIBLES: Collectible[] = [
 export const BOSS_COLLECTIBLES: Record<string, string> = {
   t5: "col1",
   s5: "col3",
-  c4: "col4",
+  cb: "col4",
 };
 
 /** Lessons whose correct answers count toward phishing goals. */
-export const PHISHING_LESSONS = ["s1", "s2", "s5"];
+export const PHISHING_LESSONS = ["s1", "s2", "s3", "s4", "s6", "s5", "k2", "k3"];
 
 /** Short, general online-safety tips shown one per day on Home. */
 export const DAILY_TIPS: string[] = [
@@ -613,6 +460,14 @@ export const DAILY_TIPS: string[] = [
   "Updates fix security holes, so say yes when your device asks to update (with a grown-up's OK).",
   "Be kind online. If you wouldn't say it face to face, don't type it.",
   "Pictures can show more than you think, like your school logo or street sign.",
+  "Read a link before you trust it: the real owner is the part just before the first single slash.",
+  "A padlock means the connection is private, not that the website is honest.",
+  "Make a family safe word, so nobody can fake a call from someone you love.",
+  "Never approve a login request you didn't start, even if your phone keeps buzzing.",
+  "Back up the things you love: 3 copies, 2 kinds of storage, 1 somewhere else.",
+  "AI chatbots can be confidently wrong. Double-check facts that matter.",
+  "Seeing something mean online? Be an upstander: don't share it, report it, check on the person.",
+  "Only hack with permission. That's what makes a hacker a hero.",
 ];
 
 export function levelFromXp(xp: number) {

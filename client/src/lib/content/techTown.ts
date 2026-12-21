@@ -17,7 +17,7 @@
  * concrete examples, key words in **bold**, every answer explains *why*, and no
  * scare tactics. See docs/curriculum.md for the research behind these choices.
  */
-import type { Lesson } from "../gameData";
+import type { Lesson } from "./types";
 
 export const TECH_TOWN_LESSONS: Lesson[] = [
   {
@@ -36,6 +36,11 @@ export const TECH_TOWN_LESSONS: Lesson[] = [
         emoji: "🔒",
         heading: "Keep these private",
         body: "Your **full name**, **home address**, **school**, **phone number**, **birthday** and **passwords** stay secret online. Photos can give them away too, like a street sign or a school logo!",
+        visual: {
+          kind: "compare",
+          left: { title: "Keep private", tone: "bad", items: ["Full name", "Home address", "School", "Phone number", "Birthday", "Passwords"] },
+          right: { title: "OK to share", tone: "good", items: ["Favorite color", "A game you love", "Your agent name", "Your art"] },
+        },
       },
       {
         emoji: "😄",
@@ -129,6 +134,117 @@ export const TECH_TOWN_LESSONS: Lesson[] = [
     ],
   },
   {
+    id: "t6",
+    title: "Footprint Tracks",
+    topic: "Digital footprint",
+    kind: "lesson",
+    xp: 15,
+    cards: [
+      {
+        emoji: "👣",
+        heading: "You leave tracks online",
+        body: "Every post, comment, like and photo leaves a **digital footprint**: a trail that shows where you've been online. Lots of it is saved for a very long time.",
+      },
+      {
+        emoji: "📸",
+        heading: "Screenshots are forever",
+        body: "Even if you **delete** something, someone may already have a **screenshot** or a copy. Disappearing messages can be saved too. Once it's out, you can't fully take it back.",
+      },
+      {
+        emoji: "🪧",
+        heading: "The billboard test",
+        body: "Before you post, ask: **Would I be OK if this was on a giant billboard** for my family, teachers and future friends to see? If not, don't post it.",
+        visual: {
+          kind: "post",
+          author: "you_the_agent",
+          text: "Just built the BEST sandcastle at the beach!! 🏰",
+          image: "🏖️",
+          stats: "❤️ 12   💬 3",
+        },
+      },
+      {
+        emoji: "🌟",
+        heading: "Make good tracks",
+        body: "Your footprint can be **awesome**: art you're proud of, kind comments, cool projects. Share things that show the best version of you, and keep private info out of it.",
+        deeper:
+          "Colleges, clubs and employers sometimes search people's names online. Apps also collect data you don't see, like your location, what you tap and how long you watch. Checking privacy settings with a grown-up shrinks that hidden part of your footprint too.",
+      },
+    ],
+    quiz: [
+      {
+        q: "You delete a silly post after 5 minutes. Is it gone forever?",
+        options: [
+          "Not for sure: someone could have screenshotted or saved it",
+          "Yes, deleting erases it from everywhere",
+          "Yes, if fewer than 10 people saw it",
+          "Only if you also restart your device",
+        ],
+        answer: 0,
+        explain: "Copies and screenshots can live on. That's why we think before we post, not after.",
+      },
+      {
+        q: "Which post passes the billboard test?",
+        options: [
+          "A photo of a drawing you made",
+          "A mean joke about a classmate",
+          "Your report card with your full name",
+          "A photo of your house with the number showing",
+        ],
+        answer: 0,
+        explain: "Your art is safe and shows the best of you. Mean jokes hurt people, and the others give away private info.",
+      },
+      {
+        type: "sort",
+        q: "Good tracks or bad tracks?",
+        bins: ["Good tracks", "Bad tracks"],
+        items: [
+          { text: "A kind comment on a friend's video", bin: 0, why: "Kindness makes a great footprint." },
+          { text: "A video of your science project", bin: 0, why: "Something you're proud of, with no private info." },
+          { text: "Sharing a photo of a friend without asking", bin: 1, why: "Always ask before posting someone else." },
+          { text: "Posting where you are right now", bin: 1, why: "Your live location is private info." },
+        ],
+        explain: "Share things that are kind and safe, and leave out private info and other people's photos.",
+      },
+    ],
+  },
+  {
+    id: "tr",
+    title: "Recharge Station",
+    topic: "Tech Town review",
+    kind: "review",
+    xp: 20,
+    cards: [
+      {
+        emoji: "🔋",
+        heading: "Time to recharge!",
+        body: "Agents remember more when they **practise remembering**. Flip through these key facts, then answer questions from your earlier missions.",
+      },
+      {
+        emoji: "🔒",
+        heading: "Key fact: private info",
+        body: "**Full name, address, school, phone, birthday, passwords** stay private. Favorite things and your agent name are OK.",
+      },
+      {
+        emoji: "🛑",
+        heading: "Key fact: pause, think, tell",
+        body: "If anyone asks for private info, **pause**, **think** about who's asking, and **tell** a trusted grown-up.",
+      },
+      {
+        emoji: "👣",
+        heading: "Key fact: footprints",
+        body: "Posts can last **forever**. Use the **billboard test** and ask before sharing photos of other people.",
+      },
+    ],
+    quiz: [
+      {
+        q: "Quick! What are the three steps when someone asks for private info?",
+        options: ["Pause, think, tell", "Reply, share, forget", "Click, scroll, post", "Hide, delete, ignore"],
+        answer: 0,
+        explain: "Pause, think, tell. It works for strangers, games, websites and pop-ups.",
+      },
+    ],
+  },
+  {
     id: "t3",
     title: "Password Power",
     topic: "Strong passwords",
@@ -149,6 +265,18 @@ export const TECH_TOWN_LESSONS: Lesson[] = [
         emoji: "🙅",
         heading: "Easy to guess is easy to crack",
         body: "Skip your **name**, **birthday**, **pet's name**, or **123456**. People can guess those, and computers can try millions of guesses super fast.",
+        visual: {
+          kind: "meter",
+          title: "How long a computer needs to guess it",
+          rows: [
+            { label: "123456", value: 2, note: "Instantly" },
+            { label: "Max2016", value: 8, note: "Seconds" },
+            { label: "TacoRocket", value: 45, note: "Years" },
+            { label: "TacoRocketPuddleZebra", value: 100, note: "Way longer than forever" },
+          ],
+        },
+        deeper:
+          "Attackers don't guess one by one by hand. Software tries lists of leaked passwords and every common pattern, billions of guesses a second on stolen password files. Each extra random word multiplies the work, which is why length beats swapping an 'a' for an '@'. (Times are rough examples.)",
       },
       {
         emoji: "🤫",
@@ -214,6 +342,15 @@ export const TECH_TOWN_LESSONS: Lesson[] = [
         emoji: "📲",
         heading: "Extra lock: two-step login",
         body: "Some accounts can ask for a **second step**, like a code sent to a grown-up's phone. Even if someone learns the password, they still can't get in. Ask a grown-up to turn it on.",
+        visual: {
+          kind: "flow",
+          steps: [
+            { icon: "🔑", label: "Password" },
+            { icon: "📲", label: "Code or tap" },
+            { icon: "✅", label: "You're in!" },
+          ],
+          caption: "Two locks on one door",
+        },
       },
     ],
     quiz: [
@@ -253,7 +390,13 @@ export const TECH_TOWN_LESSONS: Lesson[] = [
     topic: "Tech Town review",
     kind: "boss",
     xp: 40,
-    cards: [],
+    cards: [
+      {
+        emoji: "🦹",
+        heading: "Snoop the Data Gobbler is here!",
+        body: "Snoop wants to gobble up Tech Town's secrets: names, addresses and passwords. Use everything you've learned to keep the **vault locked**. Get most answers right to win!",
+      },
+    ],
     // Boss battles use these questions plus a mix from earlier Tech Town lessons.
     quiz: [
       {

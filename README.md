@@ -2,7 +2,7 @@
 
 A static React + TypeScript cybersecurity learning app for children aged 7–13. It includes lessons, quizzes, sorting activities, a passphrase builder, boss battles, a review mode, missions, a character shop, parent and teacher dashboards, and ten weekly Shield Leagues.
 
-**Content status:** Level 1 (Tech Town) has real, research-based lessons; see [docs/curriculum.md](docs/curriculum.md). Spy Agency HQ and Cyber Core are still placeholders. To run a test session, see [docs/TESTING.md](docs/TESTING.md).
+**Content status:** all 12 worlds (91 lessons, from Rookie at age 7 to Master for teens and adults) have research-based lessons, a Recharge Station and a boss; anyone can test out to jump ahead. See [docs/curriculum.md](docs/curriculum.md). To run a test session, see [docs/TESTING.md](docs/TESTING.md).
 
 ## How it works
 

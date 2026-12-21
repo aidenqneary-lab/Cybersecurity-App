@@ -16,7 +16,7 @@ import { BUILD_LABEL } from "@/lib/version";
 import { GOOGLE_SIMULATED, GoogleSignInError, preloadGoogle, signInWithGoogle } from "@/lib/googleAuth";
 import type { GoogleAccount } from "@/lib/storage";
 import { useGame } from "@/contexts/GameContext";
-import { RiveButton, SignInHero } from "./SignInRive";
+import { DetectiveHero, RiveButton, SignInHero } from "./SignInRive";
 
 /** Who the app is being set up for. Only "personal" (Skip) can be picked so far. */
 export type SetupPath = "personal" | "student" | "parent" | "teacher";
@@ -180,7 +180,7 @@ function WhoStep({ onPick }: { onPick: (path: SetupPath) => void }) {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="flex items-center gap-3 md:gap-5">
-        <SignInHero className="w-[120px] md:w-[160px] aspect-square shrink-0" />
+        <DetectiveHero className="w-[120px] md:w-[160px] aspect-square shrink-0" />
         <div className="relative rounded-2xl border-2 border-[#dce7ea] bg-white px-4 py-3 md:px-5 md:py-4 shadow-[0_2px_0_#dce7ea]">
           {/* Speech bubble tail, pointing at the hero. */}
           <span

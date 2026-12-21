@@ -14,6 +14,7 @@ import Home from "./pages/Home";
 import Learn from "./pages/Learn";
 import Lesson from "./pages/Lesson";
 import Quiz from "./pages/Quiz";
+import SkipTest from "./pages/SkipTest";
 import Review from "./pages/Review";
 import Missions from "./pages/Missions";
 import Badges from "./pages/Badges";
@@ -47,6 +48,7 @@ function Router() {
       <Route path="/learn/:worldId">{() => <KidRoute component={Learn} />}</Route>
       <Route path="/lesson/:worldId/:lessonId">{() => <KidRoute component={Lesson} />}</Route>
       <Route path="/quiz/:worldId/:lessonId">{() => <KidRoute component={Quiz} />}</Route>
+      <Route path="/skip/:worldId">{() => <KidRoute component={SkipTest} />}</Route>
       <Route path="/review">{() => <KidRoute component={Review} />}</Route>
       <Route path="/missions">{() => <KidRoute component={Missions} />}</Route>
       <Route path="/badges">{() => <KidRoute component={Badges} />}</Route>

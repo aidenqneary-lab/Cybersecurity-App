@@ -8,9 +8,9 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
-import { BADGES, CHARACTERS, COLLECTIBLES, FEATURED_POOL, LEAGUES, levelFromXp, type Lesson } from "@/lib/gameData";
+import { BADGES, CHARACTERS, COLLECTIBLES, FEATURED_POOL, LEAGUES, levelFromXp, type Lesson, type World } from "@/lib/gameData";
 import * as rules from "@/lib/gameRules";
-import type { AnswerResult, FeedbackRating, KidProgress, LessonOutcome } from "@/lib/gameRules";
+import type { AnswerResult, FeedbackRating, KidProgress, LessonOutcome, SkipOutcome } from "@/lib/gameRules";
 import {
   clearAllData,
   hashPin,
@@ -54,6 +54,7 @@ interface GameState {
   // gameplay for the active kid
   finishLesson: (lesson: Lesson, answers: AnswerResult[], seconds: number) => LessonOutcome;
   finishReview: (answers: AnswerResult[], seconds: number) => { xp: number; fixed: number };
+  finishSkip: (world: World, answers: AnswerResult[], total: number, seconds: number) => SkipOutcome;
   claimMission: (id: string) => boolean;
   rateLesson: (lessonId: string, rating: FeedbackRating) => void;
   unlockCharacter: (id: string) => { ok: boolean; reason?: string };
@@ -292,6 +293,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
     [updateKid],
   );
 
+  const finishSkip = useCallback(
+    (world: World, answers: AnswerResult[], total: number, seconds: number) => {
+      const r = updateKid((p, day) => rules.applySkipResult(p, { world, answers, total, seconds, today: day }));
+      if (!r) throw new Error("No active profile");
+      announce(r.outcome.newBadges);
+      for (const c of r.outcome.collectibles) announce([], c);
+      return r.outcome;
+    },
+    [updateKid],
+  );
+
   const claimMission = useCallback(
     (id: string) => {
       const r = updateKid((p, day) => rules.claimMission(p, id, day));
@@ -364,6 +376,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         deleteAllData,
         finishLesson,
         finishReview,
+        finishSkip,
         claimMission,
         rateLesson,
         unlockCharacter,
