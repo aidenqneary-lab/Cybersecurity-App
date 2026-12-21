@@ -33,7 +33,7 @@ import signinUrl from "../../../../assets/animations/signin.riv?url";
 import mascotUrl from "../../../../assets/animations/mascot.riv?url";
 import detectiveUrl from "../../../../assets/animations/detective.riv?url";
 
-function useRive(
+export function useRive(
   src: string,
   canvas: React.RefObject<HTMLCanvasElement | null>,
   artboard: string,
