@@ -1,18 +1,13 @@
 import { useState } from "react";
 import { Redirect, useLocation, useRoute } from "wouter";
 import { ASSETS, COLLECTIBLES, WORLDS } from "@/lib/gameData";
-import { isLessonUnlocked, prepareQuiz, type FeedbackRating, type LessonOutcome } from "@/lib/gameRules";
+import { isLessonUnlocked, prepareQuiz, type LessonOutcome } from "@/lib/gameRules";
 import { lessonSeconds } from "@/lib/lessonClock";
 import { PhoneShell, ChunkyButton, Confetti } from "@/components/cyber/UI";
+import { CelebrateHero } from "@/components/cyber/CelebrateHero";
 import { QuizRunner } from "@/components/cyber/QuizRunner";
 import { usePlayer } from "@/contexts/GameContext";
 import type { World, Lesson } from "@/lib/gameData";
-
-const RATINGS: { id: FeedbackRating; emoji: string; label: string }[] = [
-  { id: "fun", emoji: "😀", label: "Fun" },
-  { id: "ok", emoji: "😐", label: "OK" },
-  { id: "confusing", emoji: "😕", label: "Confusing" },
-];
 
 export default function Quiz() {
   const [, params] = useRoute("/quiz/:worldId/:lessonId");
@@ -29,8 +24,7 @@ export default function Quiz() {
 
 function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson; onRetry: () => void }) {
   const [, navigate] = useLocation();
-  const { finishLesson, rateLesson } = usePlayer();
-  const [rating, setRating] = useState<FeedbackRating | null>(null);
+  const { finishLesson } = usePlayer();
   const [questions] = useState(() => prepareQuiz(world, lesson));
   const [startedAt] = useState(() => Date.now());
   const [outcome, setOutcome] = useState<LessonOutcome | null>(null);
@@ -61,8 +55,12 @@ function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson;
         }}
       />
       {passed && !practice && <Confetti />}
-      <div className="relative h-full flex flex-col items-center justify-center px-8 text-center text-white overflow-y-auto app-scroll">
-        <img src={passed ? ASSETS.mascotCheer : ASSETS.mascotSad} alt="" className="w-36 h-36 animate-pop-in" />
+      <div className="relative h-full flex flex-col items-center [justify-content:safe_center] px-8 pt-4 text-center text-white overflow-y-auto app-scroll">
+        {passed ? (
+          <CelebrateHero className="h-[min(18rem,32dvh)] aspect-square shrink-0 animate-pop-in" />
+        ) : (
+          <img src={ASSETS.mascotSad} alt="" className="w-36 h-36 animate-pop-in" />
+        )}
         <h1 className="font-display font-extrabold text-3xl mt-2">
           {!passed ? "So close, Agent!" : practice ? "Practice complete!" : perfect ? "Flawless Mission! 🎉" : "Mission Complete! 🎉"}
         </h1>
@@ -110,29 +108,6 @@ function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson;
             so you can practise later.
           </p>
         )}
-
-        <div className="mt-6 w-full max-w-xs rounded-2xl bg-white/15 px-3 py-3">
-          <p className="text-[14px] font-extrabold">{rating ? "Thanks for telling us! 💬" : "How was this lesson?"}</p>
-          <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Rate this lesson">
-            {RATINGS.map((r) => (
-              <button
-                key={r.id}
-                role="radio"
-                aria-checked={rating === r.id}
-                onClick={() => {
-                  setRating(r.id);
-                  rateLesson(lesson.id, r.id);
-                }}
-                className={`rounded-xl py-2 text-[13px] font-extrabold transition-colors ${
-                  rating === r.id ? "bg-white text-[#15294d]" : "bg-white/10 text-white"
-                }`}
-              >
-                <span className="block text-2xl leading-none mb-1">{r.emoji}</span>
-                {r.label}
-              </button>
-            ))}
-          </div>
-        </div>
 
         <div className="mt-6 w-full max-w-xs space-y-3 pb-6">
           {!passed && (
