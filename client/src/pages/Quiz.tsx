@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Redirect, useLocation, useRoute } from "wouter";
-import { ASSETS, COLLECTIBLES, WORLDS } from "@/lib/gameData";
+import { COLLECTIBLES, WORLDS } from "@/lib/gameData";
 import { isLessonUnlocked, prepareQuiz, type LessonOutcome } from "@/lib/gameRules";
 import { lessonSeconds } from "@/lib/lessonClock";
 import { PhoneShell, ChunkyButton } from "@/components/cyber/UI";
 import { LessonRewards } from "@/components/cyber/LessonRewards";
-import { CelebrateHero } from "@/components/cyber/CelebrateHero";
+import { CelebrateHero, SadHero } from "@/components/cyber/CelebrateHero";
 import { QuizRunner } from "@/components/cyber/QuizRunner";
 import { usePlayer } from "@/contexts/GameContext";
 import type { World, Lesson } from "@/lib/gameData";
@@ -45,7 +45,6 @@ function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson;
 
   const { passed, perfect, practice, correct, total, xp, keys } = outcome;
   const collectible = COLLECTIBLES.find((c) => c.id === outcome.collectible);
-  const missed = total - correct;
 
   return (
     <PhoneShell>
@@ -68,24 +67,13 @@ function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson;
           passed ? (
             <CelebrateHero className="h-[min(18rem,32dvh)] aspect-square -mb-2" />
           ) : (
-            <img src={ASSETS.mascotSad} alt="" className="w-36 h-36 animate-pop-in" />
+            <SadHero className="h-[min(17rem,30dvh)] aspect-[1000/1080] mb-2" />
           )
         }
         header={
-          <>
-            <h1 className="results-title font-display font-extrabold">
-              {!passed ? "So close, Agent!" : practice ? "Practice complete!" : perfect ? "Flawless mission!" : "Mission complete!"}
-            </h1>
-            <p className="mt-1.5 max-w-[19rem] text-[17px] leading-snug font-semibold text-white/90 text-balance">
-              {!passed
-                ? `You need ${outcome.passMark} of ${total} right to pass. Give it another go!`
-                : practice
-                  ? "You already collected this lesson's full reward."
-                  : perfect
-                    ? "You got every answer right."
-                    : "Great job, keep training!"}
-            </p>
-          </>
+          <h1 className="results-title font-display font-extrabold">
+            {!passed ? "So close, Agent!" : practice ? "Practice complete!" : perfect ? "Flawless mission!" : "Mission complete!"}
+          </h1>
         }
       >
         {collectible && (
@@ -99,12 +87,15 @@ function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson;
           </div>
         )}
 
-        {missed > 0 && (
-          <p className="mt-4 max-w-[19rem] text-[15px] leading-snug font-semibold text-white/85 text-balance">
-            {missed === 1 ? "The question you missed is" : `The ${missed} questions you missed are`} saved in Review
-            so you can practise later.
-          </p>
-        )}
+        <p className="mt-5 max-w-[19rem] text-[17px] leading-snug font-semibold text-white/90 text-balance">
+          {!passed
+            ? `You need ${outcome.passMark} of ${total} right to pass. Give it another go!`
+            : practice
+              ? "You already collected this lesson's full reward."
+              : perfect
+                ? "You got every answer right."
+                : "Great job, keep training!"}
+        </p>
 
         <div className="mt-6 w-full max-w-xs space-y-3 pb-6">
           {!passed && (
