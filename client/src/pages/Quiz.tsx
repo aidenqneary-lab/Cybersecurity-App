@@ -3,7 +3,8 @@ import { Redirect, useLocation, useRoute } from "wouter";
 import { ASSETS, COLLECTIBLES, WORLDS } from "@/lib/gameData";
 import { isLessonUnlocked, prepareQuiz, type LessonOutcome } from "@/lib/gameRules";
 import { lessonSeconds } from "@/lib/lessonClock";
-import { PhoneShell, ChunkyButton, Confetti } from "@/components/cyber/UI";
+import { PhoneShell, ChunkyButton } from "@/components/cyber/UI";
+import { LessonRewards } from "@/components/cyber/LessonRewards";
 import { CelebrateHero } from "@/components/cyber/CelebrateHero";
 import { QuizRunner } from "@/components/cyber/QuizRunner";
 import { usePlayer } from "@/contexts/GameContext";
@@ -24,7 +25,7 @@ export default function Quiz() {
 
 function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson; onRetry: () => void }) {
   const [, navigate] = useLocation();
-  const { finishLesson } = usePlayer();
+  const { finishLesson, progress } = usePlayer();
   const [questions] = useState(() => prepareQuiz(world, lesson));
   const [startedAt] = useState(() => Date.now());
   const [outcome, setOutcome] = useState<LessonOutcome | null>(null);
@@ -54,43 +55,37 @@ function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson;
           background: passed ? "linear-gradient(160deg,#17b8c9,#0e8a98)" : "linear-gradient(160deg,#2a4474,#15294d)",
         }}
       />
-      {passed && !practice && <Confetti />}
-      <div className="relative h-full flex flex-col items-center [justify-content:safe_center] px-8 pt-4 text-center text-white overflow-y-auto app-scroll">
-        {passed ? (
-          <CelebrateHero className="h-[min(18rem,32dvh)] aspect-square shrink-0 animate-pop-in" />
-        ) : (
-          <img src={ASSETS.mascotSad} alt="" className="w-36 h-36 animate-pop-in" />
-        )}
-        <h1 className="font-display font-extrabold text-3xl mt-2">
-          {!passed ? "So close, Agent!" : practice ? "Practice complete!" : perfect ? "Flawless Mission! 🎉" : "Mission Complete! 🎉"}
-        </h1>
-        <p className="font-bold text-white/85 mt-1 text-[15px]">
-          {!passed
-            ? `You need ${outcome.passMark} of ${total} right to pass. Give it another go!`
-            : practice
-              ? "Great practice! You already collected this lesson's full reward."
-              : perfect
-                ? "Perfect score, no mistakes!"
-                : "Great job, keep training!"}
-        </p>
-
-        <div className="mt-6 grid grid-cols-3 gap-3 w-full max-w-xs">
-          <div className="bg-white/15 rounded-2xl py-3">
-            <p className="text-2xl font-display font-extrabold">+{xp}</p>
-            <p className="text-[13px] font-bold text-white/80">XP</p>
-          </div>
-          <div className="bg-white/15 rounded-2xl py-3">
-            <p className="text-2xl font-display font-extrabold">
-              {correct}/{total}
+      <LessonRewards
+        passed={passed}
+        perfect={perfect}
+        correct={correct}
+        total={total}
+        xp={xp}
+        keys={keys}
+        totalXp={progress.xp}
+        totalKeys={progress.keys}
+        header={
+          <>
+            {passed ? (
+              <CelebrateHero className="h-[min(16rem,27dvh)] aspect-square shrink-0 animate-pop-in" />
+            ) : (
+              <img src={ASSETS.mascotSad} alt="" className="w-36 h-36 animate-pop-in" />
+            )}
+            <h1 className="font-display font-extrabold text-3xl mt-2">
+              {!passed ? "So close, Agent!" : practice ? "Practice complete!" : perfect ? "Flawless Mission! 🎉" : "Mission Complete! 🎉"}
+            </h1>
+            <p className="font-bold text-white/85 mt-1 text-[15px]">
+              {!passed
+                ? `You need ${outcome.passMark} of ${total} right to pass. Give it another go!`
+                : practice
+                  ? "Great practice! You already collected this lesson's full reward."
+                  : perfect
+                    ? "Perfect score, no mistakes!"
+                    : "Great job, keep training!"}
             </p>
-            <p className="text-[13px] font-bold text-white/80">Correct</p>
-          </div>
-          <div className="bg-white/15 rounded-2xl py-3">
-            <p className="text-2xl font-display font-extrabold">+{keys}</p>
-            <p className="text-[13px] font-bold text-white/80">🔑 Keys</p>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         {collectible && (
           <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 animate-pop-in">
             <img src={collectible.img} alt="" className="w-12 h-12" />
@@ -128,7 +123,7 @@ function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson;
             </ChunkyButton>
           )}
         </div>
-      </div>
+      </LessonRewards>
     </PhoneShell>
   );
 }
