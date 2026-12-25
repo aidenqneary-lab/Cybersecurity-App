@@ -7,7 +7,10 @@
  *  - XP / Check / Keys: a stat card. value (string), pop (icon and number
  *    bounce in), done (glow when the count lands), send (the icon hops as its
  *    reward flies off), calm (bool: reduced motion: straight to the final pose).
- *    Check also has perfect (gold burst and a PERFECT! ribbon).
+ *    Check also has perfect (a gold burst that clears away again).
+ *  - Backdrop: the glow, light rays, dust and slow confetti behind Bolt, on a
+ *    seamless 8s loop. calm (bool) holds it still. The page centres the
+ *    artboard point (400, 470) on him.
  *  - Level: the level bar. level, label (strings), fill (number: how many px
  *    of the bar are filled, 0 to 680), gain (glow while XP lands), up (badge pops).
  *  - KeyPill: the key counter from the home screen. value (string), bump (hops
@@ -22,7 +25,7 @@ import { levelFromXp } from "@/lib/gameData";
 import { prefersReducedMotion } from "@/lib/rive";
 import rewardsUrl from "../../../../assets/animations/rewards.riv?url";
 
-type Scene = "XP" | "Check" | "Keys" | "Level" | "KeyPill" | "FlyXP" | "FlyKeys" | "LevelUp" | "Confetti";
+type Scene = "XP" | "Check" | "Keys" | "Level" | "KeyPill" | "FlyXP" | "FlyKeys" | "LevelUp" | "Confetti" | "Backdrop";
 
 const BAR_WIDTH = 680;
 /** When the flying rewards land, in ms after "go" (they match the Rive timelines). */
@@ -81,7 +84,9 @@ export interface LessonRewardsProps {
   /** The player's totals after those were added. */
   totalXp: number;
   totalKeys: number;
-  /** The rest of the page, shown between the bar and the buttons. */
+  /** The mascot, shown in front of the glow. */
+  hero: React.ReactNode;
+  /** Title and message, between the mascot and the cards. */
   header: React.ReactNode;
   children: React.ReactNode;
 }
@@ -90,6 +95,8 @@ export function LessonRewards(props: LessonRewardsProps) {
   // The totals can change while the page is open; the animation replays none of that.
   const [r] = useState(props);
   const root = useRef<HTMLDivElement>(null);
+  const hero = useRef<HTMLDivElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const canvases = useRef<Partial<Record<Scene, HTMLCanvasElement | null>>>({});
   const ref = (name: Scene) => (el: HTMLCanvasElement | null) => {
@@ -220,23 +227,37 @@ export function LessonRewards(props: LessonRewardsProps) {
       }
     };
 
+    /** Keeps the glow behind the mascot, wherever the layout puts him. */
+    const placeBackdrop = () => {
+      const box = hero.current?.getBoundingClientRect();
+      const page = root.current?.getBoundingClientRect();
+      if (!box || !page || !backdrop.current) return;
+      backdrop.current.style.top = `${box.top + box.height / 2 - page.top}px`;
+    };
+
     const showFinal = () => {
       showXp(r.xp);
       showCorrect(r.correct);
       showKeys(r.keys);
       showKeyTotal(r.totalKeys);
       showLevel(r.totalXp);
-      for (const scene of ["XP", "Check", "Keys"] as const) {
+      for (const scene of ["XP", "Check", "Keys", "Backdrop"] as const) {
         const still = vms[scene]?.boolean("calm");
         if (still) still.value = true;
-        fire(scene, "pop");
+        if (scene !== "Backdrop") fire(scene, "pop");
       }
-      if (r.perfect) fire("Check", "perfect");
     };
 
     aim("FlyXP");
     aim("FlyKeys");
-    const observer = new ResizeObserver(() => opened.forEach((rive) => rive.resizeDrawingSurfaceToCanvas()));
+    placeBackdrop();
+    const observer = new ResizeObserver(() => {
+      placeBackdrop();
+      opened.forEach((rive) => rive.resizeDrawingSurfaceToCanvas());
+    });
+    if (root.current) observer.observe(root.current);
+    const scroller = hero.current?.parentElement;
+    scroller?.addEventListener("scroll", placeBackdrop, { passive: true });
 
     (async () => {
       const file = await loadRewards();
@@ -269,6 +290,7 @@ export function LessonRewards(props: LessonRewardsProps) {
     return () => {
       stopped = true;
       observer.disconnect();
+      scroller?.removeEventListener("scroll", placeBackdrop);
       opened.forEach((rive) => rive.cleanup());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -276,7 +298,7 @@ export function LessonRewards(props: LessonRewardsProps) {
 
   const cards = [
     ["XP", "XP", `+${r.xp}`],
-    ["Check", "Correct", `${r.correct}/${r.total}`],
+    ["Check", r.perfect ? "Perfect" : "Correct", `${r.correct}/${r.total}`],
     ["Keys", "Keys", `+${r.keys}`],
   ] as const;
 
@@ -288,25 +310,34 @@ export function LessonRewards(props: LessonRewardsProps) {
         {after.need} XP, and have {r.totalKeys} Cyber Keys.
       </p>
 
+      {r.passed && (
+        <div ref={backdrop} className="absolute left-1/2 pointer-events-none" aria-hidden="true">
+          <canvas ref={ref("Backdrop")} className="block w-[33rem] max-w-none aspect-[800/1000] -translate-x-1/2 -translate-y-[47%]" />
+        </div>
+      )}
+
       <div
-        className={`shrink-0 flex items-center justify-between gap-1 px-3 pt-3 transition-opacity duration-300 ${status === "ready" ? "" : "opacity-0"}`}
+        className={`relative shrink-0 flex items-center justify-between gap-1 px-3 pt-3 transition-opacity duration-300 ${status === "ready" ? "" : "opacity-0"}`}
         aria-hidden="true"
       >
         <canvas ref={ref("Level")} className="block min-w-0 flex-1 max-w-[19rem] aspect-[900/160]" />
         <canvas ref={ref("KeyPill")} className="block w-[6.4rem] shrink-0 aspect-[330/160]" />
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col items-center [justify-content:safe_center] px-6 text-center overflow-y-auto app-scroll">
+      <div className="relative flex-1 min-h-0 flex flex-col items-center [justify-content:safe_center] px-6 text-center overflow-y-auto app-scroll">
+        <div ref={hero} className="shrink-0">
+          {props.hero}
+        </div>
         {props.header}
-        <div className="mt-4 grid grid-cols-3 gap-2.5 w-full max-w-[21rem] shrink-0" aria-hidden="true">
+        <div className="mt-5 grid grid-cols-3 gap-2.5 w-full max-w-[21.5rem] shrink-0" aria-hidden="true">
           {cards.map(([scene, label, plain]) => (
-            <div key={scene} className="bg-white/15 rounded-2xl pb-2.5">
+            <div key={scene} className="reward-card rounded-[1.35rem] pb-3">
               {status === "failed" ? (
-                <p className="pt-3 pb-1 text-2xl font-display font-extrabold">{plain}</p>
+                <p className="pt-3 pb-1 text-3xl font-display font-bold text-[#15294d]">{plain}</p>
               ) : (
                 <canvas ref={ref(scene)} className="block w-full aspect-[400/460]" />
               )}
-              <p className="text-[13px] font-bold text-white/85 leading-none">{label}</p>
+              <p className="text-[13px] font-bold text-[#4b5c78] leading-none">{label}</p>
             </div>
           ))}
         </div>

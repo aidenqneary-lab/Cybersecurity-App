@@ -6,7 +6,9 @@ import celebrateUrl from "../../../../assets/animations/celebrate.riv?url";
 /**
  * Bolt jumping for joy, shown when a lesson is passed.
  *
- * Rive file: assets/animations/celebrate.riv (Rive file "Celeberating", fileId
+ * He has no background of his own: LessonRewards draws the glow behind him.
+ *
+ * Rive file: assets/animations/celebrate.riv (Rive file "Celebrating character", fileId
  * 2814540). Artboard, state machine and view model are all "Celebrate":
  *  - Jump layer: a 3.5s loop (crouch, tucked jump, star jump, hero stance)
  *  - Blink layer: both eyes, on its own loop so blinks don't repeat in step

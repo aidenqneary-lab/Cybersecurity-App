@@ -188,6 +188,22 @@
   }
 }
 
+/* ---------- Lesson results ---------- */
+.results-title {
+  font-size: clamp(2rem, 9.6vw, 2.6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  text-shadow: 0 2px 14px rgb(3 50 62 / 0.35);
+}
+.reward-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f3fafb 60%, #e3f1f4 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 14px 26px -14px rgb(3 45 56 / 0.55),
+    0 2px 5px rgb(3 45 56 / 0.12);
+}
+
 /* ---------- Animations ---------- */
 @keyframes mascotRun {
   0%, 100% { transform: translateY(0) rotate(-2deg); }
