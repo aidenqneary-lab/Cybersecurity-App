@@ -52,7 +52,7 @@ function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson;
       <div
         className="absolute inset-0"
         style={{
-          background: passed ? "linear-gradient(160deg,#17b8c9,#0e8a98)" : "linear-gradient(160deg,#2a4474,#15294d)",
+          background: passed ? "linear-gradient(170deg,#0e8ea0,#0a7384 55%,#075b6c)" : "linear-gradient(160deg,#2a4474,#15294d)",
         }}
       />
       <LessonRewards
@@ -64,23 +64,25 @@ function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson;
         keys={keys}
         totalXp={progress.xp}
         totalKeys={progress.keys}
+        hero={
+          passed ? (
+            <CelebrateHero className="h-[min(18rem,32dvh)] aspect-square -mb-2" />
+          ) : (
+            <img src={ASSETS.mascotSad} alt="" className="w-36 h-36 animate-pop-in" />
+          )
+        }
         header={
           <>
-            {passed ? (
-              <CelebrateHero className="h-[min(16rem,27dvh)] aspect-square shrink-0 animate-pop-in" />
-            ) : (
-              <img src={ASSETS.mascotSad} alt="" className="w-36 h-36 animate-pop-in" />
-            )}
-            <h1 className="font-display font-extrabold text-3xl mt-2">
-              {!passed ? "So close, Agent!" : practice ? "Practice complete!" : perfect ? "Flawless Mission! 🎉" : "Mission Complete! 🎉"}
+            <h1 className="results-title font-display font-extrabold">
+              {!passed ? "So close, Agent!" : practice ? "Practice complete!" : perfect ? "Flawless mission!" : "Mission complete!"}
             </h1>
-            <p className="font-bold text-white/85 mt-1 text-[15px]">
+            <p className="mt-1.5 max-w-[19rem] text-[17px] leading-snug font-semibold text-white/90 text-balance">
               {!passed
                 ? `You need ${outcome.passMark} of ${total} right to pass. Give it another go!`
                 : practice
-                  ? "Great practice! You already collected this lesson's full reward."
+                  ? "You already collected this lesson's full reward."
                   : perfect
-                    ? "Perfect score, no mistakes!"
+                    ? "You got every answer right."
                     : "Great job, keep training!"}
             </p>
           </>
@@ -98,7 +100,7 @@ function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson;
         )}
 
         {missed > 0 && (
-          <p className="mt-4 text-[14px] font-bold text-white/80">
+          <p className="mt-4 max-w-[19rem] text-[15px] leading-snug font-semibold text-white/85 text-balance">
             {missed === 1 ? "The question you missed is" : `The ${missed} questions you missed are`} saved in Review
             so you can practise later.
           </p>
