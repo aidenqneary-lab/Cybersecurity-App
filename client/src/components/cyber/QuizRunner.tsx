@@ -7,8 +7,9 @@
  */
 import { useState } from "react";
 import { ASSETS } from "@/lib/gameData";
-import { normalizeAnswer, type AnswerResult, type PreparedQuestion } from "@/lib/gameRules";
+import { normalizeAnswer, streakLevel, type AnswerResult, type PreparedQuestion } from "@/lib/gameRules";
 import { ChatBubble, ChunkyButton } from "@/components/cyber/UI";
+import { StreakBar } from "@/components/cyber/StreakBar";
 import { VisualView } from "@/components/cyber/Visuals";
 import { Check, Flag, Shield, X, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -92,6 +93,8 @@ export function QuizRunner({
   const ready = isReady(q, response);
   const correct = isCorrectAnswer(q, response);
   const mistakes = answers.filter((a) => !a.correct).length;
+  // Right answers in a row, up to the latest one.
+  const streak = answers.length - 1 - answers.findLastIndex((a) => !a.correct);
   const outOfLives = lives !== undefined && mistakes >= lives;
 
   const handleCheck = () => {
@@ -110,20 +113,12 @@ export function QuizRunner({
 
   return (
     <div className="relative h-full flex flex-col">
-      {/* header */}
-      <div className="px-5 pt-5 flex items-center gap-3">
+      {/* header: the space above the bar leaves room for the streak flames */}
+      <div className="px-5 pt-9 flex items-center gap-3">
         <button onClick={onExit} className="text-[#6b7a90] hover:text-[#15294d]" aria-label="Quit">
           <X size={26} strokeWidth={2.6} />
         </button>
-        <div className="flex-1 h-3.5 rounded-full bg-[#e4eef0] overflow-hidden">
-          <div
-            className="h-full rounded-full transition-[width] duration-300"
-            style={{
-              width: `${((qi + (checked ? 1 : 0)) / total) * 100}%`,
-              background: "linear-gradient(90deg,#9bd42b,#76a716)",
-            }}
-          />
-        </div>
+        <StreakBar done={answers.length} total={total} streak={streak} level={streakLevel(total, streak)} />
         {lives !== undefined ? (
           <span className="flex items-center gap-0.5" aria-label={`${Math.max(0, lives - mistakes)} shields left`}>
             {Array.from({ length: lives }, (_, i) => (
@@ -143,7 +138,7 @@ export function QuizRunner({
       </div>
 
       {/* question */}
-      <div className="flex-1 px-5 pt-5 pb-3 overflow-y-auto app-scroll">
+      <div className="flex-1 px-5 pt-7 pb-3 overflow-y-auto app-scroll">
         <div className="flex items-end gap-2 mb-4">
           <img src={ASSETS.mascotThink} alt="" className="w-16 h-16 shrink-0" />
           <div className="card-chunky px-4 py-3 mb-2 flex-1">

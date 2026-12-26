@@ -37,6 +37,8 @@ import {
   weekKey,
   type AnswerResult,
   type KidProgress,
+  streakGoals,
+  streakLevel,
 } from "./gameRules";
 
 const TODAY = "2026-11-04"; // a Wednesday
@@ -483,5 +485,19 @@ describe("leagues", () => {
 describe("agent names", () => {
   it("are generated words plus a number, never typed in", () => {
     for (let i = 1; i < 50; i++) expect(generateUsername(seededRandom(i * 7919))).toMatch(/^[A-Z][a-z]+[A-Z][a-z]+\d{2}$/);
+  });
+});
+
+describe("quiz streak effects", () => {
+  it("scale with the size of the module", () => {
+    expect(streakGoals(3)).toEqual({ fire: 2, lightning: null });
+    expect(streakGoals(6)).toEqual({ fire: 3, lightning: 5 });
+    expect(streakGoals(8)).toEqual({ fire: 4, lightning: 6 });
+    expect(streakGoals(10)).toEqual({ fire: 5, lightning: 8 });
+  });
+
+  it("go from nothing to fire to lightning", () => {
+    expect([0, 3, 4, 5, 6, 8].map((n) => streakLevel(8, n))).toEqual(["none", "none", "fire", "fire", "lightning", "lightning"]);
+    expect(streakLevel(3, 3)).toBe("fire");
   });
 });

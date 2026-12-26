@@ -39,6 +39,7 @@ export function useRive(
   artboard: string,
   onReady: (vm: ViewModelInstance, rive: Rive) => void,
   deps: unknown[],
+  layout = new Layout({ fit: Fit.Contain, alignment: Alignment.Center }),
 ) {
   const vmRef = useRef<ViewModelInstance | null>(null);
   const ready = useRef(onReady);
@@ -52,7 +53,7 @@ export function useRive(
       stateMachine: artboard,
       autoplay: true,
       autoBind: true,
-      layout: new Layout({ fit: Fit.Contain, alignment: Alignment.Center }),
+      layout,
       onLoad: () => {
         rive.resizeDrawingSurfaceToCanvas();
         const vm = rive.viewModelInstance;

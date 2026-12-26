@@ -249,6 +249,18 @@
   100% { transform: translateX(0) scale(1); opacity: 1; }
 }
 
+/* "5 in a row!" under the quiz bar: pops in, holds, drifts off. */
+@keyframes streak-note {
+  0% { transform: translateY(-6px) scale(0.6); opacity: 0; }
+  9% { transform: translateY(0) scale(1.14); opacity: 1; }
+  15%, 80% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-4px) scale(0.96); opacity: 0; }
+}
+@keyframes streak-note-fade {
+  0%, 100% { opacity: 0; }
+  10%, 80% { opacity: 1; }
+}
+
 .animate-mascot-run { animation: mascotRun 0.7s var(--ease-in-out) infinite; }
 .animate-pop-in { animation: pop-in 0.35s var(--ease-out) both; }
 .animate-rise-in { animation: rise-in 0.4s var(--ease-out) both; }
@@ -256,6 +268,7 @@
 .animate-float-y { animation: float-y 3s var(--ease-in-out) infinite; }
 .animate-flicker { animation: flicker 0.9s var(--ease-in-out) infinite; }
 .animate-spin-slow { animation: spin-slow 10s linear infinite; }
+.animate-streak-note { animation: streak-note 2.2s var(--ease-out) both; }
 .animate-row-in { animation: row-in 0.5s var(--ease-out) both; }
 
 /* Smooth fade-in for the featured agent each time it changes (image + name). */
@@ -270,6 +283,7 @@
     animation: none;
   }
   .animate-feature-fade { animation: none; }
+  .animate-streak-note { animation-name: streak-note-fade; }
 }
 
 /* Hide scrollbars within the app shell for an app-like feel */

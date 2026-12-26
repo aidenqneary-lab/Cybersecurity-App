@@ -128,6 +128,26 @@ export function passMark(total: number) {
   return Math.ceil((total * 2) / 3);
 }
 
+export type StreakLevel = "none" | "fire" | "lightning";
+
+/**
+ * Right answers in a row that light up the quiz progress bar: fire at half the
+ * module, lightning at three quarters. Short modules only get fire.
+ * 3 questions: fire 2 · 6: 3, 5 · 8: 4, 6 · 10: 5, 8.
+ */
+export function streakGoals(total: number): { fire: number; lightning: number | null } {
+  return {
+    fire: Math.max(2, Math.ceil(total / 2)),
+    lightning: total >= 6 ? Math.ceil(total * 0.75) : null,
+  };
+}
+
+export function streakLevel(total: number, streak: number): StreakLevel {
+  const { fire, lightning } = streakGoals(total);
+  if (lightning !== null && streak >= lightning) return "lightning";
+  return streak >= fire ? "fire" : "none";
+}
+
 /* ============================================================
  * Dates (local calendar days, stored as YYYY-MM-DD)
  * ========================================================== */
