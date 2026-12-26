@@ -25,9 +25,12 @@ const STEPS: Step[] = ["who", "signin", "setup"];
 
 export function SignInFlow({
   renderSetup,
+  onReplayDone,
 }: {
   /** The last step: make the first agent, after Google sign-in. */
   renderSetup: (google: GoogleAccount, path: SetupPath) => ReactNode;
+  /** Set while the dev server is replaying this flow on a device that may already have progress. */
+  onReplayDone?: () => void;
 }) {
   const { family, linkGoogle } = useGame();
   const [step, setStep] = useState<Step>("who");
@@ -49,9 +52,10 @@ export function SignInFlow({
   const progress = (STEPS.indexOf(step) + 1) / (STEPS.length + 1);
 
   const signedIn = (account: GoogleAccount, intent: "new" | "existing") => {
-    if (family) {
+    if (family && !(onReplayDone && intent === "new")) {
       // Progress already on this device: link the account and carry on.
-      linkGoogle(account);
+      if (!onReplayDone || !family.google) linkGoogle(account);
+      onReplayDone?.();
       toast.success(`Welcome back, ${account.name}!`);
       return;
     }
@@ -112,7 +116,17 @@ export function SignInFlow({
         )}
       </main>
 
-      <footer className="pb-4 text-center text-[12px] font-bold text-[#5b6b85]">{BUILD_LABEL}</footer>
+      <footer className="pb-4 text-center text-[12px] font-bold text-[#5b6b85]">
+        {BUILD_LABEL}
+        {onReplayDone && family && (
+          <>
+            {" · "}
+            <button type="button" onClick={onReplayDone} className="text-[#0e8a98] underline">
+              Dev: skip to app
+            </button>
+          </>
+        )}
+      </footer>
     </div>
   );
 }

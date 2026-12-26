@@ -1,8 +1,8 @@
-import { type ComponentType } from "react";
+import { useState, type ComponentType } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Redirect, Route, Router as WouterRouter, Switch } from "wouter";
+import { Redirect, Route, Router as WouterRouter, Switch, useLocation } from "wouter";
 import { useHashLocation } from "wouter/use-hash-location";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -37,11 +37,19 @@ function ParentRoute({ component: Page }: { component: ComponentType }) {
 }
 
 function Router() {
+  const [location] = useLocation();
+  // Local dev server only: every page load starts with onboarding, even when this browser
+  // already has progress, so the flow can be checked. Saved progress is kept.
+  const [replay, setReplay] = useState<boolean>(import.meta.env.DEV);
+  if (replay && location !== "/" && location !== "/privacy") {
+    return <Login onReplayDone={() => setReplay(false)} />;
+  }
+
   return (
     <Switch>
       <Route path="/" component={Loading} />
-      <Route path="/login" component={Login} />
-      <Route path="/grownups" component={Login} />
+      <Route path="/login">{() => <Login />}</Route>
+      <Route path="/grownups">{() => <Login />}</Route>
       <Route path="/privacy" component={Privacy} />
       <Route path="/home">{() => <KidRoute component={Home} />}</Route>
       <Route path="/learn">{() => <KidRoute component={Learn} />}</Route>

@@ -21,16 +21,22 @@ import { SignInFlow, type SetupPath } from "@/components/cyber/SignInFlow";
 
 type SetupStep = "pin" | "kid" | "class";
 
-export default function Login() {
+export default function Login({
+  onReplayDone,
+}: {
+  /** Set while the dev server is replaying onboarding (see App.tsx); called when it's finished or skipped. */
+  onReplayDone?: () => void;
+}) {
   const [isGrownups] = useRoute("/grownups");
   const { family } = useGame();
 
   // Not recognised: the onboarding flow (who's it for, Google sign-in, first agent).
   // The grown-up PIN gate stays reachable on devices set up before Google sign-in.
-  if (!family || (!isGrownups && !family.google)) {
+  if (onReplayDone || !family || (!isGrownups && !family.google)) {
     return (
       <SignInFlow
-        renderSetup={(google, path) => <FirstTimeSetup google={google} path={path} />}
+        onReplayDone={onReplayDone}
+        renderSetup={(google, path) => <FirstTimeSetup google={google} path={path} onReplayDone={onReplayDone} />}
       />
     );
   }
@@ -133,9 +139,17 @@ function GrownupPinForm({
  * Last onboarding step, after Google sign-in. "personal" (Skip) goes straight to making an agent;
  * "parent" and "teacher" set a PIN first (not offered on the first step yet).
  */
-function FirstTimeSetup({ google, path }: { google: GoogleAccount; path: SetupPath }) {
+function FirstTimeSetup({
+  google,
+  path,
+  onReplayDone,
+}: {
+  google: GoogleAccount;
+  path: SetupPath;
+  onReplayDone?: () => void;
+}) {
   const [, navigate] = useLocation();
-  const { createFamily, setupGrownup, addKids, linkGoogle } = useGame();
+  const { family, createFamily, setupGrownup, addKid, addKids, selectKid, linkGoogle } = useGame();
   const role: GrownupRole = path === "teacher" ? "teacher" : "parent";
   const [step, setStep] = useState<SetupStep>(path === "personal" ? "kid" : "pin");
   const [pin, setPin] = useState<string | null>(null);
@@ -163,10 +177,12 @@ function FirstTimeSetup({ google, path }: { google: GoogleAccount; path: SetupPa
         </button>
         <ClassSetup
           onDone={async (count) => {
-            await setupGrownup(pin!, "teacher");
-            linkGoogle(google);
+            // A family already exists only in a dev replay: keep its PIN and account.
+            if (!family) await setupGrownup(pin!, "teacher");
+            if (!family?.google) linkGoogle(google);
             addKids(count);
             navigate("/parent");
+            onReplayDone?.();
           }}
         />
       </div>
@@ -181,10 +197,14 @@ function FirstTimeSetup({ google, path }: { google: GoogleAccount; path: SetupPa
         </button>
       )}
       <KidSetup
+        taken={family?.kids.map((k) => k.username)}
         onDone={async (username, starter) => {
-          await createFamily(pin, { username, starter }, role);
-          linkGoogle(google);
+          // A family already exists only in a dev replay: add to it, never overwrite its progress.
+          if (family) selectKid(addKid(username, starter));
+          else await createFamily(pin, { username, starter }, role);
+          if (!family?.google) linkGoogle(google);
           navigate("/home");
+          onReplayDone?.();
         }}
       />
     </div>
