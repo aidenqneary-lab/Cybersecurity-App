@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { prefersReducedMotion } from "@/lib/rive";
 import { useRive } from "@/components/cyber/SignInRive";
 import celebrateUrl from "../../../../assets/animations/celebrate.riv?url";
+import risingStarUrl from "../../../../assets/animations/rising-star.riv?url";
 
 /**
  * Bolt jumping for joy, shown when a lesson is passed.
@@ -16,7 +17,7 @@ import celebrateUrl from "../../../../assets/animations/celebrate.riv?url";
  *  - calm (bool in): reduced motion: he stands still with a fist up and blinks
  */
 export function CelebrateHero({ className }: { className?: string }) {
-  return <MoodHero artboard="Celebrate" label="Bolt jumping for joy" className={className} />;
+  return <MoodHero src={celebrateUrl} artboard="Celebrate" label="Bolt jumping for joy" className={className} />;
 }
 
 /**
@@ -27,13 +28,31 @@ export function CelebrateHero({ className }: { className?: string }) {
  *  - calm (bool in): reduced motion: he stays still in the slumped pose
  */
 export function SadHero({ className }: { className?: string }) {
-  return <MoodHero artboard="Sad" label="Bolt looking sad" className={className} />;
+  return <MoodHero src={celebrateUrl} artboard="Sad" label="Bolt looking sad" className={className} />;
 }
 
-function MoodHero({ artboard, label, className }: { artboard: string; label: string; className?: string }) {
+/** When Bolt bursts into gold, in ms after the animation starts. */
+export const STAR_BURST_MS = 2270;
+
+/**
+ * Bolt becoming a rising star, shown when a player tests out of a world.
+ *
+ * Rive file: assets/animations/rising-star.riv (fileId 2825198). Artboard
+ * (1200x1300), state machine and view model are all "RisingStar":
+ *  - Transform: he powers up, leaps, and gold sweeps over him from the ground
+ *    up. His lock turns into a star at 1.9s and he bursts into gold at 2.3s (plays once)
+ *  - Joy: a 3.6s loop as the star (tuck jump, star jump, happy landing, stance)
+ *  - Cape, Blink and Twinkle layers loop on their own
+ *  - calm (bool in): reduced motion: he is already the star and stands still
+ */
+export function RisingStarHero({ className }: { className?: string }) {
+  return <MoodHero src={risingStarUrl} artboard="RisingStar" label="Bolt turning into a gold star hero" className={className} />;
+}
+
+function MoodHero({ src, artboard, label, className }: { src: string; artboard: string; label: string; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useRive(
-    celebrateUrl,
+    src,
     canvas,
     artboard,
     (v) => {

@@ -8,7 +8,7 @@
  */
 import { useState } from "react";
 import { Redirect, useLocation, useRoute } from "wouter";
-import { ASSETS, COLLECTIBLES, DIFFICULTY, WORLDS, WORLD_THEMES } from "@/lib/gameData";
+import { COLLECTIBLES, DIFFICULTY, WORLDS, WORLD_THEMES } from "@/lib/gameData";
 import type { World } from "@/lib/gameData";
 import {
   isWorldComplete,
@@ -16,7 +16,9 @@ import {
   SKIP_MAX_MISTAKES,
   type SkipOutcome,
 } from "@/lib/gameRules";
-import { PhoneShell, ChunkyButton, Confetti } from "@/components/cyber/UI";
+import { PhoneShell, ChunkyButton } from "@/components/cyber/UI";
+import { LessonRewards } from "@/components/cyber/LessonRewards";
+import { RisingStarHero, SadHero, STAR_BURST_MS } from "@/components/cyber/CelebrateHero";
 import { QuizRunner } from "@/components/cyber/QuizRunner";
 import { usePlayer } from "@/contexts/GameContext";
 import { Shield, X } from "lucide-react";
@@ -38,7 +40,7 @@ export default function SkipTest() {
 
 function SkipAttempt({ world, onRetry }: { world: World; onRetry: () => void }) {
   const [, navigate] = useLocation();
-  const { finishSkip } = usePlayer();
+  const { finishSkip, progress } = usePlayer();
   const [stage, setStage] = useState<"intro" | "test">("intro");
   const [questions] = useState(() => prepareSkipTest(world));
   const [startedAt, setStartedAt] = useState(() => Date.now());
@@ -143,85 +145,90 @@ function SkipAttempt({ world, onRetry }: { world: World; onRetry: () => void }) 
   const prizes = COLLECTIBLES.filter((c) => outcome.collectibles.includes(c.id));
   const next = WORLDS[wi + 1];
 
+  // The same page as a finished lesson (Quiz.tsx), with Bolt turning into a star.
   return (
     <PhoneShell>
       <div
         className="absolute inset-0"
         style={{
-          background: passed ? "linear-gradient(160deg,#ffc93c,#f08a24)" : "linear-gradient(160deg,#2a4474,#15294d)",
+          background: passed ? "linear-gradient(170deg,#0e8ea0,#0a7384 55%,#075b6c)" : "linear-gradient(160deg,#2a4474,#15294d)",
         }}
       />
-      {passed && <Confetti />}
-      <div className="relative h-full flex flex-col items-center justify-center px-8 text-center text-white overflow-y-auto app-scroll">
-        <img src={passed ? ASSETS.mascotCheer : ASSETS.mascotSad} alt="" className="w-36 h-36 animate-pop-in" />
-        <h1 className="font-display font-extrabold text-3xl mt-2">
-          {passed ? "You tested out! ⚡" : "Not this time, Agent"}
-        </h1>
-        <p className="font-bold text-white/90 mt-1 text-[15px]">
-          {passed
-            ? credited
-              ? `${credited} lesson${credited === 1 ? "" : "s"} unlocked and marked done${next ? `. ${next.name} is open!` : "!"}`
-              : "You'd already finished everything up to here. Nice!"
-            : mistakes > SKIP_MAX_MISTAKES
-              ? `${mistakes} answers missed, so your shields ran out. Play the lessons to power up, then try again!`
-              : "Answer every question to finish the test."}
-        </p>
-
-        <div className="mt-6 grid grid-cols-3 gap-3 w-full max-w-xs">
-          <div className="bg-white/15 rounded-2xl py-3">
-            <p className="text-2xl font-display font-extrabold">+{xp}</p>
-            <p className="text-[13px] font-bold text-white/80">XP</p>
-          </div>
-          <div className="bg-white/15 rounded-2xl py-3">
-            <p className="text-2xl font-display font-extrabold">
-              {correct}/{total}
-            </p>
-            <p className="text-[13px] font-bold text-white/80">Correct</p>
-          </div>
-          <div className="bg-white/15 rounded-2xl py-3">
-            <p className="text-2xl font-display font-extrabold">+{keys}</p>
-            <p className="text-[13px] font-bold text-white/80">🔑 Keys</p>
-          </div>
-        </div>
-
-        {prizes.map((c) => (
-          <div key={c.id} className="mt-4 flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 animate-pop-in">
-            <img src={c.img} alt="" className="w-12 h-12" />
+      <LessonRewards
+        passed={passed}
+        perfect={passed && mistakes === 0}
+        correct={correct}
+        total={total}
+        xp={xp}
+        keys={keys}
+        totalXp={progress.xp}
+        totalKeys={progress.keys}
+        confettiAt={STAR_BURST_MS}
+        hero={
+          passed ? (
+            <RisingStarHero
+              className={`aspect-[1200/1300] -mt-4 mb-1 ${prizes.length ? "h-[min(18rem,31dvh)]" : "h-[min(20rem,36dvh)]"}`}
+            />
+          ) : (
+            <SadHero className="h-[min(17rem,30dvh)] aspect-[1000/1080] mb-2" />
+          )
+        }
+        header={
+          <h1 className="results-title font-display font-extrabold">{passed ? "You tested out!" : "Not this time, Agent"}</h1>
+        }
+      >
+        {prizes.length > 0 && (
+          <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-2 animate-pop-in">
+            <div className="flex -space-x-5">
+              {prizes.slice(0, 4).map((c) => (
+                <img key={c.id} src={c.img} alt="" className="w-12 h-12" />
+              ))}
+            </div>
             <p className="text-left font-extrabold">
-              New collectible!
+              {prizes.length === 1 ? "New collectible!" : "New collectibles!"}
               <br />
-              <span className="font-display text-lg">{c.name}</span>
+              <span className="font-display text-lg">
+                {prizes.length === 1 ? prizes[0].name : `${prizes.length} to discover`}
+              </span>
             </p>
           </div>
-        ))}
-
-        {mistakes > 0 && (
-          <p className="mt-4 text-[14px] font-bold text-white/85">
-            Questions you missed are saved in Review so you can practise them.
-          </p>
         )}
 
+        <p className="mt-5 max-w-[19rem] text-[17px] leading-snug font-semibold text-white/90 text-balance">
+          {!passed
+            ? mistakes > SKIP_MAX_MISTAKES
+              ? "Your shields ran out. Play the lessons to power up, then try again!"
+              : "Answer every question to finish the test."
+            : credited
+              ? `You're a rising star! ${credited} lesson${credited === 1 ? "" : "s"} done${next ? `, and ${next.name} is open` : ""}.`
+              : "You'd already finished everything up to here. Nice!"}
+        </p>
+
         <div className="mt-6 w-full max-w-xs space-y-3 pb-6">
-          {passed && next ? (
+          {!passed && (
+            <ChunkyButton color="lime" className="w-full py-4 text-lg" onClick={onRetry}>
+              Try Again
+            </ChunkyButton>
+          )}
+          {passed && next && (
             <ChunkyButton color="lime" className="w-full py-4 text-lg" onClick={() => navigate(`/learn/${next.id}`)}>
               On to {next.name}
             </ChunkyButton>
-          ) : (
-            !passed && (
-              <ChunkyButton color="lime" className="w-full py-4 text-lg" onClick={onRetry}>
-                Try Again
-              </ChunkyButton>
-            )
           )}
           <ChunkyButton
-            color="white"
-            className="w-full py-4 text-lg"
+            color={passed && !next ? "lime" : "white"}
+            className={`w-full ${passed && next ? "py-3.5" : "py-4 text-lg"}`}
             onClick={() => navigate(passed ? `/learn/${world.id}` : "/learn")}
           >
             Back to Path
           </ChunkyButton>
+          {passed && !next && (
+            <ChunkyButton color="white" className="w-full py-3.5" onClick={() => navigate("/home")}>
+              Home
+            </ChunkyButton>
+          )}
         </div>
-      </div>
+      </LessonRewards>
     </PhoneShell>
   );
 }

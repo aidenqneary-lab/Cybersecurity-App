@@ -298,8 +298,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     (world: World, answers: AnswerResult[], total: number, seconds: number) => {
       const r = updateKid((p, day) => rules.applySkipResult(p, { world, answers, total, seconds, today: day }));
       if (!r) throw new Error("No active profile");
-      announce(r.outcome.newBadges);
-      for (const c of r.outcome.collectibles) announce([], c);
+      // No pop-ups here: a test-out can earn many at once, and they would cover
+      // the buttons on its results page.
       return r.outcome;
     },
     [updateKid],

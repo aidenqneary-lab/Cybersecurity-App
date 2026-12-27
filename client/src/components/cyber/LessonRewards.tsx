@@ -84,6 +84,8 @@ export interface LessonRewardsProps {
   /** The player's totals after those were added. */
   totalXp: number;
   totalKeys: number;
+  /** When the confetti goes off, in ms, to match the mascot's animation. */
+  confettiAt?: number;
   /** The mascot, shown in front of the glow. */
   hero: React.ReactNode;
   /** Title and message, between the mascot and the cards. */
@@ -180,9 +182,8 @@ export function LessonRewards(props: LessonRewardsProps) {
     };
 
     const play = async () => {
-      await wait(250);
-      if (r.passed) fire("Confetti", "go");
-      await wait(200);
+      if (r.passed) void wait(r.confettiAt ?? 250).then(() => fire("Confetti", "go"));
+      await wait(450);
       const xpCard = card("XP", r.xp, showXp);
       await wait(450);
       const checkCard = card("Check", r.correct, showCorrect).then(() => {
@@ -324,7 +325,7 @@ export function LessonRewards(props: LessonRewardsProps) {
         <canvas ref={ref("KeyPill")} className="block w-[6.4rem] shrink-0 aspect-[330/160]" />
       </div>
 
-      <div className="relative flex-1 min-h-0 flex flex-col items-center [justify-content:safe_center] px-6 text-center overflow-y-auto app-scroll">
+      <div className="relative flex-1 min-h-0 flex flex-col items-center [justify-content:safe_center] px-6 text-center overflow-y-auto app-scroll [&>*]:shrink-0">
         <div ref={hero} className="shrink-0">
           {props.hero}
         </div>
