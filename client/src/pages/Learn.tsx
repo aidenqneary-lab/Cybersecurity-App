@@ -12,6 +12,7 @@ import { useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import { WORLDS, WORLD_THEMES, DIFFICULTY } from "@/lib/gameData";
 import { AppLayout } from "@/components/cyber/AppLayout";
+import { BossBanner } from "@/components/cyber/BossBanner";
 import { usePlayer } from "@/contexts/GameContext";
 import {
   isLessonUnlocked,
@@ -25,7 +26,6 @@ import {
   Lock,
   Check,
   Star,
-  Crown,
   BookOpen,
   HelpCircle,
   ChevronDown,
@@ -187,14 +187,28 @@ export default function Learn() {
                     const locked = !isLessonUnlocked(w, i, progress);
                     const current = !done && !locked;
                     const rec = progress.lessons[l.id];
+
+                    if (l.kind === "boss") {
+                      return (
+                        <BossBanner
+                          key={l.id}
+                          lessonId={l.id}
+                          title={l.title}
+                          xp={l.xp}
+                          status={done ? "done" : locked ? "locked" : "current"}
+                          record={
+                            done && rec
+                              ? { best: rec.testedOut && !rec.attempts ? undefined : `${rec.bestCorrect}/${rec.total}` }
+                              : undefined
+                          }
+                          delay={i * 45}
+                          onOpen={() => navigate(lessonPath(w, l))}
+                        />
+                      );
+                    }
+
                     const Icon =
-                      l.kind === "boss"
-                        ? Crown
-                        : l.kind === "review"
-                          ? BatteryCharging
-                          : l.kind === "quiz"
-                            ? HelpCircle
-                            : BookOpen;
+                      l.kind === "review" ? BatteryCharging : l.kind === "quiz" ? HelpCircle : BookOpen;
 
                     return (
                       <button
@@ -240,16 +254,9 @@ export default function Learn() {
                         <div className="flex-1 min-w-0">
                           <p className="font-display font-extrabold text-[#15294d] leading-tight flex items-center gap-1.5">
                             {l.title}
-                            {l.kind === "boss" && <span>👑</span>}
                           </p>
                           <p className="text-[13px] font-bold text-[#5b6b85]">
-                            {l.kind === "boss"
-                              ? "Boss Challenge"
-                              : l.kind === "review"
-                                ? "Recharge Station"
-                                : l.kind === "quiz"
-                                  ? "Quiz"
-                                  : l.topic}{" "}
+                            {l.kind === "review" ? "Recharge Station" : l.kind === "quiz" ? "Quiz" : l.topic}{" "}
                             •{" "}
                             {rec?.testedOut && !rec.attempts
                               ? "Tested out ⚡ · tap to practise"
