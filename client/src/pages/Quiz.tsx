@@ -7,6 +7,7 @@ import { PhoneShell, ChunkyButton } from "@/components/cyber/UI";
 import { LessonRewards } from "@/components/cyber/LessonRewards";
 import { CelebrateHero, SadHero } from "@/components/cyber/CelebrateHero";
 import { QuizRunner } from "@/components/cyber/QuizRunner";
+import { BossBattle, bossName } from "@/components/cyber/BossBattle";
 import { usePlayer } from "@/contexts/GameContext";
 import type { World, Lesson } from "@/lib/gameData";
 
@@ -20,15 +21,32 @@ export default function Quiz() {
   const [attempt, setAttempt] = useState(0);
 
   if (!world || !lesson || !isLessonUnlocked(world, lessonIndex, progress)) return <Redirect to="/learn" />;
-  return <QuizAttempt key={`${lesson.id}-${attempt}`} world={world} lesson={lesson} onRetry={() => setAttempt((a) => a + 1)} />;
+  return <QuizAttempt key={`${lesson.id}-${attempt}`} world={world} lesson={lesson} rematch={attempt > 0} onRetry={() => setAttempt((a) => a + 1)} />;
 }
 
-function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson; onRetry: () => void }) {
+function QuizAttempt({ world, lesson, rematch, onRetry }: { world: World; lesson: Lesson; rematch: boolean; onRetry: () => void }) {
   const [, navigate] = useLocation();
   const { finishLesson, progress } = usePlayer();
   const [questions] = useState(() => prepareQuiz(world, lesson));
   const [startedAt] = useState(() => Date.now());
   const [outcome, setOutcome] = useState<LessonOutcome | null>(null);
+
+  const boss = lesson.kind === "boss" ? bossName(lesson) : null;
+
+  if (!outcome && boss) {
+    return (
+      <PhoneShell>
+        <BossBattle
+          world={world}
+          lesson={lesson}
+          questions={questions}
+          skipIntro={rematch}
+          onExit={() => navigate(`/learn/${world.id}`)}
+          onFinish={(answers, won) => setOutcome(finishLesson(lesson, answers, lessonSeconds(lesson.id, startedAt), won))}
+        />
+      </PhoneShell>
+    );
+  }
 
   if (!outcome) {
     return (
@@ -72,7 +90,17 @@ function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson;
         }
         header={
           <h1 className="results-title font-display font-extrabold">
-            {!passed ? "So close, Agent!" : practice ? "Practice complete!" : perfect ? "Flawless mission!" : "Mission complete!"}
+            {!passed
+              ? "So close, Agent!"
+              : boss
+                ? perfect
+                  ? "Flawless victory!"
+                  : "Boss defeated!"
+                : practice
+                  ? "Practice complete!"
+                  : perfect
+                    ? "Flawless mission!"
+                    : "Mission complete!"}
           </h1>
         }
       >
@@ -89,7 +117,9 @@ function QuizAttempt({ world, lesson, onRetry }: { world: World; lesson: Lesson;
 
         <p className="mt-5 max-w-[19rem] text-[17px] leading-snug font-semibold text-white/90 text-balance">
           {!passed
-            ? `You need ${outcome.passMark} of ${total} right to pass. Give it another go!`
+            ? boss
+              ? `${boss} is still standing. Practise the ones you missed in Review, then try again!`
+              : `You need ${outcome.passMark} of ${total} right to pass. Give it another go!`
             : practice
               ? "You already collected this lesson's full reward."
               : perfect

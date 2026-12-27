@@ -52,7 +52,8 @@ interface GameState {
   deleteAllData: () => void;
 
   // gameplay for the active kid
-  finishLesson: (lesson: Lesson, answers: AnswerResult[], seconds: number) => LessonOutcome;
+  /** `won` decides boss battles; other lessons use the pass mark. */
+  finishLesson: (lesson: Lesson, answers: AnswerResult[], seconds: number, won?: boolean) => LessonOutcome;
   finishReview: (answers: AnswerResult[], seconds: number) => { xp: number; fixed: number };
   finishSkip: (world: World, answers: AnswerResult[], total: number, seconds: number) => SkipOutcome;
   claimMission: (id: string) => boolean;
@@ -275,8 +276,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   /* ----- gameplay ----- */
 
   const finishLesson = useCallback(
-    (lesson: Lesson, answers: AnswerResult[], seconds: number) => {
-      const r = updateKid((p, day) => rules.applyLessonResult(p, { lesson, answers, seconds, today: day }));
+    (lesson: Lesson, answers: AnswerResult[], seconds: number, won?: boolean) => {
+      const r = updateKid((p, day) => rules.applyLessonResult(p, { lesson, answers, seconds, today: day, won }));
       if (!r) throw new Error("No active profile");
       announce(r.outcome.newBadges, r.outcome.collectible);
       return r.outcome;

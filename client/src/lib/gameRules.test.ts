@@ -115,7 +115,7 @@ describe("quiz questions", () => {
   it("gives boss battles their own questions plus review from earlier lessons, with no repeats", () => {
     const boss = lesson("t5");
     const qs = prepareQuiz(world("tech-town"), boss, seededRandom(7));
-    expect(qs).toHaveLength(BOSS_QUESTION_COUNT);
+    expect(qs.length).toBeGreaterThan(boss.quiz.length);
     expect(new Set(qs.map((q) => q.q)).size).toBe(qs.length);
     expect(qs.filter((q) => q.lessonId === "t5")).toHaveLength(boss.quiz.length);
     expect(qs.some((q) => q.lessonId !== "t5")).toBe(true);
@@ -241,6 +241,7 @@ describe("curriculum", () => {
 
   it("opens lessons with cards on the card screen and the rest on the quiz", () => {
     expect(lessonPath(world("tech-town"), lesson("t1"))).toBe("/lesson/tech-town/t1");
+    expect(lessonPath(world("tech-town"), lesson("t5"))).toBe("/quiz/tech-town/t5");
     const noCards = all.find((l) => !l.cards.length);
     if (noCards) {
       const w = WORLDS.find((x) => x.lessons.includes(noCards))!;
@@ -331,6 +332,29 @@ describe("finishing a lesson", () => {
     const first = play(p, "t5", lesson("t5").quiz.length);
     expect(first.outcome.collectible).toBe("col1");
     expect(play(first.progress, "t5", lesson("t5").quiz.length).outcome.collectible).toBeUndefined();
+  });
+
+  it("lets the battle decide whether a boss is beaten", () => {
+    const p = passThrough("t4");
+    const input = { lesson: lesson("t5"), answers: answers("t5", 2), seconds: 60, today: TODAY };
+    const lost = applyLessonResult(p, { ...input, won: false });
+    expect(lost.outcome).toMatchObject({ passed: false, xp: 0, keys: 0 });
+    expect(lost.progress.lessons.t5.passed).toBe(false);
+    const won = applyLessonResult(lost.progress, { ...input, won: true });
+    expect(won.outcome).toMatchObject({ passed: true, perfect: false, collectible: "col1" });
+  });
+
+  it("keeps the best battle score even when battles have different lengths", () => {
+    const run = (p: KidProgress, right: number, total: number) =>
+      applyLessonResult(p, {
+        lesson: lesson("t5"),
+        answers: Array.from({ length: total }, (_, i) => ({ key: `t5:${i}`, lessonId: "t5", qIndex: i, correct: i < right })),
+        seconds: 60,
+        today: TODAY,
+        won: true,
+      }).progress;
+    const p = run(run(passThrough("t4"), 8, 9), 9, 11);
+    expect(p.lessons.t5).toMatchObject({ bestCorrect: 8, total: 9 });
   });
 
   it("counts right and wrong answers per question", () => {

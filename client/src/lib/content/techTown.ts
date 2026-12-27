@@ -394,7 +394,7 @@ export const TECH_TOWN_LESSONS: Lesson[] = [
       {
         emoji: "🦹",
         heading: "Snoop the Data Gobbler is here!",
-        body: "Snoop wants to gobble up Tech Town's secrets: names, addresses and passwords. Use everything you've learned to keep the **vault locked**. Get most answers right to win!",
+        body: "Snoop wants to gobble up Tech Town's secrets: names, addresses and passwords. Use everything you've learned to keep the **vault locked**. Beat Snoop before your shields run out!",
       },
     ],
     // Boss battles use these questions plus a mix from earlier Tech Town lessons.

@@ -10,8 +10,8 @@ import { CaesarWheel, BinaryFlipper } from "@/components/cyber/Activities";
 import { VisualView } from "@/components/cyber/Visuals";
 import { X, ArrowRight, ArrowLeft, Microscope, ChevronDown } from "lucide-react";
 
-const KIND_LABEL = { lesson: "Lesson", quiz: "Quiz", review: "🔋 Recharge Station", boss: "👑 Boss Battle" } as const;
-const START_LABEL = { lesson: "Start Quiz 🚀", quiz: "Start Quiz 🚀", review: "Start Recharge 🔋", boss: "Start Boss Battle ⚔️" } as const;
+const KIND_LABEL = { lesson: "Lesson", quiz: "Quiz", review: "🔋 Recharge Station" } as const;
+const START_LABEL = { lesson: "Start Quiz 🚀", quiz: "Start Quiz 🚀", review: "Start Recharge 🔋" } as const;
 
 export default function Lesson() {
   const [, navigate] = useLocation();
@@ -35,8 +35,8 @@ export default function Lesson() {
   }, [lesson]);
 
   if (!world || !lesson || !isLessonUnlocked(world, lessonIndex, progress)) return <Redirect to="/learn" />;
-  // Lessons without teaching cards go straight to their questions.
-  if (!lesson.cards.length) return <Redirect to={`/quiz/${world.id}/${lesson.id}`} />;
+  // Bosses and lessons without teaching cards go straight to their questions.
+  if (lesson.kind === "boss" || !lesson.cards.length) return <Redirect to={`/quiz/${world.id}/${lesson.id}`} />;
   const theme = WORLD_THEMES[world.theme];
   const total = lesson.cards.length;
   const card = lesson.cards[step];
@@ -131,11 +131,9 @@ export default function Lesson() {
             <div className="mt-4 flex items-end gap-2">
               <img src={ASSETS.mascotThink} alt="" className="w-16 h-16 animate-float-y" />
               <div className="card-chunky px-3 py-2 text-[13px] font-bold text-[#5b6b85] mb-2">
-                {lesson.kind === "boss"
-                  ? "Ready, Agent? This battle mixes questions from the whole world!"
-                  : lesson.kind === "review"
-                    ? `Key fact ${step + 1} of ${total}. Questions from earlier missions are next!`
-                    : `Card ${step + 1} of ${total}. Read carefully, there's a quiz at the end!`}
+                {lesson.kind === "review"
+                  ? `Key fact ${step + 1} of ${total}. Questions from earlier missions are next!`
+                  : `Card ${step + 1} of ${total}. Read carefully, there's a quiz at the end!`}
               </div>
             </div>
           </div>

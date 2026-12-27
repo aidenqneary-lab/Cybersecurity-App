@@ -2,8 +2,8 @@
  * Runs a list of questions: answer → Check → explanation → Continue.
  * Formats: multiple choice, two-bin sorting, spot the red flags, put in order,
  * match pairs, and type the answer. Any question can show a chat message or a
- * picture (Visual). Shared by lessons, Recharge Stations, bosses, Review and skip
- * tests. With `lives`, the run ends early once that many answers are wrong.
+ * picture (Visual). Shared by lessons, Recharge Stations, Review and skip
+ * tests; boss battles use the same QuestionBody and AnswerBar. With `lives`, the run ends early once that many answers are wrong.
  */
 import { useState } from "react";
 import { ASSETS } from "@/lib/gameData";
@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 type Q<T extends PreparedQuestion["type"]> = Extract<PreparedQuestion, { type: T }>;
 
-type Response =
+export type Response =
   | { type: "choice"; selected: number | null }
   | { type: "sort"; placed: (0 | 1 | null)[] }
   | { type: "spot"; flags: boolean[] }
@@ -24,7 +24,7 @@ type Response =
   | { type: "match"; assign: (number | null)[]; active: number | null }
   | { type: "input"; text: string };
 
-function initialResponse(q: PreparedQuestion | undefined): Response {
+export function initialResponse(q: PreparedQuestion | undefined): Response {
   switch (q?.type) {
     case "sort":
       return { type: "sort", placed: q.items.map(() => null) };
@@ -41,7 +41,7 @@ function initialResponse(q: PreparedQuestion | undefined): Response {
   }
 }
 
-function isReady(q: PreparedQuestion, r: Response) {
+export function isReady(q: PreparedQuestion, r: Response) {
   if (q.type === "choice" && r.type === "choice") return r.selected !== null;
   if (q.type === "sort" && r.type === "sort") return r.placed.every((b) => b !== null);
   if (q.type === "spot" && r.type === "spot") return r.flags.some(Boolean);
@@ -51,7 +51,7 @@ function isReady(q: PreparedQuestion, r: Response) {
   return false;
 }
 
-function isCorrectAnswer(q: PreparedQuestion, r: Response) {
+export function isCorrectAnswer(q: PreparedQuestion, r: Response) {
   if (q.type === "choice" && r.type === "choice") return r.selected === q.answer;
   if (q.type === "sort" && r.type === "sort") return q.items.every((it, i) => r.placed[i] === it.bin);
   if (q.type === "spot" && r.type === "spot") return q.parts.every((p, i) => r.flags[i] === !!p.flag);
@@ -137,92 +137,145 @@ export function QuizRunner({
         )}
       </div>
 
-      {/* question */}
-      <div className="flex-1 px-5 pt-7 pb-3 overflow-y-auto app-scroll">
-        <div className="flex items-end gap-2 mb-4">
-          <img src={ASSETS.mascotThink} alt="" className="w-16 h-16 shrink-0" />
-          <div className="card-chunky px-4 py-3 mb-2 flex-1">
-            <p className="font-display font-extrabold text-[#15294d] text-[16px]">{q.q}</p>
-          </div>
-        </div>
-        {q.chat && (
-          <div className="mb-4">
-            <ChatBubble from={q.chat.from} text={q.chat.text} />
-          </div>
-        )}
-        {q.visual && (
-          <div className="mb-4">
-            <VisualView visual={q.visual} />
-          </div>
-        )}
-        {INSTRUCTIONS[q.type] && <p className="mb-2.5 text-[13px] font-bold text-[#5b6b85]">{INSTRUCTIONS[q.type]}</p>}
+      <QuestionBody q={q} response={response} checked={checked} onChange={setResponse} onSubmit={handleCheck} className="pt-7" />
+      <AnswerBar
+        q={q}
+        checked={checked}
+        correct={correct}
+        ready={ready}
+        note={outOfLives && "Out of shields! Let's see how you did."}
+        nextLabel={qi < total - 1 && !outOfLives ? "Continue" : "Finish"}
+        onCheck={handleCheck}
+        onNext={handleNext}
+      />
+    </div>
+  );
+}
 
-        <div key={q.key}>
-          {q.type === "choice" && response.type === "choice" && (
-            <ChoiceView q={q} selected={response.selected} checked={checked} onPick={(i) => setResponse({ type: "choice", selected: i })} />
-          )}
-          {q.type === "sort" && response.type === "sort" && (
-            <SortView q={q} placed={response.placed} checked={checked} onPlace={(placed) => setResponse({ type: "sort", placed })} />
-          )}
-          {q.type === "spot" && response.type === "spot" && (
-            <SpotView q={q} flags={response.flags} checked={checked} onFlags={(flags) => setResponse({ type: "spot", flags })} />
-          )}
-          {q.type === "order" && response.type === "order" && (
-            <OrderView q={q} seq={response.seq} checked={checked} onSeq={(seq) => setResponse({ type: "order", seq })} />
-          )}
-          {q.type === "match" && response.type === "match" && (
-            <MatchView q={q} r={response} checked={checked} onChange={(r) => setResponse(r)} />
-          )}
-          {q.type === "input" && response.type === "input" && (
-            <InputView
-              q={q}
-              text={response.text}
-              checked={checked}
-              onText={(text) => setResponse({ type: "input", text })}
-              onSubmit={handleCheck}
-            />
-          )}
+/** The question itself: Bolt asking, any chat or picture, and the answer buttons. */
+export function QuestionBody({
+  q,
+  response,
+  checked,
+  onChange,
+  onSubmit,
+  className,
+}: {
+  q: PreparedQuestion;
+  response: Response;
+  checked: boolean;
+  onChange: (r: Response) => void;
+  onSubmit: () => void;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex-1 min-h-0 px-5 pb-3 overflow-y-auto app-scroll", className)}>
+      <div className="flex items-end gap-2 mb-4">
+        <img src={ASSETS.mascotThink} alt="" className="w-16 h-16 shrink-0" />
+        <div className="card-chunky px-4 py-3 mb-2 flex-1">
+          <p className="font-display font-extrabold text-[#15294d] text-[16px]">{q.q}</p>
         </div>
       </div>
+      {q.chat && (
+        <div className="mb-4">
+          <ChatBubble from={q.chat.from} text={q.chat.text} />
+        </div>
+      )}
+      {q.visual && (
+        <div className="mb-4">
+          <VisualView visual={q.visual} />
+        </div>
+      )}
+      {INSTRUCTIONS[q.type] && <p className="mb-2.5 text-[13px] font-bold text-[#5b6b85]">{INSTRUCTIONS[q.type]}</p>}
 
-      {/* feedback + footer */}
-      <div
-        className={cn(
-          "px-5 py-4 border-t-2 transition-colors",
-          checked && correct && "bg-[#eefbe0] border-[#cdeaa3]",
-          checked && !correct && "bg-[#ffecec] border-[#f6c4c4]",
-          !checked && "bg-white border-[#e4eef0]",
+      <div key={q.key}>
+        {q.type === "choice" && response.type === "choice" && (
+          <ChoiceView q={q} selected={response.selected} checked={checked} onPick={(i) => onChange({ type: "choice", selected: i })} />
         )}
-      >
-        {checked && (
-          <div className="flex items-start gap-2 mb-3 animate-rise-in" aria-live="polite">
-            <img src={correct ? ASSETS.mascotCheer : ASSETS.mascotSad} alt="" className="w-12 h-12 shrink-0" />
-            <div>
-              <p className={cn("font-display font-extrabold", correct ? "text-[#4a6d10]" : "text-[#c0262c]")}>
-                {correct
-                  ? "Correct! Nice work, Agent."
-                  : q.type === "sort" || q.type === "spot" || q.type === "match" || q.type === "order"
-                    ? "Almost! Check the red ones."
-                    : "Not quite. Here's why:"}
-              </p>
-              <p className="text-[14px] font-semibold text-[#3c4a63] mt-0.5">{q.explain}</p>
-              {outOfLives && (
-                <p className="text-[13px] font-extrabold text-[#c0262c] mt-1">Out of shields! Let's see how you did.</p>
-              )}
-            </div>
-          </div>
+        {q.type === "sort" && response.type === "sort" && (
+          <SortView q={q} placed={response.placed} checked={checked} onPlace={(placed) => onChange({ type: "sort", placed })} />
         )}
-
-        {!checked ? (
-          <ChunkyButton color={ready ? "teal" : "white"} disabled={!ready} className="w-full py-4 text-lg" onClick={handleCheck}>
-            Check
-          </ChunkyButton>
-        ) : (
-          <ChunkyButton color={correct ? "lime" : "coral"} className="w-full py-4 text-lg" onClick={handleNext}>
-            {qi < total - 1 && !outOfLives ? "Continue" : "Finish"}
-          </ChunkyButton>
+        {q.type === "spot" && response.type === "spot" && (
+          <SpotView q={q} flags={response.flags} checked={checked} onFlags={(flags) => onChange({ type: "spot", flags })} />
+        )}
+        {q.type === "order" && response.type === "order" && (
+          <OrderView q={q} seq={response.seq} checked={checked} onSeq={(seq) => onChange({ type: "order", seq })} />
+        )}
+        {q.type === "match" && response.type === "match" && (
+          <MatchView q={q} r={response} checked={checked} onChange={onChange} />
+        )}
+        {q.type === "input" && response.type === "input" && (
+          <InputView
+            q={q}
+            text={response.text}
+            checked={checked}
+            onText={(text) => onChange({ type: "input", text })}
+            onSubmit={onSubmit}
+          />
         )}
       </div>
+    </div>
+  );
+}
+
+/** The bottom bar: Check, then the explanation and the button to move on. */
+export function AnswerBar({
+  q,
+  checked,
+  correct,
+  ready,
+  note,
+  nextLabel,
+  onCheck,
+  onNext,
+}: {
+  q: PreparedQuestion;
+  checked: boolean;
+  correct: boolean;
+  ready: boolean;
+  /** An extra line under the explanation. */
+  note?: string | false;
+  nextLabel: string;
+  onCheck: () => void;
+  onNext: () => void;
+}) {
+  return (
+    <div
+      className={cn(
+        "px-5 py-4 border-t-2 transition-colors",
+        checked && correct && "bg-[#eefbe0] border-[#cdeaa3]",
+        checked && !correct && "bg-[#ffecec] border-[#f6c4c4]",
+        !checked && "bg-white border-[#e4eef0]",
+      )}
+    >
+      {checked && (
+        <div className="flex items-start gap-2 mb-3 animate-rise-in" aria-live="polite">
+          <img src={correct ? ASSETS.mascotCheer : ASSETS.mascotSad} alt="" className="w-12 h-12 shrink-0" />
+          <div>
+            <p className={cn("font-display font-extrabold", correct ? "text-[#4a6d10]" : "text-[#c0262c]")}>
+              {correct
+                ? "Correct! Nice work, Agent."
+                : q.type === "sort" || q.type === "spot" || q.type === "match" || q.type === "order"
+                  ? "Almost! Check the red ones."
+                  : "Not quite. Here's why:"}
+            </p>
+            <p className="text-[14px] font-semibold text-[#3c4a63] mt-0.5">{q.explain}</p>
+            {note && (
+              <p className="text-[13px] font-extrabold text-[#c0262c] mt-1">{note}</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {!checked ? (
+        <ChunkyButton color={ready ? "teal" : "white"} disabled={!ready} className="w-full py-4 text-lg" onClick={onCheck}>
+          Check
+        </ChunkyButton>
+      ) : (
+        <ChunkyButton color={correct ? "lime" : "coral"} className="w-full py-4 text-lg" onClick={onNext}>
+          {nextLabel}
+        </ChunkyButton>
+      )}
     </div>
   );
 }

@@ -113,7 +113,8 @@ export const REVIEW_XP_PER_FIX = 5;
 export const FREEZE_COST = 20;
 export const MAX_FREEZES = 2;
 export const ACTIVITY_DAYS_KEPT = 90;
-export const BOSS_QUESTION_COUNT = 8;
+/** Enough for the longest possible battle (see battle.ts), so it never runs out of questions. */
+export const BOSS_QUESTION_COUNT = 20;
 /** Questions from earlier worlds mixed into each boss (interleaved review). */
 export const BOSS_PAST_WORLD_QUESTIONS = 2;
 export const RECHARGE_QUESTION_COUNT = 6;
@@ -413,9 +414,9 @@ export function prepareSkipTest(world: World, rand: () => number = Math.random) 
     .filter((q): q is PreparedQuestion => q !== null);
 }
 
-/** Where a lesson starts: its teaching cards if it has any, otherwise straight to the quiz. */
+/** Where a lesson starts: its teaching cards if it has any. Bosses go straight to the battle, which tells the story itself. */
 export function lessonPath(world: World, lesson: Lesson) {
-  return lesson.cards.length ? `/lesson/${world.id}/${lesson.id}` : `/quiz/${world.id}/${lesson.id}`;
+  return lesson.cards.length && lesson.kind !== "boss" ? `/lesson/${world.id}/${lesson.id}` : `/quiz/${world.id}/${lesson.id}`;
 }
 
 export function isWorldComplete(world: World, p: KidProgress) {
@@ -561,14 +562,15 @@ export interface LessonOutcome {
 
 export function applyLessonResult(
   p: KidProgress,
-  input: { lesson: Lesson; answers: AnswerResult[]; seconds: number; today: string },
+  /** `won` decides a boss battle; other lessons are passed by reaching the pass mark. */
+  input: { lesson: Lesson; answers: AnswerResult[]; seconds: number; today: string; won?: boolean },
 ): { progress: KidProgress; outcome: LessonOutcome } {
-  const { lesson, answers, seconds, today } = input;
+  const { lesson, answers, seconds, today, won } = input;
   const total = answers.length;
   const correct = answers.filter((a) => a.correct).length;
   const mark = passMark(total);
-  const passed = correct >= mark;
-  const perfect = total > 0 && correct === total;
+  const passed = won ?? correct >= mark;
+  const perfect = passed && total > 0 && correct === total;
 
   const prev = p.lessons[lesson.id];
   const firstPass = passed && !prev?.passed;
@@ -577,6 +579,12 @@ export function applyLessonResult(
 
   const bossPrize = BOSS_COLLECTIBLES[lesson.id];
   const collectible = firstPass && bossPrize && !p.collectibles.includes(bossPrize) ? bossPrize : undefined;
+
+  // Battles vary in length, so the best score is the best share of right answers.
+  const best =
+    !prev?.total || correct / total >= prev.bestCorrect / prev.total
+      ? { bestCorrect: correct, total }
+      : { bestCorrect: prev.bestCorrect, total: prev.total };
 
   // Wrong answers go to the review list; right answers clear them from it.
   const fixed = new Set(answers.filter((a) => a.correct).map((a) => a.key));
@@ -598,8 +606,7 @@ export function applyLessonResult(
       [lesson.id]: {
         attempts: (prev?.attempts ?? 0) + 1,
         passed: passed || !!prev?.passed,
-        bestCorrect: Math.max(prev?.bestCorrect ?? 0, correct),
-        total,
+        ...best,
         perfect: perfect || !!prev?.perfect,
         firstPassedOn: prev?.firstPassedOn ?? (passed ? today : undefined),
       },
