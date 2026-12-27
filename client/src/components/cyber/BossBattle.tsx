@@ -27,7 +27,7 @@ import {
   newBattle,
   readyPower,
 } from "@/lib/battle";
-import { ATTACK_LANDS, BLAST_OFF, FIRE_LANDS, LANDS, STORM_LANDS, loadBattle, useBattleScene } from "@/lib/battleRive";
+import { ATTACK_LANDS, BLAST_OFF, FIRE_LANDS, LANDS, STORM_LANDS, SWORDS_MEET, hasBattleArt, loadBattle, useBattleScene } from "@/lib/battleRive";
 import { prefersReducedMotion } from "@/lib/rive";
 import { cn } from "@/lib/utils";
 import { BOSS_LOOKS } from "@/components/cyber/BossBanner";
@@ -62,6 +62,31 @@ function stand(art: string, size: number, room = Infinity) {
   const [top, feet] = BODY[art];
   const scale = Math.min(size, room / (feet - top));
   return `translate(-50%, ${(((1000 - feet) / 1200 - 0.045) * scale * 100).toFixed(1)}%) scale(${scale.toFixed(3)})`;
+}
+
+/** The scene is this much bigger than its frame on every side. */
+const BLEED = 16;
+/** The letters' top and bottom edge on the Title artboard, as a share of its height. */
+const LETTERS = [0.16, 0.86];
+
+/**
+ * Shares the cutscene out so "BOSS BATTLE" is always clear of the boss: the
+ * title sits at the top, and the boss gets whatever is left down to `floor`
+ * (px from the bottom of the screen). Short screens get a smaller title, and
+ * very short ones none, as it has already been shown full size.
+ */
+function layOutIntro(frame: { w: number; h: number }, floor: number, big: number, wish: number) {
+  const width = (frame.w + BLEED * 2) * 1.12;
+  const letters = (width * 900 * (LETTERS[1] - LETTERS[0])) / 1300;
+  const unit = width / 1300; // px per unit of the boss's artboard
+  const space = frame.h - floor - 26; // 26 = air above the title, under it and at the boss's feet
+  const fit = Math.min(big, (space - wish * unit) / letters);
+  const title = fit >= 0.36 ? fit : space >= 200 ? 0.36 : 0;
+  return {
+    title,
+    top: BLEED + 8 - (width * 900 * LETTERS[0] * title) / 1300,
+    room: Math.max(120, (space - letters * title) / unit),
+  };
 }
 
 /** "Boss: The Vault Lock" → "The Vault Lock" */
@@ -128,6 +153,19 @@ function Battle({ world, lesson, questions, skipIntro, onExit, onFinish }: Props
   const effects = useBattleScene("Effects");
   const arena = useRef<HTMLDivElement>(null);
   const flash = useRef<HTMLDivElement>(null);
+
+  /** Size of the screen, for laying out the cutscene. */
+  const root = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState({ w: 390, h: 844 });
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const measure = () => setFrame({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   /* ----- timing ----- */
   const timers = useRef(new Set<number>());
@@ -281,9 +319,11 @@ function Battle({ world, lesson, questions, skipIntro, onExit, onFinish }: Props
 
   const fighting = phase === "fight";
   const intro = phase === "intro";
+  const plan =
+    beat === "reveal" ? layOutIntro(frame, storyHeight + 14, 0.56, 500) : layOutIntro(frame, frame.h * 0.26, 0.7, 780);
 
   return (
-    <div className="absolute inset-0 flex flex-col overflow-hidden bg-[#f4fafb]">
+    <div ref={root} className="absolute inset-0 flex flex-col overflow-hidden bg-[#f4fafb]">
       <div
         onClick={skip}
         className={cn(
@@ -312,8 +352,8 @@ function Battle({ world, lesson, questions, skipIntro, onExit, onFinish }: Props
               fighting
                 ? { bottom: 20, transform: stand(look.art, 0.74, 435) }
                 : intro && beat === "reveal"
-                  ? { bottom: storyHeight + 26, transform: stand(look.art, 0.8, 500) }
-                  : { bottom: "26%", transform: stand(look.art, 1) }
+                  ? { bottom: storyHeight + 26, transform: stand(look.art, 0.8, Math.min(500, plan.room)) }
+                  : { bottom: "26%", transform: stand(look.art, 1, intro ? plan.room : undefined) }
             }
           >
             <canvas
@@ -330,11 +370,11 @@ function Battle({ world, lesson, questions, skipIntro, onExit, onFinish }: Props
             <Scene
               artboard="Title"
               label="Boss battle!"
-              className="absolute left-1/2 w-[112%] aspect-[1300/900] pointer-events-none transition-[top,transform] duration-500 ease-[cubic-bezier(.3,0,.1,1)] origin-top"
+              className="absolute left-1/2 w-[112%] aspect-[1300/900] pointer-events-none transition-[top,transform,opacity] duration-500 ease-[cubic-bezier(.3,0,.1,1)] origin-top"
               style={
                 beat === "title"
                   ? { top: "26%", transform: "translateX(-50%)" }
-                  : { top: 0, transform: `translateX(-50%) scale(${beat === "reveal" ? 0.56 : 0.7})` }
+                  : { top: plan.top, transform: `translateX(-50%) scale(${plan.title.toFixed(3)})`, opacity: plan.title ? 1 : 0 }
               }
             />
           )}
@@ -594,7 +634,13 @@ function Story({
   const card = lesson.cards[0];
   const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (root.current) onHeight(root.current.offsetHeight);
+    const el = root.current;
+    if (!el) return;
+    const measure = () => onHeight(el.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [onHeight]);
   return (
     <div
@@ -622,18 +668,48 @@ function Story({
         )}
       </div>
       <div className="px-5 pt-3 pb-4">
-        <ChunkyButton
-          color="coral"
-          className="w-full py-4 text-lg"
-          onClick={(e) => {
-            e.stopPropagation();
-            onFight();
-          }}
-        >
-          Fight! ⚔️
-        </ChunkyButton>
+        <FightButton onFight={onFight} />
       </div>
     </div>
+  );
+}
+
+/** The animated "FIGHT!" button. Tapping it smashes the swords together, then the battle starts. */
+function FightButton({ onFight }: { onFight: () => void }) {
+  const [pressed, setPressed] = useState(false);
+  const { canvas, fire } = useBattleScene("FightButton", { booleans: { pressed } });
+  const going = useRef(0);
+  useEffect(() => () => clearTimeout(going.current), []);
+  const go = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation(); // a tap on the scene behind skips the cutscene
+    if (going.current) return;
+    if (prefersReducedMotion() || !hasBattleArt()) return onFight();
+    fire("go");
+    going.current = window.setTimeout(onFight, SWORDS_MEET + 190);
+  };
+  if (!hasBattleArt())
+    return (
+      <ChunkyButton color="coral" className="w-full py-4 text-lg" onClick={go}>
+        Fight! ⚔️
+      </ChunkyButton>
+    );
+  return (
+    <button
+      aria-label="Fight!"
+      onClick={go}
+      onPointerDown={() => setPressed(true)}
+      onPointerUp={() => setPressed(false)}
+      onPointerLeave={() => setPressed(false)}
+      onPointerCancel={() => setPressed(false)}
+      className="relative block w-full aspect-[1950/308] rounded-[1.1rem] touch-manipulation outline-none focus-visible:ring-4 focus-visible:ring-[#ff9d1c]/70 focus-visible:ring-offset-2"
+    >
+      {/* 90 units of glow around the 1950x308 button */}
+      <canvas
+        ref={canvas}
+        aria-hidden
+        className="absolute left-1/2 top-1/2 w-[109.23%] aspect-[2130/488] max-w-none -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+      />
+    </button>
   );
 }
 

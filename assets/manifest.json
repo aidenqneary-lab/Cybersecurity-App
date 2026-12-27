@@ -383,9 +383,9 @@
     {
       "key": "mascotThink",
       "path": "assets/images/ui/mascot-think.webp",
-      "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-think-bdmgdyVnc92nVZeG7wrCwC.webp",
-      "bytes": 130162,
-      "sha256": "6ad501fb2f6916b705dd885be42b8847cc153284d6f36f5d4c7085bdebd5bbff"
+      "originalSource": "supplied by the project owner",
+      "bytes": 112998,
+      "sha256": "fd3a03addb6563ae5e9188288fe6e44e023084b6394ec8cc67a972b50fb7b268"
     },
     {
       "key": "mascotWave",

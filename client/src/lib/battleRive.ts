@@ -17,6 +17,8 @@
  *    play as soon as they open. calm shows the final pose.
  *  - Power (300x300): level 0 empty, 1 fire, 2 lightning.
  *  - Shield (280x300): smash breaks it; broken starts it already gone.
+ *  - FightButton (2130x488): the button with 90 of empty margin on every side for
+ *    its glow. pressed pushes it down; go smashes the swords (they meet at SWORDS_MEET).
  */
 import { useCallback, useEffect, useRef } from "react";
 import { Alignment, Fit, Layout, Rive, RiveFile, type ViewModelInstance } from "@rive-app/canvas";
@@ -29,6 +31,7 @@ export const ATTACK_LANDS = 360;
 export const FIRE_LANDS = 400;
 export const STORM_LANDS = 500;
 export const BLAST_OFF = 1780;
+export const SWORDS_MEET = 190;
 
 let file: RiveFile | null = null;
 let loading: Promise<RiveFile> | null = null;
@@ -53,20 +56,27 @@ export function loadBattle() {
   return loading;
 }
 
+/** False if battle.riv couldn't be loaded, so there is nothing to draw. */
+export const hasBattleArt = () => file !== null;
+
 /**
  * Plays an artboard of battle.riv on a canvas. Call it only once loadBattle has
- * resolved. `numbers` are kept in step with the view model; `fire` pulls a trigger.
+ * resolved. `numbers` and `booleans` are kept in step with the view model; `fire` pulls a trigger.
  */
-export function useBattleScene(artboard: string, { numbers, cover }: { numbers?: Record<string, number>; cover?: boolean } = {}) {
+export function useBattleScene(artboard: string, { numbers, booleans, cover }: { numbers?: Record<string, number>; booleans?: Record<string, boolean>; cover?: boolean } = {}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const vm = useRef<ViewModelInstance | null>(null);
-  const wanted = useRef(numbers);
-  wanted.current = numbers;
+  const wanted = useRef({ numbers, booleans });
+  wanted.current = { numbers, booleans };
 
   const sync = () => {
-    for (const [name, value] of Object.entries(wanted.current ?? {})) {
+    for (const [name, value] of Object.entries(wanted.current.numbers ?? {})) {
       const n = vm.current?.number(name);
       if (n && n.value !== value) n.value = value;
+    }
+    for (const [name, value] of Object.entries(wanted.current.booleans ?? {})) {
+      const b = vm.current?.boolean(name);
+      if (b && b.value !== value) b.value = value;
     }
   };
 

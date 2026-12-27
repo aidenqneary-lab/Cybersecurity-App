@@ -129,7 +129,7 @@ export default function Lesson() {
             </div>
 
             <div className="mt-4 flex items-end gap-2">
-              <img src={ASSETS.mascotThink} alt="" className="w-16 h-16 animate-float-y" />
+              <img src={ASSETS.mascotThink} alt="" className="w-16 h-16" />
               <div className="card-chunky px-3 py-2 text-[13px] font-bold text-[#5b6b85] mb-2">
                 {lesson.kind === "review"
                   ? `Key fact ${step + 1} of ${total}. Questions from earlier missions are next!`
