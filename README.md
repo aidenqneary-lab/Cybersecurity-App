@@ -17,11 +17,12 @@ A React + TypeScript cybersecurity learning app for children aged 7–13. It inc
 
 ### The hero shop
 
-`/shop` has three tabs: Store, My Heroes and Coming Soon. Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
+`/shop` has four sections: Heroes (Shop, My Heroes, Kits and Limiteds), Subscriptions, Banners and Keys. Kits, Limiteds, Subscriptions and Banners are empty for now and show an "on the way" message, set in `EMPTY` in [`client/src/pages/Shop.tsx`](client/src/pages/Shop.tsx). Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
 
 - **Add a hero:** add an entry with a rarity and an `unlock`, which can mix Cyber Keys, a level, badges, a best streak and collectibles. No `unlock` means it's a free starter. Keys are spent; everything else only has to be reached.
 - **Tease a hero:** add a line to `COMING_SOON` in the same file, and delete it when the hero arrives.
-- **Animations:** the shop front, stages and chests are Rive artboards in `assets/animations/shop.riv`, listed at the top of [`client/src/components/shop/ShopArt.tsx`](client/src/components/shop/ShopArt.tsx).
+- **Key packs:** `KEY_PACKS` in the same file. **Nothing can be bought yet:** there is no checkout, the amounts and prices are placeholders, and tapping a pack only says so. Real sales need a payment provider and a check that a grown-up agrees.
+- **Animations:** the shop front, stages, chests and key packs are Rive artboards in `assets/animations/shop.riv`, listed at the top of [`client/src/components/shop/ShopArt.tsx`](client/src/components/shop/ShopArt.tsx).
 
 ## Run locally
 

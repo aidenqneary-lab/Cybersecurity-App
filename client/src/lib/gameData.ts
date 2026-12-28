@@ -382,7 +382,28 @@ export const CHARACTERS: Character[] = [
 ];
 
 /**
- * Teasers for the shop's Coming Soon tab. When a hero is ready, delete its line
+ * The key packs in the shop's Keys section. Nothing can be bought yet: there is no
+ * checkout, so tapping one only explains that. Amounts and prices are placeholders.
+ */
+export interface KeyPack {
+  id: string;
+  name: string;
+  keys: number;
+  price: string;
+  /** Artboard in shop.riv. */
+  art: "KeyOne" | "KeyPile" | "KeyChest";
+  /** The card borrows this rarity's colours. */
+  look: Rarity;
+}
+
+export const KEY_PACKS: KeyPack[] = [
+  { id: "keys-100", name: "Starter Keys", keys: 100, price: "$0.99", art: "KeyOne", look: "rare" },
+  { id: "keys-500", name: "Key Pile", keys: 500, price: "$3.99", art: "KeyPile", look: "epic" },
+  { id: "keys-1200", name: "Key Chest", keys: 1200, price: "$7.99", art: "KeyChest", look: "legendary" },
+];
+
+/**
+ * Teasers at the end of the hero shop. When a hero is ready, delete its line
  * here and add the hero to CHARACTERS.
  */
 export interface ComingSoon {

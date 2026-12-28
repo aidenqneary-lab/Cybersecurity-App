@@ -10,11 +10,13 @@
  *    pedestal and backdrop a hero stands on. The hero is a picture the page puts
  *    on top (see HeroOnStage).
  *  - Mystery (400x400): a locked chest, for heroes that aren't out yet
+ *  - KeyOne, KeyPile (400x400) and KeyChest (760x440): the key packs
  *  - Capsule (600x600): the chest that bursts open when a hero is unlocked
  * The chest is the player's artwork in three pieces (lid, base, shield lock) with
  * the glow cut out, so the tint shape behind it lights it up in any colour.
+ * The key packs are built from the keyart-* pictures, cut from the key artwork.
  * Inputs: calm (bool: reduced motion, everything holds still), poke (trigger:
- * the pedestal bounces and sparkles), tint (color, Mystery and Capsule),
+ * the art jumps and sparkles), tint (color, Mystery and Capsule),
  * open (trigger, Capsule).
  */
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";

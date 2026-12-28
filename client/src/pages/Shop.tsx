@@ -1,39 +1,61 @@
 /**
- * Hero Shop. Three tabs:
- *  - Store: every hero the player doesn't have yet, by rarity
- *  - My Heroes: the ones they own, ready to equip
- *  - Coming Soon: teasers from COMING_SOON in gameData.ts
- * To add a hero, add it to CHARACTERS there; it shows up here by itself. To add a
- * tab, add it to TABS and give it a section below.
+ * The shop. Four sections, and Heroes has tabs of its own:
+ *  - Heroes: Shop (heroes to unlock, by rarity, then COMING_SOON teasers),
+ *    My Heroes, Kits and Limiteds
+ *  - Subscriptions
+ *  - Banners
+ *  - Keys: KEY_PACKS from gameData.ts
+ * Kits, Limiteds, Subscriptions and Banners are empty for now: each shows its
+ * EMPTY message. To fill one, take it out of EMPTY and render it next to the others.
+ * To add a hero, add it to CHARACTERS in gameData.ts; it shows up here by itself.
  */
 import { useRef, useState } from "react";
 import { Link, useParams } from "wouter";
-import { Award, Sparkles, Star } from "lucide-react";
+import { Award, Crown, Flag, KeyRound, Shield, Sparkles, Star } from "lucide-react";
 import { toast } from "sonner";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { StatPill } from "@/components/cyber/UI";
 import { HeroCard, lookVars } from "@/components/shop/HeroCard";
 import { HeroDetail } from "@/components/shop/HeroDetail";
 import { HeroOnStage, RARITY_LOOK, ShopArt, useNearScreen, type ShopArtHandle } from "@/components/shop/ShopArt";
+import { KeyPacks } from "@/components/shop/KeyPacks";
 import { UnlockScene } from "@/components/shop/UnlockScene";
 import { usePlayer } from "@/contexts/GameContext";
-import { ASSETS, CHARACTERS, COMING_SOON, FEATURED_POOL, RARITY, RARITY_ORDER, type Character, type ComingSoon } from "@/lib/gameData";
+import { ASSETS, CHARACTERS, COMING_SOON, FEATURED_POOL, RARITY, RARITY_ORDER, type Character, type ComingSoon, type Rarity } from "@/lib/gameData";
 import { heroRequirements } from "@/lib/gameRules";
 import { cn } from "@/lib/utils";
 
-const TABS = [
-  { id: "store", label: "Store" },
+const HERO_TABS = [
+  { id: "store", label: "Shop" },
   { id: "mine", label: "My Heroes" },
-  { id: "soon", label: "Coming Soon" },
+  { id: "kits", label: "Kits" },
+  { id: "limiteds", label: "Limiteds" },
 ] as const;
-type TabId = (typeof TABS)[number]["id"];
+const SECTIONS = [
+  { id: "store", label: "Heroes", icon: Shield },
+  { id: "subscriptions", label: "Subscriptions", icon: Crown },
+  { id: "banners", label: "Banners", icon: Flag },
+  { id: "keys", label: "Keys", icon: KeyRound },
+] as const;
+type TabId = (typeof HERO_TABS)[number]["id"] | (typeof SECTIONS)[number]["id"];
+
+const EMPTY: Partial<Record<TabId, { title: string; text: string; look: Rarity }>> = {
+  kits: { title: "Kits are on the way", text: "The first hero kits will land right here.", look: "rare" },
+  limiteds: { title: "Limiteds are on the way", text: "Special heroes that only visit for a short time will show up here.", look: "legendary" },
+  subscriptions: { title: "Subscriptions are on the way", text: "We're still working on these. Check back soon!", look: "epic" },
+  banners: { title: "Banners are on the way", text: "Soon you'll find banners to collect here.", look: "mythical" },
+};
+
+const tabHref = (id: TabId) => (id === "store" ? "/shop" : `/shop/${id}`);
 
 const byRarity = (heroes: Character[]) =>
   RARITY_ORDER.map((rarity) => ({ rarity, heroes: heroes.filter((c) => c.rarity === rarity) })).filter((s) => s.heroes.length);
 
 export default function Shop() {
   const params = useParams<{ tab?: string }>();
-  const tab: TabId = TABS.find((t) => t.id === params.tab)?.id ?? "store";
+  const tab: TabId = [...HERO_TABS, ...SECTIONS].find((t) => t.id === params.tab)?.id ?? "store";
+  const inHeroes = HERO_TABS.some((t) => t.id === tab);
+  const empty = EMPTY[tab];
   const { keys, level, badgeCount, progress, featuredId, selectCharacter, unlockCharacter } = usePlayer();
   const [openId, setOpenId] = useState<string | null>(null);
   const [unlocked, setUnlocked] = useState<Character | null>(null);
@@ -82,9 +104,14 @@ export default function Shop() {
     />
   );
 
+  // A new tab starts at its top, but the shop front stays where it is if it's showing.
+  const toTop = () => {
+    if (tabsTop.current!.getBoundingClientRect().top < 0) tabsTop.current!.scrollIntoView();
+  };
+
   return (
     <AppLayout bg="#ffffff">
-      <h1 className="sr-only">Hero Shop</h1>
+      <h1 className="sr-only">Shop</h1>
       <button
         onClick={() => front.current?.fire("poke")}
         aria-label="The shop front. Tap to make it jingle!"
@@ -93,32 +120,55 @@ export default function Shop() {
         <ShopArt ref={front} art="Storefront" />
       </button>
 
+      <div className="flex justify-center gap-2 px-4 pb-2 pt-2">
+        <StatPill icon={<img src={ASSETS.colKey} alt="Cyber Keys" className="size-5 object-contain" />} value={keys} color="#0e8a98" />
+        <StatPill icon={<Star size={16} className="fill-[#76a716] text-[#76a716]" aria-label="Level" />} value={`Lv ${level}`} color="#5f8a14" />
+        <StatPill icon={<Award size={17} className="text-[#b07700]" aria-label="Badges" />} value={badgeCount} color="#b07700" />
+      </div>
+
+      {/* While shopping, only the tabs stay in view. */}
       <div ref={tabsTop} />
       <div className="sticky top-0 z-20 bg-white/95 px-4 pb-3 pt-2 backdrop-blur">
-        <div className="flex justify-center gap-2">
-          <StatPill icon={<img src={ASSETS.colKey} alt="Cyber Keys" className="size-5 object-contain" />} value={keys} color="#0e8a98" />
-          <StatPill icon={<Star size={16} className="fill-[#76a716] text-[#76a716]" aria-label="Level" />} value={`Lv ${level}`} color="#5f8a14" />
-          <StatPill icon={<Award size={17} className="text-[#b07700]" aria-label="Badges" />} value={badgeCount} color="#b07700" />
-        </div>
-        <nav aria-label="Shop sections" className="mt-3 grid grid-cols-3 gap-1 rounded-2xl bg-[#eef3f5] p-1.5">
-          {TABS.map((t) => (
-            <Link
-              key={t.id}
-              href={t.id === "store" ? "/shop" : `/shop/${t.id}`}
-              replace
-              aria-current={tab === t.id ? "page" : undefined}
-              onClick={() => {
-                if (tabsTop.current!.getBoundingClientRect().top < 0) tabsTop.current!.scrollIntoView();
-              }}
-              className={cn(
-                "flex min-h-11 items-center justify-center rounded-xl px-1 text-[14px] font-extrabold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#17b8c9]",
-                tab === t.id ? "bg-white text-[#15294d] shadow-[0_2px_0_#dce7ea]" : "text-[#5b6b85]",
-              )}
-            >
-              {t.label}
-            </Link>
-          ))}
+        <nav aria-label="Shop sections" className="flex gap-1 rounded-2xl bg-[#eef3f5] p-1.5">
+          {SECTIONS.map(({ id, label, icon: Icon }) => {
+            const active = id === tab || (id === "store" && inHeroes);
+            return (
+              <Link
+                key={id}
+                href={tabHref(id)}
+                replace
+                aria-current={active ? "page" : undefined}
+                onClick={toTop}
+                className={cn(
+                  "flex min-h-13 flex-auto flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[13px] font-extrabold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#17b8c9]",
+                  active ? "bg-white text-[#15294d] shadow-[0_2px_0_#dce7ea]" : "text-[#5b6b85]",
+                )}
+              >
+                <Icon size={19} strokeWidth={2.6} className={active ? "text-[#0e8a98]" : undefined} />
+                {label}
+              </Link>
+            );
+          })}
         </nav>
+        {inHeroes && (
+          <nav aria-label="Heroes" className="mt-2.5 flex justify-center gap-1.5">
+            {HERO_TABS.map(({ id, label }) => (
+              <Link
+                key={id}
+                href={tabHref(id)}
+                replace
+                aria-current={tab === id ? "page" : undefined}
+                onClick={toTop}
+                className={cn(
+                  "flex min-h-10 flex-auto items-center justify-center rounded-full border-2 px-2 text-[14px] font-extrabold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#17b8c9]",
+                  tab === id ? "border-[#0b7a87] bg-[#0b7a87] text-white" : "border-[#dce7ea] bg-white text-[#5b6b85]",
+                )}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
       </div>
 
       <div key={tab} className="px-4 pb-6 pt-4">
@@ -135,7 +185,7 @@ export default function Shop() {
               <div className="py-10 text-center text-[#15294d]">
                 <img src={ASSETS.mascotCheer} alt="" className="mx-auto size-32 animate-bob" />
                 <p className="mt-3 font-display text-2xl font-extrabold">You got every hero!</p>
-                <p className="mt-1 text-[15px] font-bold text-[#5b6b85]">New ones are on the way. Peek at Coming Soon.</p>
+                <p className="mt-1 text-[15px] font-bold text-[#5b6b85]">New ones are on the way.</p>
               </div>
             )}
             {byRarity(forSale).map((s) => (
@@ -143,6 +193,15 @@ export default function Shop() {
                 {s.heroes.map(card)}
               </Section>
             ))}
+            <section className="mt-8" aria-label="Coming soon">
+              <h2 className="font-display text-xl font-extrabold text-[#15294d]">Coming soon</h2>
+              <p className="mb-3 text-[15px] font-bold text-[#5b6b85]">Who's inside? New heroes are on their way!</p>
+              <div className="grid grid-cols-2 gap-3">
+                {COMING_SOON.map((c, i) => (
+                  <MysteryCard key={c.id} teaser={c} delay={i * 60} />
+                ))}
+              </div>
+            </section>
           </>
         )}
 
@@ -167,16 +226,8 @@ export default function Shop() {
           </>
         )}
 
-        {tab === "soon" && (
-          <>
-            <p className="text-center text-[15px] font-bold text-[#5b6b85]">Who's inside? New heroes are on their way!</p>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              {COMING_SOON.map((c, i) => (
-                <MysteryCard key={c.id} teaser={c} delay={i * 60} />
-              ))}
-            </div>
-          </>
-        )}
+        {tab === "keys" && <KeyPacks />}
+        {empty && <EmptyShelf {...empty} />}
       </div>
 
       {open && (
@@ -230,6 +281,26 @@ function Featured({ hero, onOpen }: { hero: Character; onOpen: () => void }) {
         <span className="hero-card-cta mt-3 inline-block rounded-xl px-4 py-2 text-[14px] font-extrabold">Take a look</span>
       </span>
     </button>
+  );
+}
+
+/** A section with nothing on sale yet: a locked chest and a line about what's coming. */
+function EmptyShelf({ title, text, look }: { title: string; text: string; look: Rarity }) {
+  const art = useRef<ShopArtHandle>(null);
+  return (
+    <div className="py-4 text-center text-[#15294d]" style={lookVars(look)}>
+      <button
+        onClick={() => art.current?.fire("poke")}
+        aria-label="A locked chest. Tap to make it jump!"
+        className="mystery-card mx-auto block w-[min(68%,260px)] animate-rise-in rounded-3xl p-1.5 outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]"
+      >
+        <span className="block aspect-square overflow-hidden rounded-[1.15rem]">
+          <ShopArt ref={art} art="Mystery" tint={RARITY_LOOK[look].tint} />
+        </span>
+      </button>
+      <h2 className="mt-5 font-display text-2xl font-extrabold leading-tight">{title}</h2>
+      <p className="mx-auto mt-1 max-w-[300px] text-[15px] font-bold leading-snug text-[#5b6b85]">{text}</p>
+    </div>
   );
 }
 
