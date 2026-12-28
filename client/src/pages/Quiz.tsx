@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Redirect, useLocation, useRoute } from "wouter";
 import { COLLECTIBLES, WORLDS } from "@/lib/gameData";
-import { isLessonUnlocked, prepareQuiz, type LessonOutcome } from "@/lib/gameRules";
+import { canOpenLesson } from "@/lib/classroom";
+import { prepareQuiz, type LessonOutcome } from "@/lib/gameRules";
 import { lessonSeconds } from "@/lib/lessonClock";
 import { PhoneShell, ChunkyButton } from "@/components/cyber/UI";
 import { LessonRewards } from "@/components/cyber/LessonRewards";
@@ -13,14 +14,14 @@ import type { World, Lesson } from "@/lib/gameData";
 
 export default function Quiz() {
   const [, params] = useRoute("/quiz/:worldId/:lessonId");
-  const { progress } = usePlayer();
+  const { progress, access } = usePlayer();
   const world = WORLDS.find((w) => w.id === params?.worldId);
   const lessonIndex = world?.lessons.findIndex((l) => l.id === params?.lessonId) ?? -1;
   const lesson = world?.lessons[lessonIndex];
   // Bump to reshuffle and restart after a failed attempt.
   const [attempt, setAttempt] = useState(0);
 
-  if (!world || !lesson || !isLessonUnlocked(world, lessonIndex, progress)) return <Redirect to="/learn" />;
+  if (!world || !lesson || !canOpenLesson(world, lessonIndex, progress, access)) return <Redirect to="/learn" />;
   return <QuizAttempt key={`${lesson.id}-${attempt}`} world={world} lesson={lesson} rematch={attempt > 0} onRetry={() => setAttempt((a) => a + 1)} />;
 }
 

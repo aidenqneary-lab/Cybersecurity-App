@@ -10,6 +10,7 @@ import {
 import { toast } from "sonner";
 import { BADGES, CHARACTERS, COLLECTIBLES, FEATURED_POOL, LEAGUES, levelFromXp, type Lesson, type World } from "@/lib/gameData";
 import * as rules from "@/lib/gameRules";
+import { accessFor, classroomOf, forgetStudent, newClassroom, openTasks, recordTaskRun, type Classroom, type ModuleModes } from "@/lib/classroom";
 import type { AnswerResult, FeedbackRating, KidProgress, LessonOutcome, SkipOutcome } from "@/lib/gameRules";
 import {
   clearAllData,
@@ -18,6 +19,8 @@ import {
   loadFamily,
   newId,
   newSalt,
+  notePinGuess,
+  pinWaitSeconds,
   saveActiveKidId,
   saveFamily,
   type Family,
@@ -42,11 +45,18 @@ interface GameState {
   linkGoogle: (account: GoogleAccount) => void;
   /** Add several agents at once (e.g. a class sharing one device). */
   addKids: (count: number) => void;
+  /** Add a student for each name a teacher typed. */
+  addStudents: (names: string[]) => void;
+  /** Change a student's name and/or their own module rules. */
+  updateStudent: (id: string, change: { displayName?: string; modules?: ModuleModes }) => void;
+  /** Change the class: its name, tasks or module rules. */
+  updateClassroom: (change: (c: Classroom) => Classroom) => void;
   removeKid: (id: string) => void;
   resetKid: (id: string) => void;
   selectKid: (id: string) => void;
   signOutKid: () => void;
-  unlockParent: (pin: string) => Promise<boolean>;
+  /** `wait` = seconds before another guess is allowed. */
+  unlockParent: (pin: string) => Promise<{ ok: boolean; wait: number }>;
   lockParent: () => void;
   changePin: (pin: string) => Promise<void>;
   deleteAllData: () => void;
@@ -146,6 +156,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const selectKid = useCallback((id: string) => {
     setKidId(id);
     saveActiveKidId(id);
+    // The device is about to be in a kid's hands.
+    setParentUnlocked(false);
   }, []);
 
   const createFamily = useCallback(
@@ -156,6 +168,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         version: 1,
         pinSalt: salt,
         pinHash: pin && salt ? await hashPin(pin, salt) : null,
+        pinLength: pin?.length,
         consentAt: pin ? new Date().toISOString() : null,
         role: pin ? (role ?? "parent") : null,
         kids: [k],
@@ -168,9 +181,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const setupGrownup = useCallback(
     async (pin: string, role: GrownupRole) => {
       const salt = newSalt();
-      const access = { pinSalt: salt, pinHash: await hashPin(pin, salt), consentAt: new Date().toISOString(), role };
+      const access = { pinSalt: salt, pinHash: await hashPin(pin, salt), pinLength: pin.length, consentAt: new Date().toISOString(), role };
       const fam = familyRef.current;
       commit(fam ? { ...fam, ...access } : { version: 1, ...access, kids: [] });
+      notePinGuess(true);
       setParentUnlocked(true);
     },
     [commit],
@@ -201,6 +215,39 @@ export function GameProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
+  const addStudents = useCallback(
+    (names: string[]) => {
+      const fam = familyRef.current;
+      if (!fam) return;
+      const starters = CHARACTERS.filter((c) => c.rarity === "common" && c.cost === 0);
+      const taken = new Set(fam.kids.map((k) => k.username));
+      const fresh = names.map((displayName, i) => {
+        let agent = rules.generateUsername();
+        while (taken.has(agent)) agent = rules.generateUsername();
+        taken.add(agent);
+        return { ...makeKid(agent, starters[(fam.kids.length + i) % starters.length].id), displayName };
+      });
+      commit({ ...fam, kids: [...fam.kids, ...fresh] });
+    },
+    [commit],
+  );
+
+  const updateStudent = useCallback(
+    (id: string, change: { displayName?: string; modules?: ModuleModes }) => {
+      const fam = familyRef.current;
+      if (fam) commit({ ...fam, kids: fam.kids.map((k) => (k.id === id ? { ...k, ...change } : k)) });
+    },
+    [commit],
+  );
+
+  const updateClassroom = useCallback(
+    (change: (c: Classroom) => Classroom) => {
+      const fam = familyRef.current;
+      if (fam) commit({ ...fam, classroom: change(fam.classroom ?? newClassroom()) });
+    },
+    [commit],
+  );
+
   const addKid = useCallback(
     (username: string, starter: string) => {
       const fam = familyRef.current;
@@ -215,7 +262,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     (id: string) => {
       const fam = familyRef.current;
       if (!fam) return;
-      commit({ ...fam, kids: fam.kids.filter((k) => k.id !== id) });
+      commit({
+        ...fam,
+        kids: fam.kids.filter((k) => k.id !== id),
+        classroom: fam.classroom && forgetStudent(fam.classroom, id, true),
+      });
       if (kidId === id) {
         setKidId(null);
         saveActiveKidId(null);
@@ -230,6 +281,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (!fam) return;
       commit({
         ...fam,
+        classroom: fam.classroom && forgetStudent(fam.classroom, id, false),
         kids: fam.kids.map((k) =>
           k.id === id ? { ...k, progress: rules.newProgress(k.progress.selectedCharacter, rules.dateKey()) } : k,
         ),
@@ -245,13 +297,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const unlockParent = useCallback(async (pin: string) => {
     const fam = familyRef.current;
-    if (!fam?.pinHash || !fam.pinSalt) return false;
+    if (!fam?.pinHash || !fam.pinSalt) return { ok: false, wait: 0 };
+    const wait = pinWaitSeconds();
+    if (wait) return { ok: false, wait };
     try {
       const ok = (await hashPin(pin, fam.pinSalt, fam.pinHash)) === fam.pinHash;
+      notePinGuess(ok);
       setParentUnlocked(ok);
-      return ok;
+      return { ok, wait: pinWaitSeconds() };
     } catch {
-      return false;
+      return { ok: false, wait: 0 };
     }
   }, []);
 
@@ -262,7 +317,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const fam = familyRef.current;
       if (!fam) return;
       const salt = newSalt();
-      commit({ ...fam, pinSalt: salt, pinHash: await hashPin(pin, salt) });
+      commit({ ...fam, pinSalt: salt, pinHash: await hashPin(pin, salt), pinLength: pin.length });
     },
     [commit],
   );
@@ -280,9 +335,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const r = updateKid((p, day) => rules.applyLessonResult(p, { lesson, answers, seconds, today: day, won }));
       if (!r) throw new Error("No active profile");
       announce(r.outcome.newBadges, r.outcome.collectible);
+      // Count it towards any task the teacher set.
+      const fam = familyRef.current;
+      if (fam?.role === "teacher" && fam.classroom && kidId) {
+        const { correct, total, passed } = r.outcome;
+        const run = { lessonId: lesson.id, correct, total, passed, seconds, today: rules.dateKey() };
+        const { classroom, finished } = recordTaskRun(fam.classroom, kidId, run);
+        commit({ ...fam, classroom });
+        if (finished) toast.success("Task done! ✅", { description: "Your teacher can see your score." });
+      }
       return r.outcome;
     },
-    [updateKid],
+    [updateKid, commit, kidId],
   );
 
   const finishReview = useCallback(
@@ -366,6 +430,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
         setupGrownup,
         addKid,
         addKids,
+        addStudents,
+        updateStudent,
+        updateClassroom,
         linkGoogle,
         removeKid,
         resetKid,
@@ -409,6 +476,10 @@ export function usePlayer() {
     ...game,
     kid,
     progress: p,
+    /** Which modules and lessons this kid can open (a teacher may limit them). */
+    access: accessFor(game.family, kid),
+    /** Unfinished tasks from the teacher, soonest due first. */
+    tasks: game.family?.role === "teacher" ? openTasks(classroomOf(game.family), kid.id, game.today) : [],
     name: kid.username,
     xp: p.xp,
     keys: p.keys,

@@ -5,11 +5,16 @@
  * server. When online accounts are added, swap these functions for API calls;
  * the rest of the app only talks to storage through this file.
  */
+import type { Classroom, ModuleModes } from "./classroom";
 import type { KidProgress } from "./gameRules";
 
 export interface KidProfile {
   id: string;
   username: string; // generated agent name, never a real name
+  /** The name a teacher typed for this student. Shown in the teacher portal and the profile picker only. */
+  displayName?: string;
+  /** This student's own module rules, on top of the class's (teacher portal). */
+  modules?: ModuleModes;
   createdAt: string;
   progress: KidProgress;
 }
@@ -20,12 +25,16 @@ export interface Family {
   // add a PIN later. All three are null until then.
   pinHash: string | null;
   pinSalt: string | null;
+  /** Teachers use 5 digits, parents 4. Missing on PINs set before the teacher portal (4). */
+  pinLength?: number;
   consentAt: string | null; // when the grown-up accepted the privacy policy
-  /** Who set up grown-up access; teachers see the class overview first. */
+  /** Who set up grown-up access: parents get the dashboard, teachers the teacher portal. */
   role?: GrownupRole | null;
   /** The Google account that signed in on this device. Missing on families set up before Google sign-in. */
   google?: GoogleAccount | null;
   kids: KidProfile[];
+  /** Tasks and module rules, when a teacher runs this device. */
+  classroom?: Classroom;
 }
 
 /** Who signed in with Google. Kept on this device only; no Google tokens are stored. */
@@ -39,6 +48,7 @@ export type GrownupRole = "parent" | "teacher";
 
 const FAMILY_KEY = "cybershield:family:v1";
 const ACTIVE_KID_KEY = "cybershield:active-kid";
+const PIN_TRIES_KEY = "cybershield:pin-tries";
 
 function read(key: string) {
   try {
@@ -79,6 +89,33 @@ export const saveActiveKidId = (id: string | null) => write(ACTIVE_KID_KEY, id);
 export function clearAllData() {
   write(FAMILY_KEY, null);
   write(ACTIVE_KID_KEY, null);
+  write(PIN_TRIES_KEY, null);
+}
+
+/* ----- wrong PIN guesses: after a few, guessing has to wait ----- */
+
+const FREE_TRIES = 5;
+
+function loadPinTries(): { fails: number; until: number } {
+  try {
+    const t = JSON.parse(read(PIN_TRIES_KEY) ?? "");
+    return { fails: Number(t.fails) || 0, until: Number(t.until) || 0 };
+  } catch {
+    return { fails: 0, until: 0 };
+  }
+}
+
+/** Seconds until another PIN guess is allowed. */
+export function pinWaitSeconds(now = Date.now()) {
+  return Math.max(0, Math.ceil((loadPinTries().until - now) / 1000));
+}
+
+/** 30 seconds after the 5th wrong guess in a row, doubling up to 15 minutes. */
+export function notePinGuess(ok: boolean, now = Date.now()) {
+  if (ok) return write(PIN_TRIES_KEY, null);
+  const fails = loadPinTries().fails + 1;
+  const wait = fails < FREE_TRIES ? 0 : Math.min(900, 30 * 2 ** (fails - FREE_TRIES));
+  return write(PIN_TRIES_KEY, JSON.stringify({ fails, until: now + wait * 1000 }));
 }
 
 const toHex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");

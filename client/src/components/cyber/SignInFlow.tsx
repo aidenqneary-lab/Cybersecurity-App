@@ -2,14 +2,15 @@
  * Onboarding for anyone this device doesn't know yet, under a progress bar
  * (like Duolingo's):
  *  1. "Who's using CyberShield?": Student, Parent, Teacher, or Skip (personal
- *     use). Only Skip works for now; the others say they're coming soon.
+ *     use). Teacher goes to the teacher portal, behind its own PIN (pages/Teacher.tsx).
+ *     Student and Parent say they're coming soon.
  *  2. Sign in: the hero on the left, Google sign-in buttons on the right.
  *  3. Make the first agent (rendered by the Login page).
  * A device that already has progress (set up before Google sign-in) just links
  * the Google account at step 2 and goes back to the profile picker.
  */
 import { useEffect, useState, type ReactNode } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 import { ArrowLeft, Backpack, GraduationCap, Sparkles, Users } from "lucide-react";
 import { BUILD_LABEL } from "@/lib/version";
@@ -18,7 +19,7 @@ import type { GoogleAccount } from "@/lib/storage";
 import { useGame } from "@/contexts/GameContext";
 import { DetectiveHero, RiveButton, SignInHero } from "./SignInRive";
 
-/** Who the app is being set up for. Only "personal" (Skip) can be picked so far. */
+/** Who the app is being set up for. */
 export type SetupPath = "personal" | "student" | "parent" | "teacher";
 type Step = "who" | "signin" | "setup";
 const STEPS: Step[] = ["who", "signin", "setup"];
@@ -32,6 +33,7 @@ export function SignInFlow({
   /** Set while the dev server is replaying this flow on a device that may already have progress. */
   onReplayDone?: () => void;
 }) {
+  const [, navigate] = useLocation();
   const { family, linkGoogle } = useGame();
   const [step, setStep] = useState<Step>("who");
   const [path, setPath] = useState<SetupPath>("personal");
@@ -94,6 +96,11 @@ export function SignInFlow({
         {step === "who" && (
           <WhoStep
             onPick={(p) => {
+              if (p === "teacher") {
+                navigate("/teacher");
+                onReplayDone?.();
+                return;
+              }
               setPath(p);
               setStep("signin");
             }}
@@ -178,7 +185,7 @@ const WHO: { path: SetupPath; title: string; detail: string; icon: ReactNode; ti
     detail: "I'm setting it up for my class",
     icon: <GraduationCap size={26} />,
     tint: "bg-[#efe6ff] text-[#6a3ad6]",
-    ready: false,
+    ready: true,
   },
   {
     path: "personal",

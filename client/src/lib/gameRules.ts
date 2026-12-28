@@ -238,17 +238,21 @@ export function isWorldUnlocked(world: World, p: KidProgress) {
   return !world.unlockAfter || isPassed(p, world.unlockAfter);
 }
 
-export function isLessonUnlocked(world: World, index: number, p: KidProgress) {
-  if (!isWorldUnlocked(world, p)) return false;
+/** `worldOpen` lets a teacher's module rules replace the usual world unlock. */
+export function isLessonUnlocked(world: World, index: number, p: KidProgress, worldOpen = isWorldUnlocked(world, p)) {
+  if (!worldOpen) return false;
   return index === 0 || isPassed(p, world.lessons[index - 1].id) || isPassed(p, world.lessons[index].id);
 }
 
 /** The next lesson to play: the first unlocked lesson that hasn't been passed yet. */
-export function nextLesson(p: KidProgress): { world: World; lesson: Lesson } | null {
+export function nextLesson(
+  p: KidProgress,
+  worldOpen: (w: World) => boolean = (w) => isWorldUnlocked(w, p),
+): { world: World; lesson: Lesson } | null {
   for (const world of WORLDS) {
-    if (!isWorldUnlocked(world, p)) continue;
+    if (!worldOpen(world)) continue;
     const i = world.lessons.findIndex((l) => !isPassed(p, l.id));
-    if (i >= 0 && isLessonUnlocked(world, i, p)) return { world, lesson: world.lessons[i] };
+    if (i >= 0 && isLessonUnlocked(world, i, p, true)) return { world, lesson: world.lessons[i] };
   }
   return null;
 }

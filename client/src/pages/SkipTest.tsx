@@ -10,6 +10,7 @@ import { useState } from "react";
 import { Redirect, useLocation, useRoute } from "wouter";
 import { COLLECTIBLES, DIFFICULTY, WORLDS, WORLD_THEMES } from "@/lib/gameData";
 import type { World } from "@/lib/gameData";
+import { canOpenWorld, canSkipTo } from "@/lib/classroom";
 import {
   isWorldComplete,
   prepareSkipTest,
@@ -27,20 +28,20 @@ const LIVES = SKIP_MAX_MISTAKES + 1;
 
 export default function SkipTest() {
   const [, params] = useRoute("/skip/:worldId");
-  const { progress } = usePlayer();
+  const { progress, access } = usePlayer();
   const world = WORLDS.find((w) => w.id === params?.worldId);
   const [attempt, setAttempt] = useState(0);
   // Checked once on arrival: passing the test completes the world, and the
   // result screen must still show after that.
   const [alreadyDone] = useState(() => !!world && isWorldComplete(world, progress));
 
-  if (!world || alreadyDone) return <Redirect to="/learn" />;
+  if (!world || alreadyDone || !canSkipTo(world, access)) return <Redirect to="/learn" />;
   return <SkipAttempt key={`${world.id}-${attempt}`} world={world} onRetry={() => setAttempt((a) => a + 1)} />;
 }
 
 function SkipAttempt({ world, onRetry }: { world: World; onRetry: () => void }) {
   const [, navigate] = useLocation();
-  const { finishSkip, progress } = usePlayer();
+  const { finishSkip, progress, access } = usePlayer();
   const [stage, setStage] = useState<"intro" | "test">("intro");
   const [questions] = useState(() => prepareSkipTest(world));
   const [startedAt, setStartedAt] = useState(() => Date.now());
@@ -143,7 +144,8 @@ function SkipAttempt({ world, onRetry }: { world: World; onRetry: () => void }) 
 
   const { passed, correct, total, mistakes, credited, xp, keys } = outcome;
   const prizes = COLLECTIBLES.filter((c) => outcome.collectibles.includes(c.id));
-  const next = WORLDS[wi + 1];
+  // A teacher may have closed the next world.
+  const next = [WORLDS[wi + 1]].find((w) => w && canOpenWorld(w, progress, access));
 
   // The same page as a finished lesson (Quiz.tsx), with Bolt turning into a star.
   return (

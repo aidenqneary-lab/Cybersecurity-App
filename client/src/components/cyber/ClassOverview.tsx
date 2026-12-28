@@ -1,5 +1,5 @@
 /**
- * Class / family overview for the grown-up dashboard: everyone at a glance, a
+ * Family overview for the parent dashboard (teachers have pages/Teacher.tsx): everyone at a glance, a
  * Level 1 progress grid, the questions agents miss most, lesson ratings, bulk
  * agent creation and the test-data export.
  */
@@ -19,7 +19,6 @@ const LEVEL_ONE = WORLDS[0];
 export function ClassOverview({ onOpenAgent }: { onOpenAgent: (id: string) => void }) {
   const { family, today, addKids } = useGame();
   const kids = family?.kids ?? [];
-  const isTeacher = family?.role === "teacher";
   const summaries = kids.map((k) => ({ kid: k, ...agentSummary(k, today) }));
   const activeThisWeek = summaries.filter((s) => s.weekMinutes > 0 || s.weekXp > 0).length;
   const avgPassed = kids.length ? (summaries.reduce((n, s) => n + s.passed, 0) / kids.length).toFixed(1) : "0";
@@ -42,7 +41,7 @@ export function ClassOverview({ onOpenAgent }: { onOpenAgent: (id: string) => vo
     <>
       <div className="grid grid-cols-2 gap-2">
         {[
-          { v: kids.length, l: isTeacher ? "Students" : "Agents" },
+          { v: kids.length, l: "Agents" },
           { v: activeThisWeek, l: "Active this week" },
           { v: avgPassed, l: "Avg lessons passed" },
           { v: `${totalMinutes}m`, l: "Minutes this week" },
@@ -57,7 +56,7 @@ export function ClassOverview({ onOpenAgent }: { onOpenAgent: (id: string) => vo
       {/* everyone */}
       <div className="card-chunky p-4">
         <h2 className="font-display font-extrabold text-[#15294d] flex items-center gap-2">
-          <Users size={18} className="text-[#17b8c9]" /> {isTeacher ? "Your Class" : "Your Agents"}
+          <Users size={18} className="text-[#17b8c9]" /> Your Agents
         </h2>
         <p className="text-[13px] font-bold text-[#5b6b85]">Tap an agent for their full report.</p>
         <div className="mt-2 divide-y-2 divide-[#eef3f5]">

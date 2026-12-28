@@ -3,16 +3,18 @@
  * Design: friendly Duolingo-style kids cyber-security app.
  * Brand palette: teal #17b8c9 / lime #9bd42b / navy #15294d / purple #6a3ad6 / sun #ffc93c.
  * Fonts: Baloo 2 (display) + Nunito (body). Chunky 3D buttons, soft cards.
- * Layout: header + stat pills → hero tip of the day → Daily Mission card → Review card
+ * Layout: header + stat pills → hero tip of the day → tasks from a teacher (if any) → Daily Mission card → Review card
  *   (when there are missed questions) → Character Shop "Featured Agent" card → streak bar.
  *   Paid upgrades are never shown to kids; "Agent Plus" lives in the parent dashboard.
  */
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { ASSETS, CHARACTERS, COLLECTIBLES, SHOP_THEMES, RARITY } from "@/lib/gameData";
-import { FREEZE_COST, MAX_FREEZES, MISSIONS, lessonPath, missionStatus, nextLesson, tipForDay } from "@/lib/gameRules";
+import { nextOpenLesson } from "@/lib/classroom";
+import { FREEZE_COST, MAX_FREEZES, MISSIONS, lessonPath, missionStatus, tipForDay } from "@/lib/gameRules";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton, StatPill } from "@/components/cyber/UI";
+import { TeacherTasks } from "@/components/cyber/TeacherTasks";
 import { CharacterShop } from "@/components/cyber/CharacterShop";
 import { usePlayer } from "@/contexts/GameContext";
 import { toast } from "sonner";
@@ -24,6 +26,8 @@ export default function Home() {
     keys,
     streak,
     progress,
+    access,
+    tasks,
     today,
     featuredId,
     rotateFeatured,
@@ -64,7 +68,7 @@ export default function Home() {
   const drillStatus = missionStatus(drill, progress, today);
   const hasDataGem = progress.collectibles.includes("col2");
   const drillReward = `+${drill.reward.xp} XP, +${drill.reward.keys} Cyber Keys${hasDataGem ? "" : ` and the ${COLLECTIBLES.find((c) => c.id === "col2")!.name} 💎`}`;
-  const up = nextLesson(progress);
+  const up = nextOpenLesson(progress, access);
   const continueTraining = () =>
     navigate(up ? lessonPath(up.world, up.lesson) : "/learn");
   const reviewCount = progress.mistakes.length;
@@ -132,6 +136,8 @@ export default function Home() {
             <p className="font-display font-bold text-[#15294d] text-[15px] leading-snug mt-1">{tip}</p>
           </div>
         </div>
+
+        <TeacherTasks tasks={tasks} today={today} />
 
         {/* ===== Daily Mission card ===== */}
         <div

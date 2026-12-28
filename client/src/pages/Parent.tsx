@@ -50,11 +50,10 @@ export default function Parent() {
   const [, navigate] = useLocation();
   const { family, today, lockParent, addKid } = useGame();
   const kids = family?.kids ?? [];
-  const isTeacher = family?.role === "teacher";
-  // "overview" = everyone at a glance; otherwise an agent's id. Teachers and
-  // families with several agents start on the overview.
+  // "overview" = everyone at a glance; otherwise an agent's id. Families
+  // with several agents start on the overview.
   const [view, setView] = useState<string>(() =>
-    isTeacher || kids.length !== 1 ? "overview" : kids[0].id,
+    kids.length !== 1 ? "overview" : kids[0].id,
   );
   const [adding, setAdding] = useState(false);
   const kid = kids.find((k) => k.id === view);
@@ -67,7 +66,7 @@ export default function Parent() {
         {/* header */}
         <div className="bg-[#15294d] text-white px-5 pt-5 pb-6 rounded-b-3xl">
           <div className="flex items-center justify-between gap-3">
-            <h1 className="font-display font-extrabold text-xl">{isTeacher ? "Teacher" : "Parent"} Dashboard</h1>
+            <h1 className="font-display font-extrabold text-xl">Parent Dashboard</h1>
             <button
               onClick={() => {
                 lockParent();
@@ -89,7 +88,7 @@ export default function Parent() {
                 showOverview ? "bg-white text-[#15294d] border-white" : "bg-white/10 border-white/20 text-white",
               )}
             >
-              <LayoutGrid size={16} /> {isTeacher ? "Class" : "Overview"}
+              <LayoutGrid size={16} /> Overview
             </button>
             {kids.map((k) => {
               const hero = CHARACTERS.find((c) => c.id === k.progress.selectedCharacter) ?? CHARACTERS[0];
@@ -330,7 +329,7 @@ function KidReport({ kid, today }: { kid: KidProfile; today: string }) {
 
 function FamilySettings() {
   const [, navigate] = useLocation();
-  const { family, changePin, deleteAllData } = useGame();
+  const { changePin, deleteAllData } = useGame();
   const [pin, setPin] = useState("");
   const [pin2, setPin2] = useState("");
   const [erase, setErase] = useState("");
@@ -338,7 +337,6 @@ function FamilySettings() {
   return (
     <>
       {/* Agent Plus: parents only, nothing to buy yet */}
-      {family?.role !== "teacher" && (
       <div className="rounded-3xl p-5 relative overflow-hidden" style={{ background: "linear-gradient(135deg,#6a3ad6,#4521a6)" }}>
         <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wider text-[#ffd86b]">
           <Crown size={13} className="fill-[#ffd86b] text-[#ffd86b]" /> Agent Plus · Coming soon
@@ -350,7 +348,6 @@ function FamilySettings() {
           Paid plans will only ever be offered here, to grown-ups. Kids never see purchase buttons.
         </p>
       </div>
-      )}
 
       <div className="card-chunky p-4 space-y-3">
         <h2 className="font-display font-extrabold text-[#15294d] flex items-center gap-2">

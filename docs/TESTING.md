@@ -7,8 +7,8 @@ The goal of this first round is to learn whether kids aged 7–13 **understand**
 - **Get permission.** Every tester under 18 needs a parent or guardian's OK, and every tester can stop at any time. If you test at school, follow the school's rules.
 - **Never collect real names.** Each tester uses a generated agent name such as "SwiftFalcon42". Keep any list matching agent names to real people on paper, and destroy it after the test.
 - **Pick your setup:**
-  - *Shared device (club laptop or class iPad):* on first launch tap **I'm a teacher**, set a PIN, and create one agent per tester. Write each agent name on a card for its tester.
-  - *Each tester on their own device:* tap **I'm a kid**. A grown-up can add a PIN later from **Parents & teachers** to see the results.
+  - *Shared device (club laptop or class iPad):* on first launch tap **Teacher**, create a 5-digit PIN, and add one student per tester under **Students**. Type a code such as "Tester 1", not a real name.
+  - *Each tester on their own device:* tap **Skip**, have a grown-up sign in with Google, then make an agent. A grown-up can add a PIN later from **Parents & teachers** to see the results.
 
 ## 2. Running the test build
 
@@ -45,9 +45,12 @@ The terminal prints a "Network" address such as `http://192.168.1.20:4173`. Test
 
 ## 4. Collecting results
 
-On each device: **Parents & teachers → PIN → Class/Overview → Download test data (CSV)**. The file has one row per agent, per lesson tried, and per question answered, plus each tester's lesson rating (Fun / OK / Confusing). It contains no real names or contact details. Rename it with the session date and device, and add it to the team's shared folder with your notes.
+- **Teacher setup:** **Teacher portal → PIN → Reports → Download gradebook**. The file has one row per student, with their overall results and their score on each task. It includes the names you typed, so use codes, not real names. The **Reports** page also lists the questions missed most.
+- **Family setup:** **Parents & teachers → PIN → Overview → Download test data (CSV)**. The file has one row per agent, per lesson tried, and per question answered. It contains no real names or contact details.
 
-The **Trickiest Questions** card on the dashboard shows which questions most testers got wrong. Questions below 60% right are flagged: look at those first.
+Rename the file with the session date and device, and add it to the team's shared folder with your notes.
+
+The **Trickiest Questions** card on the parent dashboard shows which questions most testers got wrong. Questions below 60% right are flagged: look at those first.
 
 ## 5. What "good" looks like for Level 1
 

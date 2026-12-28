@@ -72,7 +72,7 @@ export function agentSummary(k: KidProfile, today: string) {
   };
 }
 
-function csvCell(v: string | number | boolean | null | undefined) {
+export function csvCell(v: string | number | boolean | null | undefined) {
   const s = v === null || v === undefined ? "" : String(v);
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }

@@ -14,11 +14,10 @@ import { WORLDS, WORLD_THEMES, DIFFICULTY } from "@/lib/gameData";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { BossBanner } from "@/components/cyber/BossBanner";
 import { usePlayer } from "@/contexts/GameContext";
+import { canOpenLesson, canOpenWorld, canSkipTo, moduleMode } from "@/lib/classroom";
 import {
-  isLessonUnlocked,
   isPassed,
   isWorldComplete,
-  isWorldUnlocked,
   lessonPath,
   SKIP_TEST_SIZE,
 } from "@/lib/gameRules";
@@ -39,10 +38,11 @@ import { cn } from "@/lib/utils";
 export default function Learn() {
   const [, navigate] = useLocation();
   const [, params] = useRoute("/learn/:worldId");
-  const { progress } = usePlayer();
+  const { progress, access, tasks } = usePlayer();
+  const taskLessons = new Set(tasks.map((t) => t.assignment.lessonId));
 
   // Which world is expanded. Default: deep-linked world, else the newest unlocked world.
-  const firstUnlocked = [...WORLDS].reverse().find((w) => isWorldUnlocked(w, progress))?.id ?? WORLDS[0].id;
+  const firstUnlocked = [...WORLDS].reverse().find((w) => canOpenWorld(w, progress, access))?.id ?? WORLDS[0].id;
   const initial =
     (params && WORLDS.some((w) => w.id === params.worldId) && params.worldId) ||
     firstUnlocked;
@@ -56,7 +56,7 @@ export default function Learn() {
           <span className="text-2xl">🌍</span> Our Worlds
         </h1>
         <p className="text-sm font-bold text-[#5b6b85] mt-0.5">
-          12 worlds, from Rookie to Master. Already know your stuff? Test out and jump ahead!
+          12 worlds, from Rookie to Master.{access.allowSkip && " Already know your stuff? Test out and jump ahead!"}
         </p>
       </div>
 
@@ -64,7 +64,8 @@ export default function Learn() {
         {WORLDS.map((w) => {
           const t = WORLD_THEMES[w.theme];
           const isOpen = openId === w.id;
-          const unlocked = isWorldUnlocked(w, progress);
+          const unlocked = canOpenWorld(w, progress, access);
+          const closed = moduleMode(access, w.id) === "closed";
           const doneCount = w.lessons.filter((l) => isPassed(progress, l.id)).length;
           const total = w.lessons.length;
           const pct = Math.round((doneCount / total) * 100);
@@ -130,7 +131,7 @@ export default function Learn() {
                       </div>
                     ) : (
                       <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-black/45 text-white text-[12px] font-extrabold px-2.5 py-1">
-                        <Lock size={12} /> {w.unlockLabel}
+                        <Lock size={12} /> {closed ? "Closed by your teacher for now" : w.unlockLabel}
                       </span>
                     )}
                   </div>
@@ -153,12 +154,14 @@ export default function Learn() {
                   <p className="flex-1 text-[13px] font-bold text-[#5b6b85] leading-snug">
                     {w.summary}
                   </p>
-                  <button
-                    onClick={() => navigate(`/skip/${w.id}`)}
-                    className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#ffc93c] text-[#15294d] text-[13px] font-extrabold px-3 py-2 shadow-[0_3px_0_#d9a21a] active:translate-y-[2px] active:shadow-none"
-                  >
-                    <FastForward size={14} className="fill-[#15294d]" /> Jump here
-                  </button>
+                  {canSkipTo(w, access) && (
+                    <button
+                      onClick={() => navigate(`/skip/${w.id}`)}
+                      className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#ffc93c] text-[#15294d] text-[13px] font-extrabold px-3 py-2 shadow-[0_3px_0_#d9a21a] active:translate-y-[2px] active:shadow-none"
+                    >
+                      <FastForward size={14} className="fill-[#15294d]" /> Jump here
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -166,7 +169,7 @@ export default function Learn() {
               {isOpen && unlocked && (
                 <div className="p-3 space-y-2 bg-white">
                   <p className="text-[13px] font-bold text-[#5b6b85] px-1 pb-1 leading-snug">{w.summary}</p>
-                  {!complete && (
+                  {!complete && canSkipTo(w, access) && (
                     <button
                       onClick={() => navigate(`/skip/${w.id}`)}
                       className="w-full flex items-center gap-3 rounded-2xl border-2 border-dashed border-[#f2cf6b] bg-[#fff9e6] p-3 text-left"
@@ -184,7 +187,7 @@ export default function Learn() {
                   )}
                   {w.lessons.map((l, i) => {
                     const done = isPassed(progress, l.id);
-                    const locked = !isLessonUnlocked(w, i, progress);
+                    const locked = !canOpenLesson(w, i, progress, access);
                     const current = !done && !locked;
                     const rec = progress.lessons[l.id];
 
@@ -254,6 +257,11 @@ export default function Learn() {
                         <div className="flex-1 min-w-0">
                           <p className="font-display font-extrabold text-[#15294d] leading-tight flex items-center gap-1.5">
                             {l.title}
+                            {taskLessons.has(l.id) && (
+                              <span className="shrink-0 rounded-full bg-[#efe6ff] text-[#5a2bb0] text-[11px] font-sans font-extrabold px-2 py-0.5">
+                                Task
+                              </span>
+                            )}
                           </p>
                           <p className="text-[13px] font-bold text-[#5b6b85]">
                             {l.kind === "review" ? "Recharge Station" : l.kind === "quiz" ? "Quiz" : l.topic}{" "}

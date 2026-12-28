@@ -197,7 +197,7 @@ export default function Leaderboard() {
             <Bot size={18} className="shrink-0 mt-0.5" />
             <span>
               Practice league: you're racing training bots (marked with a robot)
-              {familyRows.length ? " and your family" : ""}. Leagues with friends and classmates arrive with online
+              {familyRows.length ? (family?.role === "teacher" ? " and your classmates" : " and your family") : ""}. Leagues with friends and classmates arrive with online
               accounts.
             </span>
           </div>

@@ -1,5 +1,5 @@
 /**
- * Privacy policy, written for parents. It describes how the app works today
+ * Privacy policy, written for parents and teachers. It describes how the app works today
  * (device-only storage). It must be updated, and reviewed by a lawyer, before
  * online accounts or any data collection are added.
  */
@@ -18,15 +18,16 @@ const SECTIONS: { heading: string; body: string[] }[] = [
     heading: "What is stored, and where",
     body: [
       "To save progress, the app stores the following in your browser's local storage on this device: each agent's generated name (like \"SwiftFalcon42\"), chosen hero, lesson scores, XP, rewards, and the dates and minutes of practice.",
+      "If a teacher runs a class here, it also stores the student names the teacher types, the tasks they set and how each student did on them. Teachers can use first names, initials or nicknames.",
       "If a grown-up sets up access, it also stores a scrambled (hashed) copy of their PIN and the date they accepted this policy. The PIN itself is never stored.",
       "When you sign in with Google, the app also stores the Google account's name, email address and account ID on this device, so it can recognise you next time. It does not keep the Google sign-in token.",
-      "This information never leaves your device. We have no servers that receive it, and we can't see it.",
+      "This information stays on your device unless a parent or teacher downloads a report. We have no servers that receive it, and we can't see it.",
     ],
   },
   {
     heading: "What we never ask for",
     body: [
-      "Kids can't type a name, email, address, school, phone number or photo anywhere in the app. Agent names are generated so real names don't end up on leaderboards.",
+      "Kids can't type a name, email, address, school, phone number or photo anywhere in the app. Agent names are generated so real names don't end up on leaderboards. Student names typed by a teacher appear only in the teacher portal and on the screen where students pick who they are.",
       "Leaderboards only show practice bots and other agent profiles on the same device.",
     ],
   },
@@ -40,6 +41,7 @@ const SECTIONS: { heading: string; body: string[] }[] = [
   {
     heading: "Your choices",
     body: [
+      "Teachers don't need to sign in: a 5-digit PIN protects the teacher portal. A teacher can rename, reset or remove any student, or delete the whole class, at any time.",
       "A grown-up should do the Google sign-in for a child. A grown-up can add a PIN at any time from the \"Parents & teachers\" button to see progress.",
       "From the parent dashboard you can reset or remove any agent profile, or delete all data on this device. Clearing your browser's site data also removes everything.",
     ],
@@ -65,7 +67,7 @@ export default function Privacy() {
             </button>
             <h1 className="font-display font-extrabold text-xl">Privacy Policy</h1>
           </div>
-          <p className="mt-2 text-[14px] font-bold text-white/75">For parents and guardians · Last updated November 2026</p>
+          <p className="mt-2 text-[14px] font-bold text-white/75">For parents, guardians and teachers · Last updated December 2026</p>
         </div>
         <div className="px-5 mt-4 space-y-4">
           <div className="rounded-2xl bg-[#fff4d6] border-2 border-[#ffd86b] px-4 py-3 text-[13px] font-bold text-[#7a5300]">

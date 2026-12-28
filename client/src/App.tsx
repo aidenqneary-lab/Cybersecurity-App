@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -22,6 +22,7 @@ import Profile from "./pages/Profile";
 import Leaderboard from "./pages/Leaderboard";
 import Parent from "./pages/Parent";
 import Privacy from "./pages/Privacy";
+import Teacher from "./pages/Teacher";
 
 /** Screens that need a kid profile picked; otherwise go to the profile picker. */
 function KidRoute({ component: Page }: { component: ComponentType }) {
@@ -33,11 +34,17 @@ function KidRoute({ component: Page }: { component: ComponentType }) {
 function ParentRoute({ component: Page }: { component: ComponentType }) {
   const { family, parentUnlocked } = useGame();
   if (!family) return <Redirect to="/login" />;
+  if (family.role === "teacher") return <Redirect to="/teacher" />;
   return parentUnlocked ? <Page /> : <Redirect to="/grownups" />;
 }
 
 function Router() {
   const [location] = useLocation();
+  const { lockParent } = useGame();
+  // Leaving the grown-up pages locks them, so a kid can't tap Back into them.
+  useEffect(() => {
+    if (!/^\/(teacher|parent|privacy)(\/|$)/.test(location)) lockParent();
+  }, [location, lockParent]);
   // Local dev server only: every page load starts with onboarding, even when this browser
   // already has progress, so the flow can be checked. Saved progress is kept.
   const [replay, setReplay] = useState<boolean>(import.meta.env.DEV);
@@ -63,6 +70,7 @@ function Router() {
       <Route path="/profile">{() => <KidRoute component={Profile} />}</Route>
       <Route path="/leaderboard">{() => <KidRoute component={Leaderboard} />}</Route>
       <Route path="/parent">{() => <ParentRoute component={Parent} />}</Route>
+      <Route path="/teacher/*?" component={Teacher} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

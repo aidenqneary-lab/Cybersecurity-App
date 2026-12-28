@@ -179,6 +179,12 @@
     outline-offset: 2px;
   }
 
+  /* The PIN's real input is invisible, so the box being typed into shows the focus. */
+  input:focus + div > .pin-box[data-next] {
+    outline: 3px solid #17b8c9;
+    outline-offset: 2px;
+  }
+
   /* Soft chunky card */
   .card-chunky {
     background: var(--card);

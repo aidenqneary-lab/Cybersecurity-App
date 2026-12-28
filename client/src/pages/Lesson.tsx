@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Redirect, useLocation, useRoute } from "wouter";
 import { WORLDS, WORLD_THEMES, ASSETS } from "@/lib/gameData";
-import { isLessonUnlocked } from "@/lib/gameRules";
+import type { Lesson as LessonData, World } from "@/lib/gameData";
+import { canOpenLesson } from "@/lib/classroom";
 import { startLessonClock } from "@/lib/lessonClock";
 import { usePlayer } from "@/contexts/GameContext";
 import { PhoneShell, ChunkyButton, ChatBubble, RichText } from "@/components/cyber/UI";
@@ -18,29 +19,47 @@ export default function Lesson() {
   const [, params] = useRoute("/lesson/:worldId/:lessonId");
   const world = WORLDS.find((w) => w.id === params?.worldId);
   const lesson = world?.lessons.find((l) => l.id === params?.lessonId);
-  const { progress } = usePlayer();
-  const [step, setStep] = useState(0);
-  const [deeperOpen, setDeeperOpen] = useState(false);
-  // Start from the first card whenever the route switches to another lesson.
-  const [shownId, setShownId] = useState(lesson?.id);
-  if (shownId !== lesson?.id) {
-    setShownId(lesson?.id);
-    setStep(0);
-    setDeeperOpen(false);
-  }
+  const { progress, access } = usePlayer();
   const lessonIndex = world?.lessons.findIndex((l) => l.id === lesson?.id) ?? -1;
 
   useEffect(() => {
     if (lesson) startLessonClock(lesson.id);
   }, [lesson]);
 
-  if (!world || !lesson || !isLessonUnlocked(world, lessonIndex, progress)) return <Redirect to="/learn" />;
+  if (!world || !lesson || !canOpenLesson(world, lessonIndex, progress, access)) return <Redirect to="/learn" />;
   // Bosses and lessons without teaching cards go straight to their questions.
   if (lesson.kind === "boss" || !lesson.cards.length) return <Redirect to={`/quiz/${world.id}/${lesson.id}`} />;
+  return (
+    // Keyed, so another lesson starts from its first card.
+    <LessonCards
+      key={lesson.id}
+      world={world}
+      lesson={lesson}
+      onExit={() => navigate(`/learn/${world.id}`)}
+      onDone={() => navigate(`/quiz/${world.id}/${lesson.id}`)}
+    />
+  );
+}
+
+/** The teaching cards, then "Start Quiz". Also used by a teacher trying a lesson out. */
+export function LessonCards({
+  world,
+  lesson,
+  onExit,
+  onDone,
+}: {
+  world: World;
+  lesson: LessonData;
+  onExit: () => void;
+  onDone: () => void;
+}) {
+  const [step, setStep] = useState(0);
+  const [deeperOpen, setDeeperOpen] = useState(false);
   const theme = WORLD_THEMES[world.theme];
   const total = lesson.cards.length;
   const card = lesson.cards[step];
   const last = step === total - 1;
+  const kind = lesson.kind === "boss" ? "quiz" : lesson.kind;
 
   return (
     <PhoneShell>
@@ -49,7 +68,7 @@ export default function Lesson() {
         {/* progress header */}
         <div className="px-5 pt-5 flex items-center gap-3">
           <button
-            onClick={() => navigate(`/learn/${world.id}`)}
+            onClick={onExit}
             className="text-[#6b7a90] hover:text-[#15294d]"
             aria-label="Close lesson"
           >
@@ -76,7 +95,7 @@ export default function Lesson() {
           </span>
           {lesson.kind !== "lesson" && (
             <span className="ml-1.5 inline-block text-[12px] font-extrabold uppercase tracking-wider rounded-full px-2.5 py-1 bg-[#15294d] text-white">
-              {KIND_LABEL[lesson.kind]}
+              {KIND_LABEL[kind]}
             </span>
           )}
           <h1 className="font-display font-extrabold text-2xl text-[#15294d] mt-2">
@@ -156,9 +175,9 @@ export default function Lesson() {
             <ChunkyButton
               color="lime"
               className="flex-1 py-4 text-lg"
-              onClick={() => navigate(`/quiz/${world.id}/${lesson.id}`)}
+              onClick={onDone}
             >
-              {START_LABEL[lesson.kind]}
+              {START_LABEL[kind]}
             </ChunkyButton>
           )}
         </div>
