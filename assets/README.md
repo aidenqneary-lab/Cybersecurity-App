@@ -1,6 +1,6 @@
 # Artwork index
 
-These are the actual, original image binaries used by CyberShield Academy. File bytes and transparency are preserved. The manifest records their source keys and SHA-256 digests.
+These are the actual, original image binaries used by CyberShield Academy. Leftover background has been cleaned out of the heroes marked `edited` in the manifest; every other file is byte-for-byte the original. The manifest records their source keys and SHA-256 digests.
 
 ## Heroes
 
@@ -28,15 +28,22 @@ These are the actual, original image binaries used by CyberShield Academy. File 
 | Starlight Sentinel | Angelic | [starlight.png](images/heroes/starlight.png) |
 | Stealth Recon | Epic | [recon.png](images/heroes/recon.png) |
 | Inferno (existing unused artwork) | Not In Selectable Roster | [inferno.png](images/heroes/inferno.png) |
+| Chatter the Helper | Rare | [chatter.png](images/heroes/chatter.png) |
+| Inspector Hunch | Epic | [hunch.png](images/heroes/hunch.png) |
+| Quartz the Unbreakable | Mythical | [quartz.png](images/heroes/quartz.png) |
+| Bounty the Bug Hunter | Mythical | [bounty.png](images/heroes/bounty.png) |
 | Valor the Knight | Exclusive | [valor.png](images/heroes/valor.png) |
 | Kaito the Samurai | Exclusive | [kaito.png](images/heroes/kaito.png) |
 | Aegis the Spearguard | Exclusive | [aegis.png](images/heroes/aegis.png) |
 | Comet the Star Scout | Exclusive | [comet.png](images/heroes/comet.png) |
 | Orbit the Stargazer | Exclusive | [orbit.png](images/heroes/orbit.png) |
 | Vortex the Black Hole | Exclusive | [vortex.png](images/heroes/vortex.png) |
+| Beta the First Agent | Limited | [beta.png](images/heroes/beta.png) |
+| PixelPal | Limited | [pixelpal.png](images/heroes/pixelpal.png) |
+| Prism the Dazzler | Limited | [prism.png](images/heroes/prism.png) |
 
 ## Leagues and supporting images
 
 The `images/leagues` folder contains all ten league emblems. The `images/ui` folder contains the app logo, mascots, backgrounds, collectible images, the XP booster potion, and badge icons.
 
-Read `manifest.json` for the complete 59-file mapping. The root README explains local development and access from Claude. If a connector cannot display binary images, use an authorized clone or the downloadable artwork archive instead of the original Manus URLs.
+Read `manifest.json` for the complete 66-file mapping. The root README explains local development and access from Claude. If a connector cannot display binary images, use an authorized clone or the downloadable artwork archive instead of the original Manus URLs.

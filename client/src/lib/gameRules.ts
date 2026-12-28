@@ -20,6 +20,7 @@ import {
   PHISHING_LESSONS,
   PROMOTE_COUNT,
   WORLDS,
+  isAvailable,
   isStarter,
   levelFromXp,
   type Character,
@@ -967,7 +968,7 @@ export function heroRequirements(p: KidProgress, c: Character): HeroRequirement[
     const item = COLLECTIBLES.find((x) => x.id === id);
     if (item) out.push({ kind: "collectible", id, label: item.name, have: p.collectibles.includes(id) ? 1 : 0, need: 1, howTo: item.howTo });
   }
-  if (u.keys) out.push({ kind: "keys", label: `${u.keys} Cyber Keys`, have: p.keys, need: u.keys, howTo: "Win keys from lessons and missions" });
+  if (u.keys) out.push({ kind: "keys", label: `${u.keys.toLocaleString("en-US")} Cyber Keys`, have: p.keys, need: u.keys, howTo: "Win keys from lessons and missions" });
   return out.map((r) => ({ ...r, have: Math.min(r.have, r.need), met: r.have >= r.need }));
 }
 
@@ -975,16 +976,18 @@ export function heroRequirements(p: KidProgress, c: Character): HeroRequirement[
 export function unlockCharacter(
   p: KidProgress,
   id: string,
+  now = Date.now(),
 ): { ok: boolean; reason?: string; progress: KidProgress } {
   const char = CHARACTERS.find((c) => c.id === id);
   if (!char) return { ok: false, reason: "Not found", progress: p };
   if (p.ownedCharacters.includes(id)) return { ok: true, progress: { ...p, selectedCharacter: id } };
   if (char.kit) return { ok: false, reason: `${char.name} comes in the ${KITS.find((k) => k.id === char.kit)?.name}.`, progress: p };
+  if (!isAvailable(char, now)) return { ok: false, reason: `${char.name} isn't in the shop right now.`, progress: p };
   const missing = heroRequirements(p, char).find((r) => !r.met);
   if (missing) {
     const reason =
       missing.kind === "keys"
-        ? `You need ${missing.need - missing.have} more Cyber Keys!`
+        ? `You need ${(missing.need - missing.have).toLocaleString("en-US")} more Cyber Keys!`
         : missing.kind === "collectible"
           ? `You need the ${missing.label}. ${missing.howTo}!`
           : `You need ${missing.kind === "level" ? "to reach " : missing.kind === "streak" ? "a " : ""}${missing.label}!`;

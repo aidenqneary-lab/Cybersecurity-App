@@ -489,7 +489,7 @@ describe("character shop", () => {
     const top = {
       ...fresh(),
       xp: lessonXp,
-      keys: 1500,
+      keys: 2500,
       badges: BADGES.map((b) => b.id),
       collectibles: COLLECTIBLES.map((c) => c.id),
       streak: { count: 14, best: 14, lastDate: TODAY, freezes: 0 },
@@ -511,6 +511,29 @@ describe("character shop", () => {
       }
     }
     expect(CHARACTERS.filter((c) => c.rarity === "exclusive" && !c.kit)).toEqual([]);
+  });
+  it("has limited heroes only between their dates: Beta free, the others over 2,000 keys", () => {
+    const limited = CHARACTERS.filter((c) => c.limited);
+    expect(limited.map((c) => [c.id, c.unlock?.keys])).toEqual([["beta", undefined], ["pixelpal", 2200], ["prism", 2500]]);
+    for (const c of limited) {
+      const from = Date.parse(c.limited!.from);
+      const until = Date.parse(c.limited!.until);
+      expect(until).toBeGreaterThan(from);
+      const p = { ...fresh(), keys: 3000 };
+      expect(p.ownedCharacters).not.toContain(c.id);
+      for (const now of [from - 1, until + 1]) {
+        const r = unlockCharacter(p, c.id, now);
+        expect(r.ok).toBe(false);
+        expect(r.progress).toBe(p);
+      }
+      const got = unlockCharacter(p, c.id, until);
+      expect(got.ok).toBe(true);
+      expect(got.progress.keys).toBe(3000 - (c.unlock?.keys ?? 0));
+      // Once it's yours, it stays yours.
+      expect(unlockCharacter(got.progress, c.id, until + 1).ok).toBe(true);
+    }
+    expect(unlockCharacter(fresh(), "beta", Date.parse(hero("beta").limited!.from)).ok).toBe(true);
+    expect(unlockCharacter(fresh(), "prism", Date.parse(hero("prism").limited!.from)).reason).toBe("You need 2,500 more Cyber Keys!");
   });
   it("never gives kit heroes away as starters", () => {
     expect(CHARACTERS.filter(isStarter).map((c) => c.id)).toEqual(["bolt", "dash", "finn", "packs"]);

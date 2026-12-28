@@ -17,11 +17,12 @@ A React + TypeScript cybersecurity learning app for children aged 7–13. It inc
 
 ### The hero shop
 
-`/shop` has four sections: Heroes (Shop, My Heroes, Kits and Limiteds), Subscriptions, Banners and Keys. Limiteds, Subscriptions and Banners are empty for now and show an "on the way" message, set in `EMPTY` in [`client/src/pages/Shop.tsx`](client/src/pages/Shop.tsx). Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
+`/shop` has four sections: Heroes (Shop, My Heroes, Kits and Limiteds), Subscriptions, Banners and Keys. Subscriptions and Banners are empty for now and show an "on the way" message, set in `EMPTY` in [`client/src/pages/Shop.tsx`](client/src/pages/Shop.tsx). Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
 
 - **Add a hero:** add an entry with a rarity and an `unlock`, which can mix Cyber Keys, a level, badges, a best streak and collectibles. No `unlock` means it's a free starter. Keys are spent; everything else only has to be reached.
 - **Tease a hero:** add a line to `COMING_SOON` in the same file, and delete it when the hero arrives.
 - **Kits:** `KITS` in the same file are teams of three Exclusive heroes sold together for $4.99. A hero with `kit: "<id>"` belongs to that kit and isn't sold on its own. Each kit has its own scene in `shop.riv`. Like the key packs, **they can't be bought yet**.
+- **Limited heroes:** a hero with `limited: { from, until }` is only in the Limiteds tab, with a live countdown, and only between those two moments (the player's local time). Players keep it for good. Without an `unlock` it is free to pick up. Limited heroes never come from chests. They have their own green stage (`StageLimited`) and a shiny green status badge (`RarityBadge` in `HeroCard.tsx`, `.limited-badge` in `index.css`).
 - **Key packs:** `KEY_PACKS` in the same file. **Nothing can be bought yet:** there is no checkout, the amounts and prices are placeholders, and tapping a pack only says so. Real sales need a payment provider and a check that a grown-up agrees.
 - **Animations:** the shop front, stages, chests and key packs are Rive artboards in `assets/animations/shop.riv`, listed at the top of [`client/src/components/shop/ShopArt.tsx`](client/src/components/shop/ShopArt.tsx).
 
@@ -30,7 +31,7 @@ A React + TypeScript cybersecurity learning app for children aged 7–13. It inc
 A chest waits on the Learn page after every 4th lesson of a world (19 in all). It opens once those 4 lessons are passed; lessons skipped with a test-out have to be practised first. The rules and every number live in [`client/src/lib/chests.ts`](client/src/lib/chests.ts), covered by `chests.test.ts`.
 
 - **Colours:** every chest looks blue until it's tapped. 75 in 100 stay blue (common), 20 turn orange (rare) and 5 turn red (legendary), set in `CHEST_SETTINGS`.
-- **Rewards:** a common chest holds 20 to 40 Cyber Keys or an XP booster. A rare one holds 60 to 100 keys or a Rare or Epic agent. A legendary one always holds a Legendary, Mythical or Angelic agent, or 250 to 300 keys if the player has them all. Kit heroes never come from chests.
+- **Rewards:** a common chest holds 20 to 40 Cyber Keys or an XP booster. A rare one holds 60 to 100 keys or a Rare or Epic agent. A legendary one always holds a Legendary, Mythical or Angelic agent, or 250 to 300 keys if the player has them all. Kit and limited heroes never come from chests.
 - **Saved on the first tap**, so closing a chest early loses nothing.
 - **XP booster:** doubles XP (not keys) from lessons and Review for 15 minutes of real time. It can be saved for later. Two in a row add up to 30 minutes.
 - **Test page:** open `/#/chests` to play any chest and prize, see the row in every state, and try other chances and amounts. Nothing there is saved to a player, and no page links to it. Changes only reach players once they are copied into `CHEST_SETTINGS`.
@@ -43,9 +44,9 @@ Use Node.js 22.13+ and pnpm 10. Install dependencies with `pnpm install --frozen
 
 ## Artwork is included in this repository
 
-The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **59 images**: **33 hero artworks**, **10 league emblems**, and **16 supporting UI images**, including mascots, backgrounds, the logo, collectibles, the XP booster, and badge icons. The hero collection includes the 32 selectable characters plus the existing, currently unused Inferno artwork.
+The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **66 images**: **40 hero artworks**, **10 league emblems**, and **16 supporting UI images**, including mascots, backgrounds, the logo, collectibles, the XP booster, and badge icons. The hero collection includes the 39 selectable characters plus the existing, currently unused Inferno artwork.
 
-[`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. Most images preserve the original file bytes. The exceptions are the heroes added for the shop (Trek, Trace, Combo, Vector, Halo and the six kit heroes), whose backgrounds were cut out here, and Blaze, Starlight and Sage, whose cutouts were cleaned up.
+[`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. Most images preserve the original file bytes. The exceptions are the heroes added for the shop (Trek, Trace, Combo, Vector, Halo the six kit heroes and the three limited heroes), whose backgrounds were cut out here, and Blaze, Starlight and Sage, whose cutouts were cleaned up.
 
 The app doesn't ship these full-size originals (about 70 MB). `pnpm images` ([`scripts/optimize-images.mjs`](scripts/optimize-images.mjs)) generates small WebP copies in `assets/web` (about 1 MB in total), and [`client/src/lib/imageAssets.ts`](client/src/lib/imageAssets.ts) points at those. Re-run `pnpm images` after adding or changing artwork. The UI no longer needs Manus storage credentials or the old storage proxy to load its artwork.
 

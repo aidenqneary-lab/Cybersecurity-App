@@ -47,7 +47,7 @@ export const CHEST_SETTINGS: ChestSettings = {
   booster: 50,
   rareAgent: 50,
 };
-/** Which agents each chest can hold, and how likely each rarity is. Kit heroes never come from chests. */
+/** Which agents each chest can hold, and how likely each rarity is. Kit and limited heroes never come from chests. */
 const HERO_WEIGHTS: Record<ChestTier, Partial<Record<Rarity, number>>> = {
   common: {},
   rare: { rare: 70, epic: 30 },
@@ -97,7 +97,7 @@ function rollKeys(tier: ChestTier, rand: () => number, settings: ChestSettings):
 
 /** An agent this player doesn't have yet, or null if they have all that this chest can hold. */
 function rollHero(p: KidProgress, tier: ChestTier, rand: () => number): Character | null {
-  const left = CHARACTERS.filter((c) => !c.kit && !p.ownedCharacters.includes(c.id));
+  const left = CHARACTERS.filter((c) => !c.kit && !c.limited && !p.ownedCharacters.includes(c.id));
   const weights = (Object.entries(HERO_WEIGHTS[tier]) as [Rarity, number][]).filter(([r]) => left.some((c) => c.rarity === r));
   if (!weights.length) return null;
   const rarity = pickWeighted(weights, rand);

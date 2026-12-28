@@ -3,9 +3,10 @@ import { useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, Lock, X } from "lucide-react";
 import { ChunkyButton } from "@/components/cyber/UI";
-import { ASSETS, RARITY, type Character } from "@/lib/gameData";
+import { ASSETS, type Character } from "@/lib/gameData";
 import type { HeroRequirement } from "@/lib/gameRules";
-import { lookVars, ReqIcon } from "./HeroCard";
+import { lookVars, RarityBadge, ReqIcon } from "./HeroCard";
+import { TimeLeft } from "./Limiteds";
 import { HeroOnStage, type ShopArtHandle } from "./ShopArt";
 
 export function HeroDetail({
@@ -52,8 +53,8 @@ export function HeroDetail({
           >
             <X size={20} strokeWidth={3} />
           </Dialog.Close>
-          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-[12px] font-extrabold uppercase tracking-wide text-[var(--ink)]">
-            {RARITY[hero.rarity].label}
+          <span className="absolute left-3 top-3 flex">
+            <RarityBadge rarity={hero.rarity} className="px-3 py-1.5 text-[12px]" />
           </span>
 
           <div className="px-5 pb-5 pt-2 text-center text-[#15294d]">
@@ -62,7 +63,7 @@ export function HeroDetail({
 
             {owned ? (
               <p className="mt-4 rounded-2xl bg-[var(--soft)] px-4 py-3 text-[15px] font-extrabold text-[var(--ink)]">“{hero.catchphrase}”</p>
-            ) : (
+            ) : requirements.length > 0 && (
               <ul className="mt-4 space-y-2 text-left">
                 {requirements.map((r) => (
                   <li key={r.label} className="flex items-center gap-3 rounded-2xl border-2 border-[#e4eef0] bg-[#f4fafb] px-3 py-2.5">
@@ -74,7 +75,7 @@ export function HeroDetail({
                         {r.label}
                         {!r.met && r.need > 1 && (
                           <span className="shrink-0 text-[13px] text-[#5b6b85] tabular-nums">
-                            {r.have}/{r.need}
+                            {r.have.toLocaleString("en-US")}/{r.need.toLocaleString("en-US")}
                           </span>
                         )}
                       </span>
@@ -102,6 +103,8 @@ export function HeroDetail({
               </ul>
             )}
 
+            {hero.limited && !owned && <TimeLeft until={hero.limited.until} className="mt-3" />}
+
             {equipped ? (
               <p className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-[#eef8df] py-3.5 font-extrabold text-[#4f7a0c]">
                 <Check size={18} strokeWidth={4} /> Equipped
@@ -118,10 +121,12 @@ export function HeroDetail({
               <ChunkyButton color="lime" className="mt-4 w-full" onClick={onUnlock}>
                 {price ? (
                   <>
-                    Unlock for <img src={ASSETS.colKey} alt="Cyber Keys" className="size-5" /> {price}
+                    Unlock for <img src={ASSETS.colKey} alt="Cyber Keys" className="size-5" /> {price.toLocaleString("en-US")}
                   </>
-                ) : (
+                ) : hero.unlock ? (
                   "Unlock hero"
+                ) : (
+                  "Get for free"
                 )}
               </ChunkyButton>
             )}

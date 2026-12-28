@@ -4,7 +4,7 @@
  * the stage behind the hero is a Rive artboard (ShopArt).
  */
 import { useRef, type PointerEvent } from "react";
-import { Award, Check, Flame, Star } from "lucide-react";
+import { Award, Check, Flame, Gem, Star } from "lucide-react";
 import { ASSETS, COLLECTIBLES, RARITY, type Character } from "@/lib/gameData";
 import type { HeroRequirement } from "@/lib/gameRules";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,22 @@ export const lookVars = (rarity: Character["rarity"]) => {
   const { bg, color } = RARITY[rarity];
   return { "--tint": RARITY_LOOK[rarity].tint, "--soft": bg, "--ink": color } as React.CSSProperties;
 };
+
+/** The hero's rarity in a pill. Limited gets its own shiny green one. */
+export function RarityBadge({ rarity, className }: { rarity: Character["rarity"]; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide",
+        rarity === "limited" ? "limited-badge" : "bg-white/95 text-[var(--ink)]",
+        className,
+      )}
+    >
+      {rarity === "limited" && <Gem size="1.15em" strokeWidth={2.8} aria-hidden />}
+      {RARITY[rarity].label}
+    </span>
+  );
+}
 
 export function ReqIcon({ req, size }: { req: HeroRequirement; size: number }) {
   if (req.kind === "level") return <Star size={size} className="fill-[#76a716] text-[#76a716]" />;
@@ -82,8 +98,8 @@ export function HeroCard({
           <HeroOnStage hero={hero} live={near} artRef={art} />
           <span aria-hidden className="hero-card-shine" />
 
-          <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[var(--ink)]">
-            {RARITY[hero.rarity].label}
+          <span className="absolute left-2 top-2 flex">
+            <RarityBadge rarity={hero.rarity} />
           </span>
           {hero.isNew && !owned && (
             <span className="absolute right-2 top-2 rounded-full bg-[#ff4d6d] px-2 py-0.5 text-[11px] font-extrabold uppercase text-white">New</span>

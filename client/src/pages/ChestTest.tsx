@@ -134,6 +134,7 @@ export default function ChestTest() {
   const agents = CHARACTERS.filter(
     (c) =>
       !c.kit &&
+      !c.limited &&
       (colour === "rare" ? ["rare", "epic"] : colour === "legendary" ? ["legendary", "mythical", "angelic"] : []).includes(c.rarity),
   );
 

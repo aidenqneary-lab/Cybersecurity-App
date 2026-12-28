@@ -80,16 +80,23 @@ export const ASSETS = {
   charTrek: IMAGE_ASSETS.charTrek,
   charCombo: IMAGE_ASSETS.charCombo,
   charHalo: IMAGE_ASSETS.charHalo,
+  charChatter: IMAGE_ASSETS.charChatter,
+  charHunch: IMAGE_ASSETS.charHunch,
+  charQuartz: IMAGE_ASSETS.charQuartz,
+  charBounty: IMAGE_ASSETS.charBounty,
   charValor: IMAGE_ASSETS.charValor,
   charKaito: IMAGE_ASSETS.charKaito,
   charAegis: IMAGE_ASSETS.charAegis,
   charComet: IMAGE_ASSETS.charComet,
   charOrbit: IMAGE_ASSETS.charOrbit,
   charVortex: IMAGE_ASSETS.charVortex,
+  charBeta: IMAGE_ASSETS.charBeta,
+  charPixelPal: IMAGE_ASSETS.charPixelPal,
+  charPrism: IMAGE_ASSETS.charPrism,
 };
 
 // ---- Hero Shop ----
-export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical" | "angelic" | "exclusive";
+export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical" | "angelic" | "exclusive" | "limited";
 
 // Rarity order for grouping/sorting in the shop (low -> high)
 export const RARITY_ORDER: Rarity[] = [
@@ -100,6 +107,7 @@ export const RARITY_ORDER: Rarity[] = [
   "mythical",
   "angelic",
   "exclusive", // only in kits
+  "limited", // only in the shop for a while
 ];
 
 /**
@@ -127,16 +135,26 @@ export interface Character {
   desc: string; // fun, very short
   catchphrase: string; // short fun greeting shown on Home
   rarity: Rarity;
-  /** What it takes to get this hero. No `unlock` and no `kit` = free, and every agent starts with it. */
+  /** What it takes to get this hero. No `unlock`, `kit` or `limited` = free, and every agent starts with it. */
   unlock?: Unlock;
   /** Only comes in this kit (an id from KITS), so it isn't sold on its own. */
   kit?: string;
+  /**
+   * Only in the shop's Limiteds tab, and only between these two moments, e.g.
+   * "2027-02-28T23:59:59" (the player's own local time). Players keep it for good.
+   * A limited hero with no `unlock` is free to pick up.
+   */
+  limited?: { from: string; until: string };
   /** Shows a NEW ribbon in the shop. */
   isNew?: boolean;
 }
 
 /** Free heroes, owned from the start. */
-export const isStarter = (c: Character) => !c.unlock && !c.kit;
+export const isStarter = (c: Character) => !c.unlock && !c.kit && !c.limited;
+
+/** False only for a limited hero that hasn't arrived yet or has already left. */
+export const isAvailable = (c: Character, now = Date.now()) =>
+  !c.limited || (now >= Date.parse(c.limited.from) && now <= Date.parse(c.limited.until));
 
 export const RARITY: Record<
   Rarity,
@@ -149,9 +167,10 @@ export const RARITY: Record<
   mythical: { label: "Mythical", color: "#a01ad6", bg: "#f7e6ff", border: "#e08bff" },
   angelic: { label: "Angelic", color: "#a8770a", bg: "#fff7d6", border: "#ffd24d" },
   exclusive: { label: "Exclusive", color: "#c2143f", bg: "#ffe6ea", border: "#ff9aac" },
+  limited: { label: "Limited", color: "#0a6b38", bg: "#dcf9e3", border: "#7ae69c" },
 };
 
-// Heroes with no `unlock` or `kit` are free starters; the rest are in the shop (/shop).
+// Heroes with no `unlock`, `kit` or `limited` are free starters; the rest are in the shop (/shop).
 export const CHARACTERS: Character[] = [
   {
     id: "bolt",
@@ -391,6 +410,46 @@ export const CHARACTERS: Character[] = [
     unlock: { keys: 600, collectibles: ["col1", "col2", "col3", "col4"] },
     isNew: true,
   },
+  {
+    id: "chatter",
+    name: "Chatter the Helper",
+    img: ASSETS.charChatter,
+    desc: "Headset on, tablet ready. Always happy to help when something online feels wrong!",
+    catchphrase: "Not sure about something? Just ask, I'm all ears! 🎧",
+    rarity: "rare",
+    unlock: { keys: 250 },
+    isNew: true,
+  },
+  {
+    id: "hunch",
+    name: "Inspector Hunch",
+    img: ASSETS.charHunch,
+    desc: "Stops, thinks and trusts that funny feeling. Fake messages don't stand a chance!",
+    catchphrase: "I have a hunch today will be a great day! 🤔",
+    rarity: "epic",
+    unlock: { keys: 400, badges: 3 },
+    isNew: true,
+  },
+  {
+    id: "quartz",
+    name: "Quartz the Unbreakable",
+    img: ASSETS.charQuartz,
+    desc: "Made of solid crystal, just like a super strong passphrase. Impossible to crack!",
+    catchphrase: "Crystal clear and tough to crack. Let's shine! 💎",
+    rarity: "mythical",
+    unlock: { keys: 800, level: 16, streak: 10 },
+    isNew: true,
+  },
+  {
+    id: "bounty",
+    name: "Bounty the Bug Hunter",
+    img: ASSETS.charBounty,
+    desc: "Finds bugs with permission, reports them and earns rewards. That's a real job!",
+    catchphrase: "Found a bug, reported it, got a reward! 💰",
+    rarity: "mythical",
+    unlock: { keys: 1200, badges: 8 },
+    isNew: true,
+  },
   // ===== Kit heroes (see KITS) =====
   {
     id: "valor",
@@ -445,6 +504,36 @@ export const CHARACTERS: Character[] = [
     catchphrase: "Viruses check in, but they never check out! 🌀",
     rarity: "exclusive",
     kit: "cosmic",
+  },
+  // ===== Limited heroes: here for a while, then gone =====
+  {
+    id: "beta",
+    name: "Beta the First Agent",
+    img: ASSETS.charBeta,
+    desc: "A thank-you for our very first agents. You were here from the start!",
+    catchphrase: "We were here first, Agent! Let's go exploring! 🌟",
+    rarity: "limited",
+    limited: { from: "2026-12-28T00:00:00", until: "2027-01-31T23:59:59" },
+  },
+  {
+    id: "pixelpal",
+    name: "PixelPal",
+    img: ASSETS.charPixelPal,
+    desc: "Glowing goggles that see every hidden pixel. No fake photo fools this pal!",
+    catchphrase: "Goggles on! I can see right through that fake! 🥽",
+    rarity: "limited",
+    unlock: { keys: 2200 },
+    limited: { from: "2026-12-28T00:00:00", until: "2027-02-28T23:59:59" },
+  },
+  {
+    id: "prism",
+    name: "Prism the Dazzler",
+    img: ASSETS.charPrism,
+    desc: "Swoops in on a rainbow trail and shines a light on every sneaky trick!",
+    catchphrase: "Shine bright, Agent! Tricks can't hide from the light! 🌈",
+    rarity: "limited",
+    unlock: { keys: 2500 },
+    limited: { from: "2026-12-28T00:00:00", until: "2027-02-28T23:59:59" },
   },
 ];
 
@@ -685,10 +774,15 @@ export const SHOP_THEMES: Record<Rarity, ShopTheme> = {
     glow: "rgba(255,95,125,0.5)",
     accent: "#ff9aac",
   },
+  limited: {
+    card: "radial-gradient(120% 140% at 85% 30%, #0f8a48 0%, #065a2f 55%, #022e19 100%)",
+    glow: "rgba(80,230,130,0.5)",
+    accent: "#8df5a6",
+  },
 };
 
-/** The heroes that can be "featured": everything sold on its own. */
-export const FEATURED_POOL: Character[] = CHARACTERS.filter((c) => c.unlock);
+/** The heroes that can be "featured": everything in the main shop. */
+export const FEATURED_POOL: Character[] = CHARACTERS.filter((c) => c.unlock && !c.limited);
 
 /* ============================================================
  * SHIELD LEAGUES — ranked competitive ladder

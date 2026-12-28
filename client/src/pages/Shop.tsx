@@ -5,8 +5,9 @@
  *  - Subscriptions
  *  - Banners
  *  - Keys: KEY_PACKS from gameData.ts
- * Limiteds, Subscriptions and Banners are empty for now: each shows its EMPTY
- * message. To fill one, take it out of EMPTY and render it next to the others.
+ * Limited heroes are only in Limiteds, and only between their dates.
+ * Subscriptions and Banners are empty for now: each shows its EMPTY message
+ * (so does Limiteds when no hero is visiting). To fill one, take it out of EMPTY and render it next to the others.
  * To add a hero, add it to CHARACTERS in gameData.ts; it shows up here by itself.
  */
 import { useRef, useState } from "react";
@@ -19,10 +20,11 @@ import { HeroCard, lookVars } from "@/components/shop/HeroCard";
 import { HeroDetail } from "@/components/shop/HeroDetail";
 import { HeroOnStage, RARITY_LOOK, ShopArt, useNearScreen, type ShopArtHandle } from "@/components/shop/ShopArt";
 import { Kits } from "@/components/shop/Kits";
+import { Limiteds } from "@/components/shop/Limiteds";
 import { KeyPacks } from "@/components/shop/KeyPacks";
 import { UnlockScene } from "@/components/shop/UnlockScene";
 import { usePlayer } from "@/contexts/GameContext";
-import { ASSETS, CHARACTERS, COMING_SOON, FEATURED_POOL, RARITY, RARITY_ORDER, type Character, type ComingSoon, type Rarity } from "@/lib/gameData";
+import { ASSETS, CHARACTERS, COMING_SOON, FEATURED_POOL, RARITY, RARITY_ORDER, isAvailable, type Character, type ComingSoon, type Rarity } from "@/lib/gameData";
 import { heroRequirements } from "@/lib/gameRules";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +43,7 @@ const SECTIONS = [
 type TabId = (typeof HERO_TABS)[number]["id"] | (typeof SECTIONS)[number]["id"];
 
 const EMPTY: Partial<Record<TabId, { title: string; text: string; look: Rarity }>> = {
-  limiteds: { title: "Limiteds are on the way", text: "Special heroes that only visit for a short time will show up here.", look: "legendary" },
+  limiteds: { title: "No visitors right now", text: "Special heroes that only visit for a short time will show up here.", look: "legendary" },
   subscriptions: { title: "Subscriptions are on the way", text: "We're still working on these. Check back soon!", look: "epic" },
   banners: { title: "Banners are on the way", text: "Soon you'll find banners to collect here.", look: "mythical" },
 };
@@ -55,7 +57,6 @@ export default function Shop() {
   const params = useParams<{ tab?: string }>();
   const tab: TabId = [...HERO_TABS, ...SECTIONS].find((t) => t.id === params.tab)?.id ?? "store";
   const inHeroes = HERO_TABS.some((t) => t.id === tab);
-  const empty = EMPTY[tab];
   const { keys, level, badgeCount, progress, featuredId, selectCharacter, unlockCharacter } = usePlayer();
   const [openId, setOpenId] = useState<string | null>(null);
   const [unlocked, setUnlocked] = useState<Character | null>(null);
@@ -64,7 +65,11 @@ export default function Shop() {
 
   const isOwned = (c: Character) => progress.ownedCharacters.includes(c.id);
   const mine = CHARACTERS.filter(isOwned);
-  const forSale = CHARACTERS.filter((c) => !c.kit && !isOwned(c));
+  const forSale = CHARACTERS.filter((c) => !c.kit && !c.limited && !isOwned(c));
+  const visiting = CHARACTERS.filter((c) => c.limited && isAvailable(c));
+  const empty = tab === "limiteds" && visiting.length ? undefined : EMPTY[tab];
+  // Limited heroes that can't be had any more don't count as missing.
+  const teamSize = CHARACTERS.filter((c) => isOwned(c) || isAvailable(c)).length;
   const isReady = (c: Character) => heroRequirements(progress, c).every((r) => r.met);
   const readyCount = forSale.filter(isReady).length;
 
@@ -209,12 +214,12 @@ export default function Shop() {
           <>
             <p className="text-center text-[15px] font-bold text-[#5b6b85]">
               <strong className="font-extrabold text-[#15294d]">
-                {mine.length} of {CHARACTERS.length}
+                {mine.length} of {teamSize}
               </strong>{" "}
               heroes on your team
             </p>
             <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#eef3f5]">
-              <div className="h-full rounded-full bg-[#9bd42b]" style={{ width: `${(mine.length / CHARACTERS.length) * 100}%` }} />
+              <div className="h-full rounded-full bg-[#9bd42b]" style={{ width: `${(mine.length / teamSize) * 100}%` }} />
             </div>
             {byRarity(mine)
               .reverse()
@@ -227,6 +232,9 @@ export default function Shop() {
         )}
 
         {tab === "kits" && <Kits />}
+        {tab === "limiteds" && visiting.length > 0 && (
+          <Limiteds heroes={visiting} isOwned={isOwned} equippedId={progress.selectedCharacter} onOpen={(c) => setOpenId(c.id)} />
+        )}
         {tab === "keys" && <KeyPacks />}
         {empty && <EmptyShelf {...empty} />}
       </div>

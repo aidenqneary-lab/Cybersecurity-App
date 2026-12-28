@@ -1,6 +1,6 @@
 {
-  "description": "Exact original PNG/WebP artwork exported from the app; no resizing, recompression, or background changes.",
-  "assetCount": 59,
+  "description": "PNG/WebP artwork used by the app. Entries marked \"edited\" had leftover background removed after export; the rest are the exact originals.",
+  "assetCount": 66,
   "assets": [
     {
       "key": "bgCyber",
@@ -37,8 +37,9 @@
       "id": "packs",
       "name": "Packs the Ready",
       "rarity": "common",
-      "bytes": 759228,
-      "sha256": "0d0524e35dd3cfcd8766b9f8775a2b6795ffd3db7efc578ea6a8b44d7944f6b5"
+      "bytes": 928775,
+      "sha256": "e5360a8007c0a85a6e7c8a38cb225ddc9b85efb3b60af4aef77636bedd7d2dd8",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charBinary",
@@ -47,8 +48,9 @@
       "id": "binary",
       "name": "Binary Buddy",
       "rarity": "rare",
-      "bytes": 861660,
-      "sha256": "4ffc37327d2ca73f9ea40a248bde821d9e26c9f94c5e627b198b834cbc7f47bf"
+      "bytes": 1146788,
+      "sha256": "c0c3b88a6521298a3b6c2aaaf4514a552e65db5f909aac4fd7b9c4f3bab4e8b0",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charBlaze",
@@ -77,8 +79,9 @@
       "id": "dash",
       "name": "Dash the Caped",
       "rarity": "common",
-      "bytes": 636800,
-      "sha256": "e5d42498dea69cac15e0ba86f7f47bd962bf3306361b35cfd6a8128a2d2aa780"
+      "bytes": 775664,
+      "sha256": "55e900bb99e7c7f878517d7e49969d7bcf6ed97ecff713e11b735f71fcd280b6",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charCash",
@@ -87,8 +90,9 @@
       "id": "cash",
       "name": "Cash Keeper",
       "rarity": "rare",
-      "bytes": 948044,
-      "sha256": "b63403d2fae5a63178d31f9c2d8f9a985e41de4d7321cfbfc13e513654c82a41"
+      "bytes": 1188232,
+      "sha256": "1a58d6754c1410eab4481b8aa7b4f3f7395b3f210114f5e72f1f1608a55d2b34",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charChampion",
@@ -97,8 +101,9 @@
       "id": "champion",
       "name": "Champion the Hero",
       "rarity": "legendary",
-      "bytes": 600274,
-      "sha256": "42131f45f3401de268585321fde4a346292fb69c5884bd3e713341366b5378a1"
+      "bytes": 723367,
+      "sha256": "ce49b46534e36e964892b0d6c3005e8043ca439d9e8c68b7535c89572dee698c",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charCogsworth",
@@ -107,8 +112,9 @@
       "id": "cogsworth",
       "name": "Professor Cogsworth",
       "rarity": "mythical",
-      "bytes": 1283371,
-      "sha256": "49b06ad5e087f99b79d964d2d2ad4945aba9c0956bf91f0aef27f222dc79e877"
+      "bytes": 1734184,
+      "sha256": "263086ce7fef5f55e35e4cd1e79d3b965162d78f67d94a5f6ed1a94c6325f48e",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charCombo",
@@ -117,8 +123,8 @@
       "id": "combo",
       "name": "Combo the Gamer",
       "rarity": "epic",
-      "bytes": 640222,
-      "sha256": "414aac387a542c62463df8f0f8b513741958e5a992205f80deca9b6c090279e0"
+      "bytes": 638787,
+      "sha256": "3cccf609ef4ed5a55fea437ef2841aa3b5a4da454c792ee760b17390910df2a9"
     },
     {
       "key": "charDj",
@@ -127,8 +133,9 @@
       "id": "dj",
       "name": "DJ Bytebeat",
       "rarity": "rare",
-      "bytes": 922795,
-      "sha256": "b97adc9bc17fd1e8cdaf6a14c799d9084c05667a8f0394a92f34e98a672301a1"
+      "bytes": 1190208,
+      "sha256": "1406aec18fc53b01f06ff8264115504746ce1b45808ccb376b443ae2f1b687ca",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charGolden",
@@ -137,8 +144,9 @@
       "id": "golden",
       "name": "Golden Sentinel",
       "rarity": "legendary",
-      "bytes": 897818,
-      "sha256": "6493fa2d70e6ca50e56dc98d8c0c63a116960dc628ea5046662fdd899aead5bf"
+      "bytes": 1240977,
+      "sha256": "75ae6292af20277cb66ae9979c418e546b3528dc92f7da8364f32bc19df4f396",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charHalo",
@@ -147,8 +155,8 @@
       "id": "halo",
       "name": "Halo the Wishmaker",
       "rarity": "angelic",
-      "bytes": 729975,
-      "sha256": "cbe1c6e2537e43d16f36f9623728346bd7d21cae28b1fcfe6e86ffe562b97297"
+      "bytes": 729360,
+      "sha256": "d5e8790df3292873853785e2f3a1f9a4ba2dedc30e5e7090025ad20544f99c36"
     },
     {
       "key": "charInferno",
@@ -164,8 +172,9 @@
       "id": "knight",
       "name": "Sir Shieldsworth",
       "rarity": "legendary",
-      "bytes": 904579,
-      "sha256": "426106223f85208d7e3873cfa6becdd3ea7869be0300504be2e188aee2511988"
+      "bytes": 1155286,
+      "sha256": "2ae9f9d3445e89aad595454f6c2a8ec481982cd5fdb2e4744f696f5dcf9fa52e",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charMecha",
@@ -174,8 +183,9 @@
       "id": "mecha",
       "name": "Mecha Probe",
       "rarity": "epic",
-      "bytes": 1128963,
-      "sha256": "98a48505ff0e7bab03924365a7c8c8c4a72b7c72ed6cda6df1062ec12694f420"
+      "bytes": 1489059,
+      "sha256": "2161e3b97e8f9923d333ad18e460a77797fa42f282eb1035bdcfc5ba561dc021",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charNeon",
@@ -194,8 +204,9 @@
       "id": "finn",
       "name": "Finn the Finder",
       "rarity": "common",
-      "bytes": 598125,
-      "sha256": "04d9b61e481149e333e84f9ada7f5fc116bdb60023c675b1c1ecf52789b80ce4"
+      "bytes": 719630,
+      "sha256": "58fd0d9513fa418771465f6cf92a261af853628609acec8399d038d38a110558",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charRecon",
@@ -204,8 +215,9 @@
       "id": "recon",
       "name": "Stealth Recon",
       "rarity": "epic",
-      "bytes": 855956,
-      "sha256": "b7ffe1250b93067c0292fc295f55348705e9992ceeeda99ddd5ab66b42348df4"
+      "bytes": 1051552,
+      "sha256": "7e529d3057c34ffeb5063f814aead634778678d4f4bb12dbef014e80fe19a6e3",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charSage",
@@ -214,8 +226,9 @@
       "id": "sage",
       "name": "Forest Sage",
       "rarity": "legendary",
-      "bytes": 1403641,
-      "sha256": "49106e0c3aadd90819afda5c7119e4ca612f9d36b31b06f801add74d5d63c600"
+      "bytes": 1375858,
+      "sha256": "49fa9312efd7c28789f6155c910f998fc37a0537b3bb71a102e5b02676956f9d",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charScout",
@@ -224,8 +237,9 @@
       "id": "scout",
       "name": "Scout the Detective",
       "rarity": "rare",
-      "bytes": 631149,
-      "sha256": "e6f6ce6982dff37d3440e31ef2f6fecc3d2597d17841cfd11db8f9188af07622"
+      "bytes": 756922,
+      "sha256": "efeee0fc4d847b806657f1d36a2698f0ce882fea79e15196efd8f458548d459e",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charSeraph",
@@ -234,8 +248,9 @@
       "id": "seraph",
       "name": "Seraph the Divine",
       "rarity": "angelic",
-      "bytes": 1666968,
-      "sha256": "6ebffb95e6e4d9af76f9954bde46c5b1e19458e0d676a044d309fc1aa111e06a"
+      "bytes": 1626776,
+      "sha256": "c6ec59a83f31b2f65b25628841fa8268006ac1c03a200dee09ac9f29eec6dac5",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charSleuth",
@@ -244,8 +259,9 @@
       "id": "sleuth",
       "name": "Sleuth the Thinker",
       "rarity": "epic",
-      "bytes": 634395,
-      "sha256": "7f4bd266edeb6b163b630d742258396be3c222095d37834b92cfa9401c27797c"
+      "bytes": 774759,
+      "sha256": "d6d96eb8f0fe4c3ed4ec059acb079b248d20e1fac274b9e66411067c107159e6",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charSovereign",
@@ -254,8 +270,9 @@
       "id": "sovereign",
       "name": "King Sovereign",
       "rarity": "angelic",
-      "bytes": 1654222,
-      "sha256": "0bdcb804a69b72363687932a9a84c47508926828d7e7a8467d38455572650376"
+      "bytes": 2119439,
+      "sha256": "cfa8bdb879f0b23b62d9859fe520c976feae86cb6b4316dad4a78dd2a56c79d1",
+      "edited": "Transparency cleaned up on 2026-12-28"
     },
     {
       "key": "charStarlight",
@@ -274,8 +291,8 @@
       "id": "trace",
       "name": "Trace the Tracker",
       "rarity": "rare",
-      "bytes": 701114,
-      "sha256": "565a9719582abfdbfafd62bf76299c0fe78ce1c328b1c416f07a1224a884ef2f"
+      "bytes": 698893,
+      "sha256": "fcee2225dd73218af66607f3ac5612cfb3e99c583d2e7dcd48dae7c4723ad121"
     },
     {
       "key": "charTrek",
@@ -284,8 +301,8 @@
       "id": "trek",
       "name": "Trek the Explorer",
       "rarity": "rare",
-      "bytes": 597264,
-      "sha256": "5046ff18dab26fc8ef9e9116fb4827811bd399a8b3375e0dc24e838b1170affc"
+      "bytes": 595212,
+      "sha256": "a9f956aad3620e94eaf11db666313a63df21b9d5c2a618f8bbfe8680e602939c"
     },
     {
       "key": "charVector",
@@ -294,8 +311,8 @@
       "id": "vector",
       "name": "Vector Holo",
       "rarity": "legendary",
-      "bytes": 821225,
-      "sha256": "4191b4b1b622b130a323b1f517c77ef5a349bdf50f3e6856862c960861d722fa"
+      "bytes": 819145,
+      "sha256": "84bb85ced6915c72b5bb69d71324efc60b6442ae7d51043ecd5ee091e2e75e2d"
     },
     {
       "key": "colChip",
@@ -503,6 +520,76 @@
       "rarity": "exclusive",
       "bytes": 1083390,
       "sha256": "5bfef4e938dd5feb7e727afb9aa007ab713900de394f20bf4a5c75a585eb4f16"
+    },
+    {
+      "key": "charBeta",
+      "path": "assets/images/heroes/beta.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-28",
+      "id": "beta",
+      "name": "Beta the First Agent",
+      "rarity": "limited",
+      "bytes": 1076965,
+      "sha256": "d77d525d70efc82c8c437a4beffc1545f91a70d9498dcb6928589eb161b57574"
+    },
+    {
+      "key": "charPixelPal",
+      "path": "assets/images/heroes/pixelpal.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-28",
+      "id": "pixelpal",
+      "name": "PixelPal",
+      "rarity": "limited",
+      "bytes": 768551,
+      "sha256": "c25a1cf05d34ccc97adb89fed224c9248a60e3ae61f75ad9175dd4e03b57e170"
+    },
+    {
+      "key": "charPrism",
+      "path": "assets/images/heroes/prism.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-28",
+      "id": "prism",
+      "name": "Prism the Dazzler",
+      "rarity": "limited",
+      "bytes": 1008392,
+      "sha256": "8d3dc8a0764f5266544ecaffced52faef055635ba8439972d63c12251b525394"
+    },
+    {
+      "key": "charChatter",
+      "path": "assets/images/heroes/chatter.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-28",
+      "id": "chatter",
+      "name": "Chatter the Helper",
+      "rarity": "rare",
+      "bytes": 1520416,
+      "sha256": "8f55e2b5bbb71c61d3bdeb3380de3dfabf4ec5c57629c0fc084b0770d57f89f6"
+    },
+    {
+      "key": "charHunch",
+      "path": "assets/images/heroes/hunch.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-28",
+      "id": "hunch",
+      "name": "Inspector Hunch",
+      "rarity": "epic",
+      "bytes": 1557708,
+      "sha256": "406ef014efbc906cc9593594f044da43ed1d22085b0de3355ebfd0bb64de7e7c"
+    },
+    {
+      "key": "charQuartz",
+      "path": "assets/images/heroes/quartz.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-28",
+      "id": "quartz",
+      "name": "Quartz the Unbreakable",
+      "rarity": "mythical",
+      "bytes": 1786928,
+      "sha256": "a800eaf5fae1aad6fd6e23e44c571b6e07ce671a2196464fde7bd22314d8fcac"
+    },
+    {
+      "key": "charBounty",
+      "path": "assets/images/heroes/bounty.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-28",
+      "id": "bounty",
+      "name": "Bounty the Bug Hunter",
+      "rarity": "mythical",
+      "bytes": 1916282,
+      "sha256": "9c56712edb0b4bd8071fb468e8a4a5979615b151fc6be3a405e68e3115ee4748"
     },
     {
       "key": "xpPotion",

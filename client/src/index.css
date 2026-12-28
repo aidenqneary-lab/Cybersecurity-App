@@ -398,6 +398,20 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
 [data-rarity="mythical"] .hero-card-frame { opacity: 1; background: conic-gradient(#f05be0, #7a5cff, #25d0e2, #7dff9a, #ffe14a, #ff7a59, #f05be0); }
 [data-rarity="angelic"] .hero-card-frame { opacity: 1; background: conic-gradient(#ffd84a, #ffeb9c, #ffd84a, #ff9ecb, #ffeb9c, #9fe8ff, #ffd84a, #ffeb9c, #ffd84a); }
 [data-rarity="exclusive"] .hero-card-frame { opacity: 1; background: conic-gradient(#ff5f7d, #ffe08a, #ff5f7d, #a80f38, #ff5f7d, #ffe08a, #ff5f7d, #a80f38, #ff5f7d); }
+[data-rarity="limited"] .hero-card-frame { opacity: 1; background: conic-gradient(#2fd672, #eaffdf, #2fd672, #07753a, #2fd672, #ffe27a, #2fd672, #07753a, #2fd672); }
+/* Limited heroes: a status badge and buttons in shiny banknote green, with a light that runs across. */
+.limited-badge, [data-rarity="limited"] .hero-card-cta {
+  position: relative; overflow: hidden;
+  background: linear-gradient(105deg, #22c765, #8df5a6 28%, #3fd97c 48%, #d9ffdc 64%, #2fd672 82%, #1fb85a);
+  color: #03381d;
+}
+.limited-badge { box-shadow: inset 0 0 0 1.5px #0a6b38, 0 2px 0 #0a6b3866; }
+/* An absolute button keeps its place over the card. */
+[data-rarity="limited"] .hero-card-cta.absolute { position: absolute; }
+.limited-badge::after, [data-rarity="limited"] .hero-card-cta::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 45%; pointer-events: none; opacity: 0;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.85), transparent);
+}
 
 .hero-card-shine {
   position: absolute; inset: 0 auto 0 0; width: 45%; pointer-events: none; opacity: 0;
@@ -494,6 +508,7 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
   [data-live="true"][data-rarity="mythical"] .hero-move { animation: hero-warp 3.6s ease-in-out infinite; }
   [data-live="true"][data-rarity="angelic"] .hero-move { animation: hero-ascend 4s ease-in-out infinite; }
   [data-live="true"][data-rarity="exclusive"] .hero-move { animation: hero-bow 3.8s ease-in-out infinite; }
+  [data-live="true"][data-rarity="limited"] .hero-move { animation: hero-hop 3.6s ease-in-out infinite; }
 
   [data-live="true"] .hero-card-frame { animation: spin-slow 5s linear infinite; }
   [data-live="true"][data-rarity="epic"] .hero-card-frame {
@@ -505,6 +520,8 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
   [data-live="true"][data-rarity="mythical"] .hero-card-shine { opacity: 1; animation: hero-shine 3.4s ease-in-out infinite; }
   [data-live="true"][data-rarity="angelic"] .hero-card-shine { opacity: 1; animation: hero-shine 2.8s ease-in-out infinite; }
   [data-live="true"][data-rarity="exclusive"] .hero-card-shine { opacity: 1; animation: hero-shine 3.2s ease-in-out infinite; }
+  [data-live="true"][data-rarity="limited"] .hero-card-shine { opacity: 1; animation: hero-shine 3.2s ease-in-out infinite; }
+  [data-live="true"] .limited-badge::after, [data-live="true"][data-rarity="limited"] .hero-card-cta::after { opacity: 1; animation: hero-shine 3.2s ease-in-out infinite; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-card-lean { transform: none; transition: none; }

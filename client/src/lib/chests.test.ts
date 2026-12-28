@@ -84,12 +84,12 @@ describe("what's inside", () => {
   });
 
   it("gives lots of keys instead when there are no agents left to win", () => {
-    const p = { ...passed(world, 4), ownedCharacters: CHARACTERS.filter((c) => !c.kit).map((c) => c.id) };
+    const p = { ...passed(world, 4), ownedCharacters: CHARACTERS.filter((c) => !c.kit && !c.limited).map((c) => c.id) };
     const r = openChest(p, spot.id, DAY, dice(0.999, 0))!;
     expect(r.opened.reward).toEqual({ kind: "keys", keys: 250 });
   });
 
-  it("keeps red chests hard to get, and never gives owned or kit heroes", () => {
+  it("keeps red chests hard to get, and never gives owned, kit or limited heroes", () => {
     const rand = seededRandom(7);
     const p = passed(world, 4);
     const count = { common: 0, rare: 0, legendary: 0 };
@@ -100,6 +100,7 @@ describe("what's inside", () => {
       const hero = CHARACTERS.find((c) => c.id === reward.heroId)!;
       expect(tier).not.toBe("common");
       expect(hero.kit).toBeUndefined();
+      expect(hero.limited).toBeUndefined();
       expect(p.ownedCharacters).not.toContain(hero.id);
     }
     expect(count.common / 20000).toBeCloseTo(0.75, 1);
