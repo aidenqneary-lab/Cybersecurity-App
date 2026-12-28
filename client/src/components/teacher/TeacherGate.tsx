@@ -101,7 +101,8 @@ function EnterPin({ isTeacherPin }: { isTeacherPin: boolean }) {
         <div className="card-chunky mt-4 w-full p-5 space-y-3">
           <p className="text-[14px] font-bold text-[#3c4a63]">
             PINs can't be recovered because nothing is stored online. You can erase everything on this device and set up
-            again. <strong>Every student and all their progress will be lost.</strong>
+            again. <strong>Every student and all their progress on this device will be lost.</strong>
+            {family?.online && " Your online class stays, and you can open it again with its recovery code."}
           </p>
           <label className="block text-[14px] font-extrabold text-[#15294d]">
             Type ERASE to confirm

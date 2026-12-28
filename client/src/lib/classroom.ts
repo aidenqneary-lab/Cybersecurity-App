@@ -60,6 +60,10 @@ export interface Classroom {
 
 export const newClassroom = (): Classroom => ({ name: "My class", assignments: [], modules: {}, allowSkip: true });
 
+/** The class whose tasks and rules apply when this kid plays: the teacher's on this device, or one they joined. */
+export const classFor = (family: Family | null, kid: KidProfile): Classroom | null =>
+  family?.role === "teacher" ? classroomOf(family) : kid.joined?.approved ? kid.joined.classroom : null;
+
 export const classroomOf = (family: Family | null): Classroom => family?.classroom ?? newClassroom();
 
 /** The name a teacher sees: the one they typed, or the agent name. */
@@ -82,8 +86,8 @@ export interface Access {
 const NO_LIMITS: Access = { modes: {}, tasks: new Set(), allowSkip: true };
 
 export function accessFor(family: Family | null, kid: KidProfile): Access {
-  if (family?.role !== "teacher") return NO_LIMITS;
-  const c = classroomOf(family);
+  const c = classFor(family, kid);
+  if (!c) return NO_LIMITS;
   return {
     modes: { ...c.modules, ...kid.modules },
     tasks: new Set(tasksFor(c, kid.id).map((a) => a.lessonId)),

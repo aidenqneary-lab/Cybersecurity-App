@@ -2,8 +2,8 @@
  * Onboarding for anyone this device doesn't know yet, under a progress bar
  * (like Duolingo's):
  *  1. "Who's using CyberShield?": Student, Parent, Teacher, or Skip (personal
- *     use). Teacher goes to the teacher portal, behind its own PIN (pages/Teacher.tsx).
- *     Student and Parent say they're coming soon.
+ *     use). Student joins a class with a code (pages/Join.tsx). Teacher goes to the
+ *     teacher portal, behind its own PIN (pages/Teacher.tsx). Parent is coming soon.
  *  2. Sign in: the hero on the left, Google sign-in buttons on the right.
  *  3. Make the first agent (rendered by the Login page).
  * A device that already has progress (set up before Google sign-in) just links
@@ -96,8 +96,8 @@ export function SignInFlow({
         {step === "who" && (
           <WhoStep
             onPick={(p) => {
-              if (p === "teacher") {
-                navigate("/teacher");
+              if (p === "teacher" || p === "student") {
+                navigate(p === "teacher" ? "/teacher" : "/join");
                 onReplayDone?.();
                 return;
               }
@@ -166,10 +166,10 @@ const WHO: { path: SetupPath; title: string; detail: string; icon: ReactNode; ti
   {
     path: "student",
     title: "Student",
-    detail: "I'm learning at school or home",
+    detail: "I have a class code",
     icon: <Backpack size={26} />,
     tint: "bg-[#eaf7f9] text-[#17b8c9]",
-    ready: false,
+    ready: true,
   },
   {
     path: "parent",

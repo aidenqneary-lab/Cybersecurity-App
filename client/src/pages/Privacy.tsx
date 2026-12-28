@@ -1,7 +1,6 @@
 /**
- * Privacy policy, written for parents and teachers. It describes how the app works today
- * (device-only storage). It must be updated, and reviewed by a lawyer, before
- * online accounts or any data collection are added.
+ * Privacy policy, written for parents and teachers. It describes how the app works today.
+ * It must be reviewed by a lawyer before real students join classes online with a class code.
  */
 import { useLocation } from "wouter";
 import { PhoneShell } from "@/components/cyber/UI";
@@ -11,7 +10,7 @@ const SECTIONS: { heading: string; body: string[] }[] = [
   {
     heading: "The short version",
     body: [
-      "CyberShield Academy keeps your progress on your device. A grown-up signs in with Google so the app knows whose device it is. We don't sell or share any personal information, and there are no ads, analytics or tracking.",
+      "CyberShield Academy keeps your progress on your device. If you join a class with a class code, your teacher also gets your agent name and results through our class server, but never your real name. For personal use, a grown-up signs in with Google so the app knows whose device it is. We don't sell or share any personal information, and there are no ads, analytics or tracking.",
     ],
   },
   {
@@ -21,13 +20,24 @@ const SECTIONS: { heading: string; body: string[] }[] = [
       "If a teacher runs a class here, it also stores the student names the teacher types, the tasks they set and how each student did on them. Teachers can use first names, initials or nicknames.",
       "If a grown-up sets up access, it also stores a scrambled (hashed) copy of their PIN and the date they accepted this policy. The PIN itself is never stored.",
       "When you sign in with Google, the app also stores the Google account's name, email address and account ID on this device, so it can recognise you next time. It does not keep the Google sign-in token.",
-      "This information stays on your device unless a parent or teacher downloads a report. We have no servers that receive it, and we can't see it.",
+      "This information stays on your device unless a parent or teacher downloads a report, or you use a class code (see below).",
+    ],
+  },
+  {
+    heading: "Classes with a class code",
+    body: [
+      "A teacher can put their class online to get a class code. Our class server then stores: the class name, the tasks and their notes, which modules are open, and for each student who joins, their agent name, chosen hero, lessons, scores, answers right and wrong, badges, streak, and the dates and minutes of practice.",
+      "It does not store student names, email addresses or locations. Names a teacher types stay on the teacher's device. Someone who uses a class code shares only their agent name until the teacher lets them in.",
+      "Only the teacher of a class can see its students' results. Students can't see each other's.",
+      "The information is kept while the class is in use. It is deleted when the teacher removes the student or takes the class offline, or when the student leaves the class. Classes nobody has opened for a year are also deleted.",
+      "The class server runs on Cloudflare, which processes the information for us and handles technical details such as internet addresses to deliver and protect the service.",
+      "Teachers and schools must have the permission their school or local law requires before students join with a code.",
     ],
   },
   {
     heading: "What we never ask for",
     body: [
-      "Kids can't type a name, email, address, school, phone number or photo anywhere in the app. Agent names are generated so real names don't end up on leaderboards. Student names typed by a teacher appear only in the teacher portal and on the screen where students pick who they are.",
+      "Kids can't type a name, email, address, school, phone number or photo anywhere in the app. Agent names are generated so real names don't end up on leaderboards or on the class server. Student names typed by a teacher appear only in the teacher portal and on the screen where students pick who they are.",
       "Leaderboards only show practice bots and other agent profiles on the same device.",
     ],
   },
@@ -41,6 +51,7 @@ const SECTIONS: { heading: string; body: string[] }[] = [
   {
     heading: "Your choices",
     body: [
+      "A student can leave a class at any time from their Profile.",
       "Teachers don't need to sign in: a 5-digit PIN protects the teacher portal. A teacher can rename, reset or remove any student, or delete the whole class, at any time.",
       "A grown-up should do the Google sign-in for a child. A grown-up can add a PIN at any time from the \"Parents & teachers\" button to see progress.",
       "From the parent dashboard you can reset or remove any agent profile, or delete all data on this device. Clearing your browser's site data also removes everything.",
@@ -49,7 +60,7 @@ const SECTIONS: { heading: string; body: string[] }[] = [
   {
     heading: "Changes",
     body: [
-      "If we ever add online accounts, we'll update this policy first and ask a parent or guardian for permission before collecting any information from children, as required by children's privacy laws such as COPPA.",
+      "Before we collect anything more than this, we'll update this policy first and ask a parent or guardian for permission before collecting any information from children, as required by children's privacy laws such as COPPA.",
     ],
   },
 ];
@@ -71,8 +82,8 @@ export default function Privacy() {
         </div>
         <div className="px-5 mt-4 space-y-4">
           <div className="rounded-2xl bg-[#fff4d6] border-2 border-[#ffd86b] px-4 py-3 text-[13px] font-bold text-[#7a5300]">
-            Draft: this describes the app as it works today. Have it reviewed by a lawyer before launching online
-            accounts.
+            Draft: this describes the app as it works today. Have it reviewed by a lawyer before real students join
+            classes online.
           </div>
           {SECTIONS.map((s) => (
             <section key={s.heading} className="card-chunky p-4">

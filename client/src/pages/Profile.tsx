@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton } from "@/components/cyber/UI";
+import { MyClass } from "@/components/cyber/MyClass";
 import { CharacterShop } from "@/components/cyber/CharacterShop";
 import { usePlayer } from "@/contexts/GameContext";
 import { ASSETS, BADGES, COLLECTIBLES } from "@/lib/gameData";
@@ -132,6 +133,8 @@ export default function Profile() {
             ))}
           </div>
         </div>
+
+        <MyClass />
 
         {/* links */}
         <ChunkyButton color="sun" className="w-full py-3.5" onClick={() => navigate("/leaderboard")}>

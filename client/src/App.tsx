@@ -23,6 +23,7 @@ import Leaderboard from "./pages/Leaderboard";
 import Parent from "./pages/Parent";
 import Privacy from "./pages/Privacy";
 import Teacher from "./pages/Teacher";
+import Join from "./pages/Join";
 
 /** Screens that need a kid profile picked; otherwise go to the profile picker. */
 function KidRoute({ component: Page }: { component: ComponentType }) {
@@ -48,7 +49,11 @@ function Router() {
   // Local dev server only: every page load starts with onboarding, even when this browser
   // already has progress, so the flow can be checked. Saved progress is kept.
   const [replay, setReplay] = useState<boolean>(import.meta.env.DEV);
-  if (replay && location !== "/" && location !== "/privacy") {
+  const joining = location === "/join" || location.startsWith("/join/");
+  useEffect(() => {
+    if (joining) setReplay(false); // a join link goes straight to its class
+  }, [joining]);
+  if (replay && !joining && location !== "/" && location !== "/privacy") {
     return <Login onReplayDone={() => setReplay(false)} />;
   }
 
@@ -71,6 +76,7 @@ function Router() {
       <Route path="/leaderboard">{() => <KidRoute component={Leaderboard} />}</Route>
       <Route path="/parent">{() => <ParentRoute component={Parent} />}</Route>
       <Route path="/teacher/*?" component={Teacher} />
+      <Route path="/join/:code?">{({ code }) => <Join key={code ?? ""} code={code} />}</Route>
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

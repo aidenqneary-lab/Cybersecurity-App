@@ -1,12 +1,12 @@
 /**
  * Saved data for CyberShield Academy.
  *
- * Everything is stored on this device only (localStorage); nothing is sent to a
- * server. When online accounts are added, swap these functions for API calls;
- * the rest of the app only talks to storage through this file.
+ * Everything is stored on this device (localStorage). Only classes with a class code
+ * also send some of it to a server: see online.ts for what, and when.
  */
 import type { Classroom, ModuleModes } from "./classroom";
 import type { KidProgress } from "./gameRules";
+import type { JoinedClass, OnlineClass } from "./online";
 
 export interface KidProfile {
   id: string;
@@ -15,6 +15,10 @@ export interface KidProfile {
   displayName?: string;
   /** This student's own module rules, on top of the class's (teacher portal). */
   modules?: ModuleModes;
+  /** On a teacher's device: this student plays on their own device. Their id on the class server. */
+  remote?: string;
+  /** On a student's own device: the class they joined with a class code. */
+  joined?: JoinedClass;
   createdAt: string;
   progress: KidProgress;
 }
@@ -35,6 +39,8 @@ export interface Family {
   kids: KidProfile[];
   /** Tasks and module rules, when a teacher runs this device. */
   classroom?: Classroom;
+  /** Set once the teacher has a class code. */
+  online?: OnlineClass;
 }
 
 /** Who signed in with Google. Kept on this device only; no Google tokens are stored. */

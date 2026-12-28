@@ -1,22 +1,23 @@
 # CyberShield Academy
 
-A static React + TypeScript cybersecurity learning app for children aged 7–13. It includes lessons, quizzes, sorting activities, a passphrase builder, boss battles, a review mode, missions, a character shop, parent and teacher dashboards, and ten weekly Shield Leagues.
+A React + TypeScript cybersecurity learning app for children aged 7–13. It includes lessons, quizzes, sorting activities, a passphrase builder, boss battles, a review mode, missions, a character shop, parent and teacher dashboards, and ten weekly Shield Leagues.
 
 **Content status:** all 12 worlds (91 lessons, from Rookie at age 7 to Master for teens and adults) have research-based lessons, a Recharge Station and a boss; anyone can test out to jump ahead. See [docs/curriculum.md](docs/curriculum.md). To run a test session, see [docs/TESTING.md](docs/TESTING.md).
 
 ## How it works
 
-- **Accounts.** On first launch, someone can start for personal use, or a teacher can choose **Teacher**, create a 5-digit PIN and set up a class. Parents can add a 4-digit PIN later from "Parents & teachers". Outside a class, anyone can add a "New agent" from the profile picker; in a class, only the teacher adds students. Agent names are generated (e.g. `SwiftFalcon42`) so kids never type real names; names typed by a teacher show only in the portal and on the profile picker. Before adding online accounts, kid sign-up will need parental consent under children's privacy laws such as COPPA.
-- **Saved on the device only.** Progress is stored in the browser's local storage through [`client/src/lib/storage.ts`](client/src/lib/storage.ts). Nothing is sent to a server, and there are no analytics or outside font requests. To add online accounts later, replace that file with API calls.
+- **Accounts.** On first launch, someone can start for personal use, or a teacher can choose **Teacher**, create a 5-digit PIN and set up a class. Parents can add a 4-digit PIN later from "Parents & teachers". Outside a class, anyone can add a "New agent" from the profile picker; on a class's shared device, only the teacher adds students. Agent names are generated (e.g. `SwiftFalcon42`) so kids never type real names; names typed by a teacher show only in the portal and on the profile picker.
+- **Saved on the device.** Progress is stored in the browser's local storage through [`client/src/lib/storage.ts`](client/src/lib/storage.ts). Nothing is sent to a server unless a class uses a class code, and there are no analytics or outside font requests.
+- **Class codes.** A teacher can get a class code so students join from their own devices (**Student** on the first screen). Tasks and module rules go to the student, and results come back to the teacher portal, through a small API in [`server/classes.ts`](server/classes.ts). It runs on Cloudflare, and also inside `pnpm dev`, `pnpm preview` and `pnpm start`. Student names never leave the teacher's device. Setup steps and what is stored: [docs/ONLINE.md](docs/ONLINE.md). A plain static host can still serve the app, without class codes.
 - **Parent dashboard** (`/parent`). A family overview (Level 1 progress grid, trickiest questions, CSV export of test data) and a detailed report for each agent.
 - **Teacher portal** (`/teacher`). Teachers add and name students, set lessons as tasks (for the class or chosen students, with a due date and note), read or play any lesson first without saving anything, and choose which modules the class or one student can open. Reports cover each student, each task and the whole class, with a gradebook CSV. The rules are in [`client/src/lib/classroom.ts`](client/src/lib/classroom.ts), and the pages in [`client/src/components/teacher`](client/src/components/teacher). A task always opens for the students who have it, even in a closed module.
 - **The PIN is a lock for a shared device, not real security.** It keeps students out of the grown-up pages: five wrong tries start a wait, and the portal locks after 10 idle minutes. The data itself sits unencrypted in the browser, and a forgotten PIN can only be cleared by erasing the device's data.
 - **Game rules in one place.** Rewards, pass marks, streaks and freezes, badges, missions, world unlocks and league promotion live in [`client/src/lib/gameRules.ts`](client/src/lib/gameRules.ts) as pure functions, covered by `gameRules.test.ts`.
-- **Leagues.** Each week, the top 5 move up a league and the bottom 5 move down. Until online accounts exist, the other players are clearly labelled practice bots plus any other profiles on the same device.
+- **Leagues.** Each week, the top 5 move up a league and the bottom 5 move down. The other players are clearly labelled practice bots plus any other profiles on the same device.
 
 ## Run locally
 
-Use Node.js 22+ and pnpm 10. Install dependencies with `pnpm install --frozen-lockfile`, then run `pnpm dev`. The terminal prints the local URL. Run `pnpm check` for TypeScript validation, `pnpm test` for the game-rule tests, and `pnpm build` for a production build; `pnpm preview` serves that build for inspection.
+Use Node.js 22.13+ and pnpm 10. Install dependencies with `pnpm install --frozen-lockfile`, then run `pnpm dev`. The terminal prints the local URL. Run `pnpm check` for TypeScript validation, `pnpm test` for the tests, and `pnpm build` for a production build; `pnpm preview` serves that build for inspection.
 
 ## Artwork is included in this repository
 

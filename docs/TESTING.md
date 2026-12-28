@@ -8,11 +8,11 @@ The goal of this first round is to learn whether kids aged 7–13 **understand**
 - **Never collect real names.** Each tester uses a generated agent name such as "SwiftFalcon42". Keep any list matching agent names to real people on paper, and destroy it after the test.
 - **Pick your setup:**
   - *Shared device (club laptop or class iPad):* on first launch tap **Teacher**, create a 5-digit PIN, and add one student per tester under **Students**. Type a code such as "Tester 1", not a real name.
-  - *Each tester on their own device:* tap **Skip**, have a grown-up sign in with Google, then make an agent. A grown-up can add a PIN later from **Parents & teachers** to see the results.
+  - *Each tester on their own device:* as the teacher, tap **Get a class code** under **Students**. Testers tap **Student**, type the code and tell you their agent name; let each one in under a code such as "Tester 1". Results arrive in your teacher portal.
 
 ## 2. Running the test build
 
-Progress is saved in each device's browser, so nothing needs a server or accounts.
+Progress is saved in each device's browser. The commands below also run the class server that class codes need, saving to `.data` on the Mac.
 
 **Over Wi-Fi from a Mac (for a club session):**
 
@@ -24,7 +24,7 @@ pnpm preview
 
 The terminal prints a "Network" address such as `http://192.168.1.20:4173`. Testers on the same Wi-Fi open that address. Some school networks block this; if so, use a phone hotspot.
 
-**Online:** `pnpm build` creates `dist/public`, a plain static website. It runs on any static host (for example Netlify, Cloudflare Pages or GitHub Pages) with no extra setup, because the app uses `#/` links. Choosing a host needs an account and a decision from the team.
+**Online:** `pnpm build` creates `dist/public`, a plain static website. It runs on any static host with no extra setup, because the app uses `#/` links, but without class codes. For class codes, follow [ONLINE.md](ONLINE.md).
 
 ## 3. Session plan (about 25 minutes per tester)
 
@@ -66,5 +66,5 @@ The **Trickiest Questions** card on the parent dashboard shows which questions m
 
 - Lessons are text-only, so very young or early readers may need an adult to read along.
 - Leaderboards use practice bots, plus agents on the same device.
-- Data stays on each device. To combine results, export a CSV from every device.
+- Without a class code, data stays on each device. To combine results, export a CSV from every device.
 - The privacy policy is a draft and must be reviewed before any public launch.

@@ -10,7 +10,9 @@ import {
 import { toast } from "sonner";
 import { BADGES, CHARACTERS, COLLECTIBLES, FEATURED_POOL, LEAGUES, levelFromXp, type Lesson, type World } from "@/lib/gameData";
 import * as rules from "@/lib/gameRules";
-import { accessFor, classroomOf, forgetStudent, newClassroom, openTasks, recordTaskRun, type Classroom, type ModuleModes } from "@/lib/classroom";
+import { accessFor, classFor, forgetStudent, newClassroom, openTasks, recordTaskRun, type Classroom, type ModuleModes } from "@/lib/classroom";
+import { api } from "@/lib/online";
+import { useOnlineClass, type OnlineActions } from "./useOnlineClass";
 import type { AnswerResult, FeedbackRating, KidProgress, LessonOutcome, SkipOutcome } from "@/lib/gameRules";
 import {
   clearAllData,
@@ -36,8 +38,8 @@ interface GameState {
   today: string;
 
   // accounts
-  /** First launch. `pin` is null when a kid starts on their own. */
-  createFamily: (pin: string | null, firstKid: { username: string; starter: string }, role?: GrownupRole) => Promise<void>;
+  /** First launch. `pin` is null when a kid starts on their own. Returns the new kid's id. */
+  createFamily: (pin: string | null, firstKid: { username: string; starter: string }, role?: GrownupRole) => Promise<string>;
   /** Add a grown-up PIN (and privacy consent) to a family that started without one, or a new class. */
   setupGrownup: (pin: string, role: GrownupRole) => Promise<void>;
   addKid: (username: string, starter: string) => string;
@@ -60,6 +62,9 @@ interface GameState {
   lockParent: () => void;
   changePin: (pin: string) => Promise<void>;
   deleteAllData: () => void;
+
+  /** Class codes: the teacher's online class, or the class a student joined. */
+  online: OnlineActions;
 
   // gameplay for the active kid
   /** `won` decides boss battles; other lessons use the pass mark. */
@@ -88,6 +93,9 @@ function announce(newBadges: string[], collectible?: string) {
   }
 }
 
+/** Take a student off the class server without waiting: their profile here is being deleted. */
+const leaveQuietly = (token: string) => void api("DELETE", "me", { as: token, keepalive: true }).catch(() => {});
+
 export function GameProvider({ children }: { children: ReactNode }) {
   const [family, setFamily] = useState<Family | null>(() => loadFamily());
   const [kidId, setKidId] = useState<string | null>(() => loadActiveKidId());
@@ -107,6 +115,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const kid = family?.kids.find((k) => k.id === kidId) ?? null;
+
+  const { queueStudent, ...onlineClass } = useOnlineClass({
+    family,
+    familyRef,
+    commit,
+    kidId,
+    teacherOpen: parentUnlocked && family?.role === "teacher",
+  });
+  const online: OnlineActions = { ...onlineClass, turnAway: (id) => queueStudent(id, "remove") };
 
   /** Apply a rules function to the active kid's progress and save it. */
   const updateKid = useCallback(
@@ -174,6 +191,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         kids: [k],
       });
       selectKid(k.id);
+      return k.id;
     },
     [commit, selectKid],
   );
@@ -260,6 +278,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const removeKid = useCallback(
     (id: string) => {
+      const { remote, joined } = familyRef.current?.kids.find((k) => k.id === id) ?? {};
+      if (remote) queueStudent(remote, "remove");
+      if (joined) leaveQuietly(joined.token);
       const fam = familyRef.current;
       if (!fam) return;
       commit({
@@ -272,22 +293,30 @@ export function GameProvider({ children }: { children: ReactNode }) {
         saveActiveKidId(null);
       }
     },
-    [commit, kidId],
+    [commit, kidId, queueStudent],
   );
 
   const resetKid = useCallback(
     (id: string) => {
+      const remote = familyRef.current?.kids.find((k) => k.id === id)?.remote;
+      if (remote) queueStudent(remote, "reset");
       const fam = familyRef.current;
       if (!fam) return;
       commit({
         ...fam,
         classroom: fam.classroom && forgetStudent(fam.classroom, id, false),
         kids: fam.kids.map((k) =>
-          k.id === id ? { ...k, progress: rules.newProgress(k.progress.selectedCharacter, rules.dateKey()) } : k,
+          k.id === id
+            ? {
+                ...k,
+                progress: rules.newProgress(k.progress.selectedCharacter, rules.dateKey()),
+                joined: k.joined && { ...k.joined, classroom: forgetStudent(k.joined.classroom, id, false) },
+              }
+            : k,
         ),
       });
     },
-    [commit],
+    [commit, queueStudent],
   );
 
   const signOutKid = useCallback(() => {
@@ -323,6 +352,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   );
 
   const deleteAllData = useCallback(() => {
+    familyRef.current?.kids.forEach((k) => k.joined && leaveQuietly(k.joined.token));
     commit(null);
     setKidId(null);
     setParentUnlocked(false);
@@ -337,11 +367,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
       announce(r.outcome.newBadges, r.outcome.collectible);
       // Count it towards any task the teacher set.
       const fam = familyRef.current;
-      if (fam?.role === "teacher" && fam.classroom && kidId) {
+      const player = fam?.kids.find((k) => k.id === kidId);
+      const room = player && classFor(fam, player);
+      if (fam && player && room) {
         const { correct, total, passed } = r.outcome;
         const run = { lessonId: lesson.id, correct, total, passed, seconds, today: rules.dateKey() };
-        const { classroom, finished } = recordTaskRun(fam.classroom, kidId, run);
-        commit({ ...fam, classroom });
+        const { classroom, finished } = recordTaskRun(room, player.id, run);
+        commit(
+          fam.role === "teacher"
+            ? { ...fam, classroom }
+            : { ...fam, kids: fam.kids.map((k) => (k === player && k.joined ? { ...k, joined: { ...k.joined, classroom } } : k)) },
+        );
         if (finished) toast.success("Task done! ✅", { description: "Your teacher can see your score." });
       }
       return r.outcome;
@@ -442,6 +478,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         lockParent,
         changePin,
         deleteAllData,
+        online,
         finishLesson,
         finishReview,
         finishSkip,
@@ -471,6 +508,7 @@ export function usePlayer() {
   const kid = game.kid;
   if (!kid) throw new Error("usePlayer needs an active kid profile");
   const p = kid.progress;
+  const room = classFor(game.family, kid);
   const { level, into, need } = levelFromXp(p.xp);
   return {
     ...game,
@@ -479,7 +517,7 @@ export function usePlayer() {
     /** Which modules and lessons this kid can open (a teacher may limit them). */
     access: accessFor(game.family, kid),
     /** Unfinished tasks from the teacher, soonest due first. */
-    tasks: game.family?.role === "teacher" ? openTasks(classroomOf(game.family), kid.id, game.today) : [],
+    tasks: room ? openTasks(room, kid.id, game.today) : [],
     name: kid.username,
     xp: p.xp,
     keys: p.keys,

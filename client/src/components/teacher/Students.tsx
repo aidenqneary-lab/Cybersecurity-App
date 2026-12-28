@@ -13,6 +13,7 @@ import { BADGES, WORLDS } from "@/lib/gameData";
 import { findLesson, weakAreas } from "@/lib/gameRules";
 import type { KidProfile } from "@/lib/storage";
 import { AssignTask } from "./AssignTask";
+import { ClassCode } from "./ClassCode";
 import { Avatar, Card, ConfirmButton, DayBars, Empty, INPUT, LinkButton, Meter, PageHead, StatusChip, StudentLabel, Tiles, percent } from "./bits";
 
 type Sort = "name" | "accuracy" | "tasks" | "active";
@@ -37,6 +38,7 @@ export function Students() {
   return (
     <>
       <PageHead title="Students" sub={kids.length ? `${kids.length} in your class` : "Add your class to get started."} />
+      <ClassCode />
       <AddStudents />
       {kids.length > 0 && (
         <Card
@@ -102,7 +104,7 @@ function AddStudents() {
   const { names, repeats } = parseNames(text, kids);
   const over = kids.length + names.length > MAX_STUDENTS;
   return (
-    <Card title="Add students">
+    <Card title="Add students yourself" sub="For students who share this device. You can also list names here first, then match them as students join with the code.">
       <form
         className="grid gap-4 md:grid-cols-[1fr_260px]"
         onSubmit={(e) => {
@@ -133,7 +135,7 @@ function AddStudents() {
         </div>
         <div className="flex flex-col justify-between gap-3">
           <p className="text-[13px] font-bold text-[#5b6b85]">
-            Use first names, initials or nicknames. Students find their name when they start; in the game and on
+            Use first names, initials or nicknames. On this device, students find their name when they start; in the game and on
             leaderboards everyone sees only a made-up agent name.
           </p>
           <ChunkyButton type="submit" color="lime" className="w-full py-3" disabled={!names.length || over}>
@@ -174,7 +176,7 @@ export function StudentReport({ kid }: { kid: KidProfile }) {
           <div className="min-w-0">
             <NameEditor kid={kid} />
             <p className="text-[14px] font-bold text-[#5b6b85]">
-              Agent {kid.username} · Level {s.level} · {s.xp} XP
+              Agent {kid.username} · Level {s.level} · {s.xp} XP{kid.remote && " · Plays on their own device"}
             </p>
           </div>
         </div>
@@ -331,7 +333,11 @@ export function StudentReport({ kid }: { kid: KidProfile }) {
         </ConfirmButton>
         <ConfirmButton
           title={`Remove ${name} from the class?`}
-          detail="Their agent and all their progress are erased. This can't be undone."
+          detail={
+            kid.remote
+              ? "They leave your class, and their results are erased here and online. They keep their own progress on their device. This can't be undone."
+              : "Their agent and all their progress are erased. This can't be undone."
+          }
           confirm="Remove student"
           onConfirm={() => {
             navigate("/teacher/students");

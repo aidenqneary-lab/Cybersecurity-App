@@ -36,7 +36,7 @@ export default function Login({
 
   // Not recognised: the onboarding flow (who's it for, Google sign-in, first agent).
   // The grown-up PIN gate stays reachable on devices set up before Google sign-in.
-  if (onReplayDone || !family || (!isGrownups && !isClass && !family.google)) {
+  if (onReplayDone || !family || (!isGrownups && !isClass && !family.google && !family.kids.some((k) => k.joined))) {
     return (
       <SignInFlow
         onReplayDone={onReplayDone}
@@ -173,7 +173,8 @@ function ProfilePicker() {
   const [, navigate] = useLocation();
   const { family, selectKid, addKid } = useGame();
   const isClass = family?.role === "teacher";
-  const kids = isClass ? [...family.kids].sort(byName) : (family?.kids ?? []);
+  // Students who joined with a class code play on their own devices.
+  const kids = isClass ? family.kids.filter((k) => !k.remote).sort(byName) : (family?.kids ?? []);
   const [creating, setCreating] = useState(false);
 
   if (creating) {
@@ -235,8 +236,15 @@ function ProfilePicker() {
       </div>
       {isClass && !kids.length && (
         <p className="card-chunky p-4 text-center text-[14px] font-bold text-[#3c4a63]">
-          No students yet. Teachers: open the portal to add your class.
+          {family.kids.length
+            ? "Everyone in this class plays on their own device."
+            : "No students yet. Teachers: open the portal to add your class."}
         </p>
+      )}
+      {!isClass && (
+        <ChunkyButton color="white" className="w-full py-3.5" onClick={() => navigate("/join")}>
+          <GraduationCap size={18} /> Join a class
+        </ChunkyButton>
       )}
       <ChunkyButton color="navy" className="w-full py-3.5" onClick={() => navigate(isClass ? "/teacher" : "/grownups")}>
         <Lock size={18} /> {isClass ? "Teacher portal" : "Parents & teachers"}

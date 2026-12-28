@@ -1,0 +1,21 @@
+// Cloudflare settings for the app and its class codes. Setup steps: docs/ONLINE.md
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cybershield-academy",
+  "main": "server/worker.ts",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "dist/public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cybershield-classes",
+      // Replace with the id that `wrangler d1 create cybershield-classes` prints.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "server/migrations"
+    }
+  ]
+}

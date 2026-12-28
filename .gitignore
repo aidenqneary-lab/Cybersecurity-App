@@ -101,6 +101,8 @@ tmp/
 temp/
 
 # Database
+.data/
+.wrangler/
 *.db
 *.sqlite
 *.sqlite3

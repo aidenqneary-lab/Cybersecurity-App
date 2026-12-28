@@ -5,11 +5,12 @@ import { toast } from "sonner";
 import { ChunkyButton } from "@/components/cyber/UI";
 import { useGame } from "@/contexts/GameContext";
 import { MAX_NAME_LENGTH, TEACHER_PIN_LENGTH, classroomOf, cleanName, isEasyPin } from "@/lib/classroom";
+import { ClassWhere, OnlineSettings } from "./ClassCode";
 import { Card, INPUT, PageHead } from "./bits";
 
 export function Settings() {
   const [, navigate] = useLocation();
-  const { family, updateClassroom, changePin, deleteAllData } = useGame();
+  const { family, updateClassroom, changePin, deleteAllData, online } = useGame();
   const [name, setName] = useState(classroomOf(family).name);
   const [pin, setPin] = useState("");
   const [again, setAgain] = useState("");
@@ -64,21 +65,29 @@ export function Settings() {
 
       <Card title="Where your class is saved" className="max-w-2xl">
         <p className="text-[15px] font-semibold leading-relaxed text-[#3c4a63]">
-          Your class, its tasks and all progress are saved in this browser, on this device only. Students need to play on
-          this device for their work to show up here, and clearing the browser's data erases it. Download the gradebook from{" "}
+          <ClassWhere /> Download the gradebook from{" "}
           <Link href="/teacher/reports" className="font-extrabold text-[#0b6f7b] underline">Reports</Link> to keep a copy of the results.{" "}
           <Link href="/privacy" className="font-extrabold text-[#0b6f7b] underline">Privacy policy</Link>
         </p>
       </Card>
 
+      <OnlineSettings />
+
       <Card title="Delete everything" className="max-w-2xl">
         <p className="mb-3 text-[14px] font-bold text-[#3c4a63]">
-          Erases the class, every student, all progress and your PIN from this device. This can't be undone.
+          Erases the class, every student, all progress and your PIN from this device{family?.online && ", and the online class"}. This can't be undone.
         </p>
         <form
           className="flex flex-wrap items-end gap-3"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
+            try {
+              await online.stopOnline();
+            } catch (err) {
+              // Keep everything, or the online copy could never be deleted.
+              toast.error("Nothing was deleted.", { description: err instanceof Error ? err.message : undefined });
+              return;
+            }
             deleteAllData();
             navigate("/login");
           }}

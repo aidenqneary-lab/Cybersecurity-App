@@ -17,7 +17,7 @@ export function Overview() {
   const current = c.assignments.filter((a) => assignmentStats(a, kids, today).donePct < 100);
 
   const steps = [
-    { done: kids.length > 0, label: "Add your students", detail: "Type or paste a list of names.", to: "/teacher/students" },
+    { done: kids.length > 0, label: "Add your students", detail: "Share a class code, or type a list of names.", to: "/teacher/students" },
     { done: c.assignments.length > 0, label: "Look through the lessons and set a task", detail: "Read or play any lesson first.", to: "/teacher/library" },
     { done: Object.keys(c.modules).length > 0 || !c.allowSkip, label: "Choose which modules are open (optional)", detail: "By default, each one unlocks by beating the last boss.", to: "/teacher/modules" },
   ];
@@ -32,6 +32,19 @@ export function Overview() {
           <ClipboardList size={17} /> Set a task
         </ChunkyButton>
       </PageHead>
+
+      {!!family?.online?.waiting.length && (
+        <button
+          onClick={() => navigate("/teacher/students")}
+          className="w-full rounded-2xl border-2 border-[#d8ccf5] bg-[#f6f2ff] px-4 py-3 flex items-center gap-3 text-left font-extrabold text-[15px] text-[#5227b8]"
+        >
+          <UserPlus size={20} />
+          <span className="flex-1">
+            {family.online.waiting.length === 1 ? "1 student is" : `${family.online.waiting.length} students are`} waiting to join your class
+          </span>
+          <ChevronRight size={20} />
+        </button>
+      )}
 
       {!(steps[0].done && steps[1].done) && (
         <Card title="Get your class ready">
