@@ -397,6 +397,7 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
 [data-rarity="legendary"] .hero-card-frame { opacity: 1; background: conic-gradient(#ffb020, #fff2b8, #ffb020, #c26a00, #ffb020, #fff2b8, #ffb020, #c26a00, #ffb020); }
 [data-rarity="mythical"] .hero-card-frame { opacity: 1; background: conic-gradient(#f05be0, #7a5cff, #25d0e2, #7dff9a, #ffe14a, #ff7a59, #f05be0); }
 [data-rarity="angelic"] .hero-card-frame { opacity: 1; background: conic-gradient(#ffd84a, #ffeb9c, #ffd84a, #ff9ecb, #ffeb9c, #9fe8ff, #ffd84a, #ffeb9c, #ffd84a); }
+[data-rarity="exclusive"] .hero-card-frame { opacity: 1; background: conic-gradient(#ff5f7d, #ffe08a, #ff5f7d, #a80f38, #ff5f7d, #ffe08a, #ff5f7d, #a80f38, #ff5f7d); }
 
 .hero-card-shine {
   position: absolute; inset: 0 auto 0 0; width: 45%; pointer-events: none; opacity: 0;
@@ -421,6 +422,14 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
 @keyframes hero-ascend {
   0%, 100% { transform: translateY(-1%); }
   50% { transform: translateY(-7%) scale(1.03); }
+}
+/* A little bow to each side of the stage. */
+@keyframes hero-bow {
+  0%, 100% { transform: none; }
+  18% { transform: translateY(-4%) rotate(-5deg); }
+  34% { transform: scale(1.03, 0.96); }
+  58% { transform: translateY(-4%) rotate(5deg); }
+  74% { transform: scale(1.03, 0.96); }
 }
 @keyframes hero-shine { 0%, 62% { transform: translateX(-140%) skewX(-16deg); } 100% { transform: translateX(330%) skewX(-16deg); } }
 @keyframes hero-dance {
@@ -454,6 +463,7 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
   [data-live="true"][data-rarity="legendary"] .hero-move { animation: hero-hop 3.4s ease-in-out infinite; }
   [data-live="true"][data-rarity="mythical"] .hero-move { animation: hero-warp 3.6s ease-in-out infinite; }
   [data-live="true"][data-rarity="angelic"] .hero-move { animation: hero-ascend 4s ease-in-out infinite; }
+  [data-live="true"][data-rarity="exclusive"] .hero-move { animation: hero-bow 3.8s ease-in-out infinite; }
 
   [data-live="true"] .hero-card-frame { animation: spin-slow 5s linear infinite; }
   [data-live="true"][data-rarity="epic"] .hero-card-frame {
@@ -464,6 +474,7 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
   [data-live="true"][data-rarity="legendary"] .hero-card-shine { opacity: 1; animation: hero-shine 4.2s ease-in-out infinite; }
   [data-live="true"][data-rarity="mythical"] .hero-card-shine { opacity: 1; animation: hero-shine 3.4s ease-in-out infinite; }
   [data-live="true"][data-rarity="angelic"] .hero-card-shine { opacity: 1; animation: hero-shine 2.8s ease-in-out infinite; }
+  [data-live="true"][data-rarity="exclusive"] .hero-card-shine { opacity: 1; animation: hero-shine 3.2s ease-in-out infinite; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-card-lean { transform: none; transition: none; }

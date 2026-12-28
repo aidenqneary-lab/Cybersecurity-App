@@ -1,35 +1,17 @@
 /**
- * The big moment after unlocking a hero or a kit: a chest drops in, rattles and
- * bursts (Rive "Capsule"), then the heroes jump out. They are already saved by the
+ * The big moment after unlocking a hero: a chest drops in, rattles and bursts
+ * (Rive "Capsule"), then the hero jumps out. The hero is already saved by the
  * time this plays, so closing it early loses nothing.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChunkyButton, Confetti } from "@/components/cyber/UI";
-import type { Rarity } from "@/lib/gameData";
+import { RARITY, type Character } from "@/lib/gameData";
 import { prefersReducedMotion } from "@/lib/rive";
 import { lookVars } from "./HeroCard";
 import { RARITY_LOOK, REVEAL_MS, ShopArt, type ShopArtHandle } from "./ShopArt";
 
-/** Where each of a kit's three heroes lands. The middle one stands in front. */
-const TRIO = ["left-[-6%] bottom-[14%]", "left-[21%] bottom-[2%] z-10", "right-[-6%] bottom-[14%]"];
-
-export function UnlockScene({
-  imgs,
-  look,
-  title,
-  subtitle,
-  children,
-  onClose,
-}: {
-  /** One hero, or three. */
-  imgs: string[];
-  look: Rarity;
-  title: string;
-  subtitle: string;
-  children: ReactNode;
-  onClose: () => void;
-}) {
+export function UnlockScene({ hero, onClose }: { hero: Character; onClose: () => void }) {
   const art = useRef<ShopArtHandle>(null);
   const [opening, setOpening] = useState(false);
   const [revealed, setRevealed] = useState(prefersReducedMotion);
@@ -44,11 +26,11 @@ export function UnlockScene({
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay style={lookVars(look)} className="unlock-backdrop fixed inset-0 z-50 animate-shop-fade" />
+        <Dialog.Overlay style={lookVars(hero.rarity)} className="unlock-backdrop fixed inset-0 z-50 animate-shop-fade" />
         <Dialog.Content
           aria-describedby={undefined}
           onInteractOutside={(e) => e.preventDefault()}
-          style={lookVars(look)}
+          style={lookVars(hero.rarity)}
           className="unlock-scene fixed inset-0 z-50 mx-auto flex max-w-[460px] flex-col items-center justify-center overflow-hidden px-5 text-center text-[#15294d] outline-none"
         >
           {revealed && !prefersReducedMotion() && <Confetti />}
@@ -56,32 +38,23 @@ export function UnlockScene({
             <ShopArt
               ref={art}
               art="Capsule"
-              tint={RARITY_LOOK[look].tint}
+              tint={RARITY_LOOK[hero.rarity].tint}
               className="unlock-chest absolute"
               onReady={() => {
                 art.current?.fire("open");
                 setOpening(true);
               }}
             />
-            {revealed &&
-              (imgs.length === 1 ? (
-                <img src={imgs[0]} alt="" className="unlock-hero absolute inset-0 h-full w-full object-contain" />
-              ) : (
-                imgs.map((src, i) => (
-                  <div key={src} className={`absolute size-[58%] ${TRIO[i]}`}>
-                    <img src={src} alt="" className="unlock-hero h-full w-full object-contain" style={{ animationDelay: `${[90, 0, 180][i]}ms` }} />
-                  </div>
-                ))
-              ))}
+            {revealed && <img src={hero.img} alt="" className="unlock-hero absolute inset-0 h-full w-full object-contain" />}
           </div>
           <div className="min-h-[190px] w-full" aria-live="polite">
             <Dialog.Title className={revealed ? "unlock-text font-display text-[2rem] font-extrabold leading-tight" : "sr-only"}>
-              {revealed ? title : "Opening your chest"}
+              {revealed ? hero.name : "Opening your chest"}
             </Dialog.Title>
             {revealed && (
               <div className="unlock-text" style={{ animationDelay: "120ms" }}>
-                <p className="mt-0.5 text-[17px] font-extrabold text-[var(--ink)]">{subtitle}</p>
-                {children}
+                <p className="mt-0.5 text-[17px] font-extrabold text-[var(--ink)]">{RARITY[hero.rarity].label} hero unlocked!</p>
+                <p className="mx-auto mt-2 max-w-[320px] text-[15px] font-bold leading-snug text-[#5b6b85]">“{hero.catchphrase}”</p>
                 <ChunkyButton color="lime" className="mt-5 w-full max-w-[280px]" onClick={onClose}>
                   Let's go!
                 </ChunkyButton>

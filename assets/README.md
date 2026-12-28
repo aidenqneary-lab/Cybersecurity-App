@@ -28,12 +28,12 @@ These are the actual, original image binaries used by CyberShield Academy. File 
 | Starlight Sentinel | Angelic | [starlight.png](images/heroes/starlight.png) |
 | Stealth Recon | Epic | [recon.png](images/heroes/recon.png) |
 | Inferno (existing unused artwork) | Not In Selectable Roster | [inferno.png](images/heroes/inferno.png) |
-| Valor the Knight | Epic | [valor.png](images/heroes/valor.png) |
-| Kaito the Samurai | Legendary | [kaito.png](images/heroes/kaito.png) |
-| Aegis the Spearguard | Legendary | [aegis.png](images/heroes/aegis.png) |
-| Comet the Star Scout | Epic | [comet.png](images/heroes/comet.png) |
-| Orbit the Stargazer | Legendary | [orbit.png](images/heroes/orbit.png) |
-| Vortex the Black Hole | Mythical | [vortex.png](images/heroes/vortex.png) |
+| Valor the Knight | Exclusive | [valor.png](images/heroes/valor.png) |
+| Kaito the Samurai | Exclusive | [kaito.png](images/heroes/kaito.png) |
+| Aegis the Spearguard | Exclusive | [aegis.png](images/heroes/aegis.png) |
+| Comet the Star Scout | Exclusive | [comet.png](images/heroes/comet.png) |
+| Orbit the Stargazer | Exclusive | [orbit.png](images/heroes/orbit.png) |
+| Vortex the Black Hole | Exclusive | [vortex.png](images/heroes/vortex.png) |
 
 ## Leagues and supporting images
 

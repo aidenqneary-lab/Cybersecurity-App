@@ -87,7 +87,7 @@ export const ASSETS = {
 };
 
 // ---- Hero Shop ----
-export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical" | "angelic";
+export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical" | "angelic" | "exclusive";
 
 // Rarity order for grouping/sorting in the shop (low -> high)
 export const RARITY_ORDER: Rarity[] = [
@@ -97,6 +97,7 @@ export const RARITY_ORDER: Rarity[] = [
   "legendary",
   "mythical",
   "angelic",
+  "exclusive", // only in kits
 ];
 
 /**
@@ -145,6 +146,7 @@ export const RARITY: Record<
   legendary: { label: "Legendary", color: "#b07700", bg: "#fff4d6", border: "#ffd86b" },
   mythical: { label: "Mythical", color: "#a01ad6", bg: "#f7e6ff", border: "#e08bff" },
   angelic: { label: "Angelic", color: "#a8770a", bg: "#fff7d6", border: "#ffd24d" },
+  exclusive: { label: "Exclusive", color: "#c2143f", bg: "#ffe6ea", border: "#ff9aac" },
 };
 
 // Heroes with no `unlock` or `kit` are free starters; the rest are in the shop (/shop).
@@ -394,7 +396,7 @@ export const CHARACTERS: Character[] = [
     img: ASSETS.charValor,
     desc: "Sword up, visor down! Guards the castle gate from every sneaky hacker.",
     catchphrase: "My sword is sharp and my passphrase is long! ⚔️",
-    rarity: "epic",
+    rarity: "exclusive",
     kit: "warrior",
   },
   {
@@ -403,7 +405,7 @@ export const CHARACTERS: Character[] = [
     img: ASSETS.charKaito,
     desc: "Calm, quick and always training. Slices through scams in one swift move!",
     catchphrase: "Stay calm, look twice, then strike! 🌸",
-    rarity: "legendary",
+    rarity: "exclusive",
     kit: "warrior",
   },
   {
@@ -412,7 +414,7 @@ export const CHARACTERS: Character[] = [
     img: ASSETS.charAegis,
     desc: "Giant shield, golden spear. Nothing gets past this guardian!",
     catchphrase: "Stand behind me, Agent. Nothing gets through! 🛡️",
-    rarity: "legendary",
+    rarity: "exclusive",
     kit: "warrior",
   },
   {
@@ -421,7 +423,7 @@ export const CHARACTERS: Character[] = [
     img: ASSETS.charComet,
     desc: "Leaps from star to star, searching the whole galaxy for clues.",
     catchphrase: "I followed the clue all the way to the stars! ☄️",
-    rarity: "epic",
+    rarity: "exclusive",
     kit: "cosmic",
   },
   {
@@ -430,7 +432,7 @@ export const CHARACTERS: Character[] = [
     img: ASSETS.charOrbit,
     desc: "Planets spin around this hero! Maps the galaxy to find the safest path.",
     catchphrase: "The stars are lined up. Time to learn! 🪐",
-    rarity: "legendary",
+    rarity: "exclusive",
     kit: "cosmic",
   },
   {
@@ -439,30 +441,28 @@ export const CHARACTERS: Character[] = [
     img: ASSETS.charVortex,
     desc: "A black hole in a shield! Swallows viruses and never lets them out.",
     catchphrase: "Viruses check in, but they never check out! 🌀",
-    rarity: "mythical",
+    rarity: "exclusive",
     kit: "cosmic",
   },
 ];
 
 /**
- * Kits: a team of heroes bought together with Cyber Keys. To add one, add it here,
- * give its heroes `kit: "<id>"` above, and draw its scene in shop.riv (`art`).
+ * Kits: a team of Exclusive heroes sold together. Nothing can be bought yet: there is
+ * no checkout, so opening a kit only explains that. To add one, add it here, give its
+ * heroes `kit: "<id>"` above, and draw its scene in shop.riv (`art`).
  */
 export interface Kit {
   id: string;
   name: string;
   tagline: string;
-  /** Cyber Keys for the whole kit. */
-  keys: number;
+  price: string;
   /** Artboard in shop.riv. */
   art: "KitWarrior" | "KitCosmic";
-  /** The card borrows this rarity's colours. */
-  look: Rarity;
 }
 
 export const KITS: Kit[] = [
-  { id: "cosmic", name: "Cosmic Kit", tagline: "Three star heroes from the edge of a black hole!", keys: 1000, art: "KitCosmic", look: "epic" },
-  { id: "warrior", name: "Warrior Kit", tagline: "Three brave fighters step into the ring!", keys: 800, art: "KitWarrior", look: "legendary" },
+  { id: "cosmic", name: "Cosmic Kit", tagline: "Three star heroes from the edge of a black hole!", price: "$4.99", art: "KitCosmic" },
+  { id: "warrior", name: "Warrior Kit", tagline: "Three brave fighters step into the ring!", price: "$4.99", art: "KitWarrior" },
 ];
 
 export const kitHeroes = (kitId: string) => CHARACTERS.filter((c) => c.kit === kitId);
@@ -677,6 +677,11 @@ export const SHOP_THEMES: Record<Rarity, ShopTheme> = {
     card: "radial-gradient(120% 140% at 85% 28%, #ffe48a 0%, #f3b716 45%, #b8810a 100%)",
     glow: "rgba(255,231,120,0.75)",
     accent: "#7a5300",
+  },
+  exclusive: {
+    card: "radial-gradient(120% 140% at 85% 30%, #8c0a30 0%, #55061f 55%, #2c0310 100%)",
+    glow: "rgba(255,95,125,0.5)",
+    accent: "#ff9aac",
   },
 };
 

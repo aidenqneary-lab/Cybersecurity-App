@@ -21,7 +21,7 @@ A React + TypeScript cybersecurity learning app for children aged 7–13. It inc
 
 - **Add a hero:** add an entry with a rarity and an `unlock`, which can mix Cyber Keys, a level, badges, a best streak and collectibles. No `unlock` means it's a free starter. Keys are spent; everything else only has to be reached.
 - **Tease a hero:** add a line to `COMING_SOON` in the same file, and delete it when the hero arrives.
-- **Kits:** `KITS` in the same file are teams of heroes bought together with Cyber Keys. A hero with `kit: "<id>"` belongs to that kit and isn't sold on its own. Each kit has its own scene in `shop.riv`.
+- **Kits:** `KITS` in the same file are teams of three Exclusive heroes sold together for $4.99. A hero with `kit: "<id>"` belongs to that kit and isn't sold on its own. Each kit has its own scene in `shop.riv`. Like the key packs, **they can't be bought yet**.
 - **Key packs:** `KEY_PACKS` in the same file. **Nothing can be bought yet:** there is no checkout, the amounts and prices are placeholders, and tapping a pack only says so. Real sales need a payment provider and a check that a grown-up agrees.
 - **Animations:** the shop front, stages, chests and key packs are Rive artboards in `assets/animations/shop.riv`, listed at the top of [`client/src/components/shop/ShopArt.tsx`](client/src/components/shop/ShopArt.tsx).
 

@@ -12,7 +12,6 @@ import {
   BOT_NAMES,
   CHARACTERS,
   KITS,
-  kitHeroes,
   COLLECTIBLES,
   DAILY_TIPS,
   DEMOTE_COUNT,
@@ -983,16 +982,6 @@ export function unlockCharacter(
     ok: true,
     progress: { ...p, keys: p.keys - (char.unlock?.keys ?? 0), ownedCharacters: [...p.ownedCharacters, id], selectedCharacter: id },
   };
-}
-
-/** Buy a kit: spends its keys and adds all its heroes. Which one to equip is up to the player. */
-export function buyKit(p: KidProgress, id: string): { ok: boolean; reason?: string; progress: KidProgress } {
-  const kit = KITS.find((k) => k.id === id);
-  if (!kit) return { ok: false, reason: "Not found", progress: p };
-  const missing = kitHeroes(id).map((c) => c.id).filter((c) => !p.ownedCharacters.includes(c));
-  if (!missing.length) return { ok: false, reason: "You already have this kit!", progress: p };
-  if (p.keys < kit.keys) return { ok: false, reason: `You need ${kit.keys - p.keys} more Cyber Keys!`, progress: p };
-  return { ok: true, progress: { ...p, keys: p.keys - kit.keys, ownedCharacters: [...p.ownedCharacters, ...missing] } };
 }
 
 export function buyFreeze(p: KidProgress): { ok: boolean; reason?: string; progress: KidProgress } {

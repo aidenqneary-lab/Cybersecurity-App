@@ -34,7 +34,6 @@ import {
   seededRandom,
   settleLeague,
   unlockCharacter,
-  buyKit,
   updateStreak,
   weekKey,
   type AnswerResult,
@@ -500,20 +499,18 @@ describe("character shop", () => {
       expect(heroRequirements(top, c).filter((r) => r.kind === "collectible"), c.id).toHaveLength(c.unlock?.collectibles?.length ?? 0);
     }
   });
-  it("sells a kit's heroes together, and only in the kit", () => {
+  it("keeps a kit's heroes in the kit: three Exclusives that keys can't unlock", () => {
     for (const kit of KITS) {
-      const ids = kitHeroes(kit.id).map((c) => c.id);
-      expect(ids).toHaveLength(3);
-      const poor = { ...fresh(), keys: kit.keys - 1 };
-      expect(buyKit(poor, kit.id)).toMatchObject({ ok: false, reason: "You need 1 more Cyber Keys!" });
-      expect(unlockCharacter({ ...fresh(), keys: 5000 }, ids[0])).toMatchObject({ ok: false });
-      const bought = buyKit({ ...fresh(), keys: kit.keys + 5 }, kit.id);
-      expect(bought.ok).toBe(true);
-      expect(bought.progress.keys).toBe(5);
-      expect(bought.progress.ownedCharacters).toEqual(expect.arrayContaining(ids));
-      expect(bought.progress.selectedCharacter).toBe("bolt");
-      expect(buyKit({ ...bought.progress, keys: 5000 }, kit.id)).toMatchObject({ ok: false, reason: "You already have this kit!" });
+      const heroes = kitHeroes(kit.id);
+      expect(heroes.map((c) => c.rarity)).toEqual(["exclusive", "exclusive", "exclusive"]);
+      for (const c of heroes) {
+        const p = { ...fresh(), keys: 5000 };
+        const r = unlockCharacter(p, c.id);
+        expect(r).toMatchObject({ ok: false, reason: `${c.name} comes in the ${kit.name}.` });
+        expect(r.progress).toBe(p);
+      }
     }
+    expect(CHARACTERS.filter((c) => c.rarity === "exclusive" && !c.kit)).toEqual([]);
   });
   it("never gives kit heroes away as starters", () => {
     expect(CHARACTERS.filter(isStarter).map((c) => c.id)).toEqual(["bolt", "dash", "finn", "packs"]);

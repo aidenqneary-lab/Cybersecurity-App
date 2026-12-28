@@ -242,17 +242,7 @@ export default function Shop() {
           onUnlock={() => unlock(open)}
         />
       )}
-      {unlocked && (
-        <UnlockScene
-          imgs={[unlocked.img]}
-          look={unlocked.rarity}
-          title={unlocked.name}
-          subtitle={`${RARITY[unlocked.rarity].label} hero unlocked!`}
-          onClose={() => setUnlocked(null)}
-        >
-          <p className="mx-auto mt-2 max-w-[320px] text-[15px] font-bold leading-snug text-[#5b6b85]">“{unlocked.catchphrase}”</p>
-        </UnlockScene>
-      )}
+      {unlocked && <UnlockScene hero={unlocked} onClose={() => setUnlocked(null)} />}
     </AppLayout>
   );
 }
