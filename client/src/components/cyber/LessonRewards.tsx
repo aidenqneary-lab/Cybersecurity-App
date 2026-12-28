@@ -81,6 +81,8 @@ export interface LessonRewardsProps {
   /** Earned in this lesson. */
   xp: number;
   keys: number;
+  /** An XP booster doubled the XP. */
+  boosted?: boolean;
   /** The player's totals after those were added. */
   totalXp: number;
   totalKeys: number;
@@ -298,7 +300,7 @@ export function LessonRewards(props: LessonRewardsProps) {
   }, []);
 
   const cards = [
-    ["XP", "XP", `+${r.xp}`],
+    ["XP", r.boosted ? "2x XP boost!" : "XP", `+${r.xp}`],
     ["Check", r.perfect ? "Perfect" : "Correct", `${r.correct}/${r.total}`],
     ["Keys", "Keys", `+${r.keys}`],
   ] as const;
@@ -306,7 +308,7 @@ export function LessonRewards(props: LessonRewardsProps) {
   return (
     <div ref={root} className="relative h-full flex flex-col text-white overflow-hidden">
       <p className="sr-only">
-        You earned {r.xp} XP and {r.keys} Cyber Keys, with {r.correct} of {r.total} questions correct.
+        You earned {r.xp} XP{r.boosted && ", doubled by your booster,"} and {r.keys} Cyber Keys, with {r.correct} of {r.total} questions correct.
         {levelledUp && ` Level up! You reached level ${after.level}.`} You are on level {after.level} with {after.into} of{" "}
         {after.need} XP, and have {r.totalKeys} Cyber Keys.
       </p>
@@ -338,7 +340,7 @@ export function LessonRewards(props: LessonRewardsProps) {
               ) : (
                 <canvas ref={ref(scene)} className="block w-full aspect-[400/460]" />
               )}
-              <p className="text-[13px] font-bold text-[#4b5c78] leading-none">{label}</p>
+              <p className={`text-[13px] font-bold leading-none ${scene === "XP" && r.boosted ? "text-[#b45309]" : "text-[#4b5c78]"}`}>{label}</p>
             </div>
           ))}
         </div>

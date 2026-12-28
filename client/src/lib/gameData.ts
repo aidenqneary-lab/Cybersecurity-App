@@ -43,6 +43,8 @@ export const ASSETS = {
     IMAGE_ASSETS.bgLogin,
   colKey:
     IMAGE_ASSETS.colKey,
+  xpPotion:
+    IMAGE_ASSETS.xpPotion,
   colGem:
     IMAGE_ASSETS.colGem,
   colChip:

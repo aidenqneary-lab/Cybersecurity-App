@@ -80,6 +80,7 @@ function QuizAttempt({ world, lesson, rematch, onRetry }: { world: World; lesson
         total={total}
         xp={xp}
         keys={keys}
+        boosted={outcome.boosted}
         totalXp={progress.xp}
         totalKeys={progress.keys}
         hero={

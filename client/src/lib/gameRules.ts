@@ -31,6 +31,7 @@ import {
   type Visual,
   type World,
 } from "./gameData";
+import { BOOST_TIMES, type OpenedChest } from "./chests";
 
 /* ============================================================
  * Types
@@ -94,6 +95,12 @@ export interface KidProgress {
   league: LeagueState;
   /** Right/wrong counts per question (`lessonId:qIndex`), for parent/teacher insights. */
   questions?: Record<string, { right: number; wrong: number }>;
+  /** Chests opened so far, by id (see chests.ts). */
+  chests?: Record<string, OpenedChest>;
+  /** XP boosters saved for later. */
+  boosts?: number;
+  /** When the running XP booster ends (ms since 1970). */
+  boostUntil?: number;
   /** How the kid rated each lesson when testing ("fun", "ok", "confusing"). */
   feedback?: LessonFeedback[];
 }
@@ -562,7 +569,10 @@ export interface LessonOutcome {
   perfect: boolean;
   firstPass: boolean;
   practice: boolean; // passed a lesson that was already passed before
+  /** Already doubled if `boosted`. */
   xp: number;
+  /** An XP booster was running. */
+  boosted: boolean;
   keys: number;
   collectible?: string;
   newBadges: string[];
@@ -571,9 +581,9 @@ export interface LessonOutcome {
 export function applyLessonResult(
   p: KidProgress,
   /** `won` decides a boss battle; other lessons are passed by reaching the pass mark. */
-  input: { lesson: Lesson; answers: AnswerResult[]; seconds: number; today: string; won?: boolean },
+  input: { lesson: Lesson; answers: AnswerResult[]; seconds: number; today: string; won?: boolean; boosted?: boolean },
 ): { progress: KidProgress; outcome: LessonOutcome } {
-  const { lesson, answers, seconds, today, won } = input;
+  const { lesson, answers, seconds, today, won, boosted = false } = input;
   const total = answers.length;
   const correct = answers.filter((a) => a.correct).length;
   const mark = passMark(total);
@@ -582,7 +592,8 @@ export function applyLessonResult(
 
   const prev = p.lessons[lesson.id];
   const firstPass = passed && !prev?.passed;
-  const xp = firstPass ? lesson.xp : passed ? Math.max(2, Math.round(lesson.xp * PRACTICE_XP_SHARE)) : 0;
+  const baseXp = firstPass ? lesson.xp : passed ? Math.max(2, Math.round(lesson.xp * PRACTICE_XP_SHARE)) : 0;
+  const xp = baseXp * (boosted ? BOOST_TIMES : 1);
   const keys = (firstPass ? FIRST_PASS_KEYS : 0) + (perfect && !prev?.perfect ? PERFECT_BONUS_KEYS : 0);
 
   const bossPrize = BOSS_COLLECTIBLES[lesson.id];
@@ -645,6 +656,7 @@ export function applyLessonResult(
       firstPass,
       practice: passed && !firstPass,
       xp,
+      boosted: boosted && passed,
       keys,
       collectible,
       newBadges: synced.newBadges,
@@ -665,12 +677,12 @@ export function reviewQuestions(p: KidProgress, rand: () => number = Math.random
 
 export function applyReviewResult(
   p: KidProgress,
-  input: { answers: AnswerResult[]; seconds: number; today: string },
+  input: { answers: AnswerResult[]; seconds: number; today: string; boosted?: boolean },
 ): { progress: KidProgress; xp: number; fixed: number; newBadges: string[] } {
-  const { answers, seconds, today } = input;
+  const { answers, seconds, today, boosted } = input;
   const fixedKeys = new Set(answers.filter((a) => a.correct).map((a) => a.key));
   const fixed = fixedKeys.size;
-  const xp = fixed * REVIEW_XP_PER_FIX;
+  const xp = fixed * REVIEW_XP_PER_FIX * (boosted ? BOOST_TIMES : 1);
   let next: KidProgress = {
     ...p,
     xp: p.xp + xp,

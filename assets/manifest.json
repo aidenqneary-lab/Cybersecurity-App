@@ -1,6 +1,6 @@
 {
   "description": "Exact original PNG/WebP artwork exported from the app; no resizing, recompression, or background changes.",
-  "assetCount": 58,
+  "assetCount": 59,
   "assets": [
     {
       "key": "bgCyber",
@@ -503,6 +503,13 @@
       "rarity": "exclusive",
       "bytes": 1083390,
       "sha256": "5bfef4e938dd5feb7e727afb9aa007ab713900de394f20bf4a5c75a585eb4f16"
+    },
+    {
+      "key": "xpPotion",
+      "path": "assets/images/ui/xp-potion.png",
+      "originalSource": "Supplied artwork; empty border trimmed on 2026-12-28",
+      "bytes": 496187,
+      "sha256": "15f1e06686e783ee1cfdaf58d316cfffda3856200c40ec03ee144389b10afcf9"
     }
   ]
 }

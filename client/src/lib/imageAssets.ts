@@ -59,4 +59,5 @@ export const IMAGE_ASSETS = {
   mascotSad: new URL("../../../assets/web/ui/mascot-sad.webp", import.meta.url).href,
   mascotThink: new URL("../../../assets/web/ui/mascot-think.webp", import.meta.url).href,
   mascotWave: new URL("../../../assets/web/ui/mascot-wave.webp", import.meta.url).href,
+  xpPotion: new URL("../../../assets/web/ui/xp-potion.webp", import.meta.url).href,
 } as const;

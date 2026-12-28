@@ -6,14 +6,17 @@
  *
  * This page lists every world as a colorful banner. Tapping a world EXPANDS an
  * accordion that reveals its lessons (with progress, locked states, and a tap to
- * open each lesson). Deep links (/learn/:worldId) auto-expand that world.
+ * open each lesson) and a treasure chest after every 4th one. Deep links (/learn/:worldId) auto-expand that world.
  */
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import { WORLDS, WORLD_THEMES, DIFFICULTY } from "@/lib/gameData";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { BossBanner } from "@/components/cyber/BossBanner";
+import { BoosterPill } from "@/components/chests/BoosterPill";
+import { ChestRow } from "@/components/chests/ChestRow";
 import { usePlayer } from "@/contexts/GameContext";
+import { worldChests } from "@/lib/chests";
 import { canOpenLesson, canOpenWorld, canSkipTo, moduleMode } from "@/lib/classroom";
 import {
   isPassed,
@@ -52,9 +55,12 @@ export default function Learn() {
     <AppLayout bg="#eef6f8">
       {/* header */}
       <div className="sticky top-0 z-20 bg-[#eef6f8]/90 backdrop-blur px-5 pt-6 pb-3">
-        <h1 className="font-display font-extrabold text-2xl text-[#15294d] flex items-center gap-2">
-          <span className="text-2xl">🌍</span> Our Worlds
-        </h1>
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="font-display font-extrabold text-2xl text-[#15294d] flex items-center gap-2">
+            <span className="text-2xl">🌍</span> Our Worlds
+          </h1>
+          <BoosterPill />
+        </div>
         <p className="text-sm font-bold text-[#5b6b85] mt-0.5">
           12 worlds, from Rookie to Master.{access.allowSkip && " Already know your stuff? Test out and jump ahead!"}
         </p>
@@ -72,6 +78,7 @@ export default function Learn() {
           const diff = DIFFICULTY[w.difficulty];
           const picture = t.bg.startsWith("url(");
           const complete = isWorldComplete(w, progress);
+          const chests = worldChests(w);
 
           return (
             <div
@@ -186,6 +193,8 @@ export default function Learn() {
                     </button>
                   )}
                   {w.lessons.map((l, i) => {
+                    const spot = chests.find((c) => c.after === i);
+                    const chest = spot && <ChestRow world={w} spot={spot} delay={(i + 1) * 45} />;
                     const done = isPassed(progress, l.id);
                     const locked = !canOpenLesson(w, i, progress, access);
                     const current = !done && !locked;
@@ -193,20 +202,22 @@ export default function Learn() {
 
                     if (l.kind === "boss") {
                       return (
-                        <BossBanner
-                          key={l.id}
-                          lessonId={l.id}
-                          title={l.title}
-                          xp={l.xp}
-                          status={done ? "done" : locked ? "locked" : "current"}
-                          record={
-                            done && rec
-                              ? { best: rec.testedOut && !rec.attempts ? undefined : `${rec.bestCorrect}/${rec.total}` }
-                              : undefined
-                          }
-                          delay={i * 45}
-                          onOpen={() => navigate(lessonPath(w, l))}
-                        />
+                        <Fragment key={l.id}>
+                          <BossBanner
+                            lessonId={l.id}
+                            title={l.title}
+                            xp={l.xp}
+                            status={done ? "done" : locked ? "locked" : "current"}
+                            record={
+                              done && rec
+                                ? { best: rec.testedOut && !rec.attempts ? undefined : `${rec.bestCorrect}/${rec.total}` }
+                                : undefined
+                            }
+                            delay={i * 45}
+                            onOpen={() => navigate(lessonPath(w, l))}
+                          />
+                          {chest}
+                        </Fragment>
                       );
                     }
 
@@ -214,86 +225,88 @@ export default function Learn() {
                       l.kind === "review" ? BatteryCharging : l.kind === "quiz" ? HelpCircle : BookOpen;
 
                     return (
-                      <button
-                        key={l.id}
-                        disabled={locked}
-                        onClick={() =>
-                          navigate(lessonPath(w, l))
-                        }
-                        style={{ animationDelay: `${i * 45}ms` }}
-                        className={cn(
-                          "w-full flex items-center gap-3 rounded-2xl border-2 p-3 text-left animate-rise-in transition-transform duration-150 active:translate-y-[2px]",
-                          done && "bg-[#f1fae3] border-[#cfe9a3]",
-                          current && "bg-[#e9f9fb] border-[#a6e3ec]",
-                          locked && "bg-[#f4f6f8] border-[#e3e8ee] opacity-70",
-                        )}
-                      >
-                        {/* node icon */}
-                        <span
-                          className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center border-[3px] border-white"
-                          style={{
-                            background: done
-                              ? "linear-gradient(135deg,#9bd42b,#76a716)"
-                              : current
-                                ? `linear-gradient(135deg,${t.accent},${t.accentDark})`
-                                : "#cfd9e3",
-                            boxShadow: done
-                              ? "0 3px 0 #5f8a14"
-                              : current
-                                ? `0 3px 0 ${t.accentDark}`
-                                : "0 3px 0 #aab6c7",
-                          }}
-                        >
-                          {locked ? (
-                            <Lock className="text-white/90" size={18} />
-                          ) : done ? (
-                            <Check className="text-white" size={22} strokeWidth={3.5} />
-                          ) : (
-                            <Icon className="text-white" size={20} strokeWidth={2.6} />
-                          )}
-                        </span>
-
-                        {/* label */}
-                        <div className="flex-1 min-w-0">
-                          <p className="font-display font-extrabold text-[#15294d] leading-tight flex items-center gap-1.5">
-                            {l.title}
-                            {taskLessons.has(l.id) && (
-                              <span className="shrink-0 rounded-full bg-[#efe6ff] text-[#5a2bb0] text-[11px] font-sans font-extrabold px-2 py-0.5">
-                                Task
-                              </span>
-                            )}
-                          </p>
-                          <p className="text-[13px] font-bold text-[#5b6b85]">
-                            {l.kind === "review" ? "Recharge Station" : l.kind === "quiz" ? "Quiz" : l.topic}{" "}
-                            •{" "}
-                            {rec?.testedOut && !rec.attempts
-                              ? "Tested out ⚡ · tap to practise"
-                              : done && rec
-                                ? `Best ${rec.bestCorrect}/${rec.total} · tap to practise`
-                                : `+${l.xp} XP`}
-                          </p>
-                        </div>
-
-                        {/* status chip */}
-                        <span
+                      <Fragment key={l.id}>
+                        <button
+                          disabled={locked}
+                          onClick={() =>
+                            navigate(lessonPath(w, l))
+                          }
+                          style={{ animationDelay: `${i * 45}ms` }}
                           className={cn(
-                            "shrink-0 text-[12px] font-extrabold rounded-full px-2.5 py-1 flex items-center gap-1",
-                            done && "bg-[#9bd42b] text-[#15294d]",
-                            current && "bg-[#17b8c9] text-white",
-                            locked && "bg-[#dce3ea] text-[#8a98ab]",
+                            "w-full flex items-center gap-3 rounded-2xl border-2 p-3 text-left animate-rise-in transition-transform duration-150 active:translate-y-[2px]",
+                            done && "bg-[#f1fae3] border-[#cfe9a3]",
+                            current && "bg-[#e9f9fb] border-[#a6e3ec]",
+                            locked && "bg-[#f4f6f8] border-[#e3e8ee] opacity-70",
                           )}
                         >
-                          {done ? (
-                            "Done"
-                          ) : current ? (
-                            <>
-                              <Play size={11} className="fill-white" /> Start
-                            </>
-                          ) : (
-                            <Lock size={11} />
-                          )}
-                        </span>
-                      </button>
+                          {/* node icon */}
+                          <span
+                            className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center border-[3px] border-white"
+                            style={{
+                              background: done
+                                ? "linear-gradient(135deg,#9bd42b,#76a716)"
+                                : current
+                                  ? `linear-gradient(135deg,${t.accent},${t.accentDark})`
+                                  : "#cfd9e3",
+                              boxShadow: done
+                                ? "0 3px 0 #5f8a14"
+                                : current
+                                  ? `0 3px 0 ${t.accentDark}`
+                                  : "0 3px 0 #aab6c7",
+                            }}
+                          >
+                            {locked ? (
+                              <Lock className="text-white/90" size={18} />
+                            ) : done ? (
+                              <Check className="text-white" size={22} strokeWidth={3.5} />
+                            ) : (
+                              <Icon className="text-white" size={20} strokeWidth={2.6} />
+                            )}
+                          </span>
+
+                          {/* label */}
+                          <div className="flex-1 min-w-0">
+                            <p className="font-display font-extrabold text-[#15294d] leading-tight flex items-center gap-1.5">
+                              {l.title}
+                              {taskLessons.has(l.id) && (
+                                <span className="shrink-0 rounded-full bg-[#efe6ff] text-[#5a2bb0] text-[11px] font-sans font-extrabold px-2 py-0.5">
+                                  Task
+                                </span>
+                              )}
+                            </p>
+                            <p className="text-[13px] font-bold text-[#5b6b85]">
+                              {l.kind === "review" ? "Recharge Station" : l.kind === "quiz" ? "Quiz" : l.topic}{" "}
+                              •{" "}
+                              {rec?.testedOut && !rec.attempts
+                                ? "Tested out ⚡ · tap to practise"
+                                : done && rec
+                                  ? `Best ${rec.bestCorrect}/${rec.total} · tap to practise`
+                                  : `+${l.xp} XP`}
+                            </p>
+                          </div>
+
+                          {/* status chip */}
+                          <span
+                            className={cn(
+                              "shrink-0 text-[12px] font-extrabold rounded-full px-2.5 py-1 flex items-center gap-1",
+                              done && "bg-[#9bd42b] text-[#15294d]",
+                              current && "bg-[#17b8c9] text-white",
+                              locked && "bg-[#dce3ea] text-[#8a98ab]",
+                            )}
+                          >
+                            {done ? (
+                              "Done"
+                            ) : current ? (
+                              <>
+                                <Play size={11} className="fill-white" /> Start
+                              </>
+                            ) : (
+                              <Lock size={11} />
+                            )}
+                          </span>
+                        </button>
+                        {chest}
+                      </Fragment>
                     );
                   })}
                 </div>

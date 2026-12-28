@@ -26,6 +26,7 @@ import Parent from "./pages/Parent";
 import Privacy from "./pages/Privacy";
 import Teacher from "./pages/Teacher";
 import Join from "./pages/Join";
+import ChestTest from "./pages/ChestTest";
 
 /** Screens that need a kid profile picked; otherwise go to the profile picker. */
 function KidRoute({ component: Page }: { component: ComponentType }) {
@@ -55,7 +56,7 @@ function Router() {
   useEffect(() => {
     if (joining) setReplay(false); // a join link goes straight to its class
   }, [joining]);
-  if (replay && !joining && location !== "/" && location !== "/privacy") {
+  if (replay && !joining && location !== "/" && location !== "/privacy" && location !== "/chests") {
     return <Login onReplayDone={() => setReplay(false)} />;
   }
 
@@ -81,6 +82,8 @@ function Router() {
       <Route path="/parent">{() => <ParentRoute component={Parent} />}</Route>
       <Route path="/teacher/*?" component={Teacher} />
       <Route path="/join/:code?">{({ code }) => <Join key={code ?? ""} code={code} />}</Route>
+      {/* For trying out the treasure chests. No page links to it, and it saves nothing to a player. */}
+      <Route path="/chests" component={ChestTest} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

@@ -30,6 +30,7 @@ const UI_OVERRIDES = {
   "first-steps-badge.png": 192,
   "gem-badge.png": 96,
   "logo.webp": 288,
+  "xp-potion.png": 256,
 };
 
 let before = 0;

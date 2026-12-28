@@ -15,7 +15,7 @@ export default function Review() {
   const { progress, finishReview } = usePlayer();
   const [questions] = useState(() => reviewQuestions(progress));
   const [startedAt] = useState(() => Date.now());
-  const [result, setResult] = useState<{ xp: number; fixed: number; total: number } | null>(null);
+  const [result, setResult] = useState<{ xp: number; fixed: number; total: number; boosted: boolean } | null>(null);
 
   if (!questions.length && !result) return <Redirect to="/home" />;
 
@@ -48,7 +48,7 @@ export default function Review() {
         </p>
         <div className="mt-6 bg-white/15 rounded-2xl px-6 py-3">
           <p className="text-3xl font-display font-extrabold">+{result.xp}</p>
-          <p className="text-[13px] font-bold text-white/80">XP</p>
+          <p className="text-[13px] font-bold text-white/80">{result.boosted ? "Double XP!" : "XP"}</p>
         </div>
         <p className="mt-4 text-[14px] font-bold text-white/80">
           {left ? `${left} question${left === 1 ? "" : "s"} left to review.` : "Your review list is empty. Nice!"}

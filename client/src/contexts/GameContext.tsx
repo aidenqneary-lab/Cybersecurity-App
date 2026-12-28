@@ -10,6 +10,7 @@ import {
 import { toast } from "sonner";
 import { BADGES, CHARACTERS, COLLECTIBLES, FEATURED_POOL, LEAGUES, isStarter, levelFromXp, type Lesson, type World } from "@/lib/gameData";
 import * as rules from "@/lib/gameRules";
+import * as chests from "@/lib/chests";
 import { accessFor, classFor, forgetStudent, newClassroom, openTasks, recordTaskRun, type Classroom, type ModuleModes } from "@/lib/classroom";
 import { api } from "@/lib/online";
 import { useOnlineClass, type OnlineActions } from "./useOnlineClass";
@@ -69,9 +70,13 @@ interface GameState {
   // gameplay for the active kid
   /** `won` decides boss battles; other lessons use the pass mark. */
   finishLesson: (lesson: Lesson, answers: AnswerResult[], seconds: number, won?: boolean) => LessonOutcome;
-  finishReview: (answers: AnswerResult[], seconds: number) => { xp: number; fixed: number };
+  finishReview: (answers: AnswerResult[], seconds: number) => { xp: number; fixed: number; boosted: boolean };
   finishSkip: (world: World, answers: AnswerResult[], total: number, seconds: number) => SkipOutcome;
   claimMission: (id: string) => boolean;
+  /** Opens a chest and saves its reward straight away. Null if it isn't ready. */
+  openChest: (id: string) => chests.OpenedChest | null;
+  /** Drink a saved XP booster. */
+  startBoost: () => void;
   rateLesson: (lessonId: string, rating: FeedbackRating) => void;
   unlockCharacter: (id: string) => { ok: boolean; reason?: string };
   selectCharacter: (id: string) => void;
@@ -362,7 +367,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const finishLesson = useCallback(
     (lesson: Lesson, answers: AnswerResult[], seconds: number, won?: boolean) => {
-      const r = updateKid((p, day) => rules.applyLessonResult(p, { lesson, answers, seconds, today: day, won }));
+      const r = updateKid((p, day) =>
+        rules.applyLessonResult(p, { lesson, answers, seconds, today: day, won, boosted: chests.boostedRun(p, seconds, Date.now()) }),
+      );
       if (!r) throw new Error("No active profile");
       announce(r.outcome.newBadges, r.outcome.collectible);
       // Count it towards any task the teacher set.
@@ -387,9 +394,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const finishReview = useCallback(
     (answers: AnswerResult[], seconds: number) => {
-      const r = updateKid((p, day) => rules.applyReviewResult(p, { answers, seconds, today: day }));
+      const r = updateKid((p, day) => {
+        const boosted = chests.boostedRun(p, seconds, Date.now());
+        return { ...rules.applyReviewResult(p, { answers, seconds, today: day, boosted }), boosted };
+      });
       if (r) announce(r.newBadges);
-      return { xp: r?.xp ?? 0, fixed: r?.fixed ?? 0 };
+      return { xp: r?.xp ?? 0, fixed: r?.fixed ?? 0, boosted: r?.boosted ?? false };
     },
     [updateKid],
   );
@@ -416,6 +426,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
     },
     [updateKid],
   );
+
+  const openChest = useCallback(
+    (id: string) => {
+      const r = updateKid<{ opened?: chests.OpenedChest }>((p, day) => chests.openChest(p, id, day) ?? { progress: p });
+      return r?.opened ?? null;
+    },
+    [updateKid],
+  );
+
+  const startBoost = useCallback(() => {
+    updateKid((p) => ({ progress: chests.startBoost(p, Date.now()) }));
+  }, [updateKid]);
 
   const rateLesson = useCallback(
     (lessonId: string, rating: FeedbackRating) => {
@@ -483,6 +505,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
         finishReview,
         finishSkip,
         claimMission,
+        openChest,
+        startBoost,
         rateLesson,
         unlockCharacter,
         selectCharacter,

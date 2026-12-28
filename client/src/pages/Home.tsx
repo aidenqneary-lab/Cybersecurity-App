@@ -3,7 +3,7 @@
  * Design: friendly Duolingo-style kids cyber-security app.
  * Brand palette: teal #17b8c9 / lime #9bd42b / navy #15294d / purple #6a3ad6 / sun #ffc93c.
  * Fonts: Baloo 2 (display) + Nunito (body). Chunky 3D buttons, soft cards.
- * Layout: header + stat pills → hero tip of the day → tasks from a teacher (if any) → Daily Mission card → Review card
+ * Layout: header + stat pills → XP booster (if any) → hero tip of the day → tasks from a teacher (if any) → Daily Mission card → Review card
  *   (when there are missed questions) → Hero Shop "Featured Agent" card → streak bar.
  *   Paid upgrades are never shown to kids; "Agent Plus" lives in the parent dashboard.
  */
@@ -14,6 +14,7 @@ import { nextOpenLesson } from "@/lib/classroom";
 import { FREEZE_COST, MAX_FREEZES, MISSIONS, heroRequirements, lessonPath, missionStatus, tipForDay } from "@/lib/gameRules";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton, StatPill } from "@/components/cyber/UI";
+import { BoosterPill } from "@/components/chests/BoosterPill";
 import { TeacherTasks } from "@/components/cyber/TeacherTasks";
 import { usePlayer } from "@/contexts/GameContext";
 import { toast } from "sonner";
@@ -100,6 +101,7 @@ export default function Home() {
       </div>
 
       <div className="px-5 pt-1 space-y-4 pb-4">
+        <BoosterPill wide />
         {/* ===== Hero tip of the day ===== */}
         {/* The equipped hero shares one short safety tip each day. */}
         <div className="flex items-center gap-3 animate-rise-in">

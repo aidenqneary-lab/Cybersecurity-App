@@ -25,13 +25,25 @@ A React + TypeScript cybersecurity learning app for children aged 7–13. It inc
 - **Key packs:** `KEY_PACKS` in the same file. **Nothing can be bought yet:** there is no checkout, the amounts and prices are placeholders, and tapping a pack only says so. Real sales need a payment provider and a check that a grown-up agrees.
 - **Animations:** the shop front, stages, chests and key packs are Rive artboards in `assets/animations/shop.riv`, listed at the top of [`client/src/components/shop/ShopArt.tsx`](client/src/components/shop/ShopArt.tsx).
 
+### Treasure chests and XP boosters
+
+A chest waits on the Learn page after every 4th lesson of a world (19 in all). It opens once those 4 lessons are passed; lessons skipped with a test-out have to be practised first. The rules and every number live in [`client/src/lib/chests.ts`](client/src/lib/chests.ts), covered by `chests.test.ts`.
+
+- **Colours:** every chest looks blue until it's tapped. 75 in 100 stay blue (common), 20 turn orange (rare) and 5 turn red (legendary), set in `CHEST_SETTINGS`.
+- **Rewards:** a common chest holds 20 to 40 Cyber Keys or an XP booster. A rare one holds 60 to 100 keys or a Rare or Epic agent. A legendary one always holds a Legendary, Mythical or Angelic agent, or 250 to 300 keys if the player has them all. Kit heroes never come from chests.
+- **Saved on the first tap**, so closing a chest early loses nothing.
+- **XP booster:** doubles XP (not keys) from lessons and Review for 15 minutes of real time. It can be saved for later. Two in a row add up to 30 minutes.
+- **Test page:** open `/#/chests` to play any chest and prize, see the row in every state, and try other chances and amounts. Nothing there is saved to a player, and no page links to it. Changes only reach players once they are copied into `CHEST_SETTINGS`.
+- **Chests are only earned.** They can't be bought, with keys or money.
+- **Animations:** `assets/animations/chests.riv`, listed at the top of [`client/src/components/chests/ChestArt.tsx`](client/src/components/chests/ChestArt.tsx).
+
 ## Run locally
 
 Use Node.js 22.13+ and pnpm 10. Install dependencies with `pnpm install --frozen-lockfile`, then run `pnpm dev`. The terminal prints the local URL. Run `pnpm check` for TypeScript validation, `pnpm test` for the tests, and `pnpm build` for a production build; `pnpm preview` serves that build for inspection.
 
 ## Artwork is included in this repository
 
-The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **58 images**: **33 hero artworks**, **10 league emblems**, and **15 supporting UI images**, including mascots, backgrounds, the logo, collectibles, and badge icons. The hero collection includes the 32 selectable characters plus the existing, currently unused Inferno artwork.
+The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **59 images**: **33 hero artworks**, **10 league emblems**, and **16 supporting UI images**, including mascots, backgrounds, the logo, collectibles, the XP booster, and badge icons. The hero collection includes the 32 selectable characters plus the existing, currently unused Inferno artwork.
 
 [`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. Most images preserve the original file bytes. The exceptions are the heroes added for the shop (Trek, Trace, Combo, Vector, Halo and the six kit heroes), whose backgrounds were cut out here, and Blaze, Starlight and Sage, whose cutouts were cleaned up.
 
