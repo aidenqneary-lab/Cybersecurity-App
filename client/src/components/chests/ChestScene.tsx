@@ -1,12 +1,13 @@
 /**
- * Opening a chest: three taps, each harder than the last, then it bursts and the
- * prize flies out (Rive "Opening").
+ * Opening a chest: it drops onto its stand, then takes three taps. The first makes
+ * it jump, the second somersault, and on the third it bursts and the prize flies
+ * out. The sky, the light and the shaking are all in Rive too ("Opening").
  *
  * Every chest starts blue. A rare one turns orange on the first or second tap; a
  * legendary one turns orange, then red. What's inside is rolled and saved on the
  * first tap, so closing it early loses nothing.
  */
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { toast } from "sonner";
@@ -18,15 +19,19 @@ import { cn } from "@/lib/utils";
 import { ChestArt, TIER_NUMBER, type ChestArtHandle } from "./ChestArt";
 
 const TAPS = 3;
-/** Each knock gets time to land before the next one counts. */
-const TAP_GAP_MS = 380;
-/** From the last tap to the prize leaving the chest, to match the Rive timeline. */
-const BURST_MS = 640;
+/**
+ * How long to wait before each tap counts, to match the Rive timelines: the chest
+ * has to drop in, then land its jump, then land its somersault.
+ */
+const TAP_GAP_MS = [700, 420, 850];
+/** From the last tap to the prize leaving the chest: it swells up for a second first. */
+const BURST_MS = 1030;
 
-const LOOKS: Record<ChestTier, { name: string; bg: string; glow: string; ink: string }> = {
-  common: { name: "Common chest", bg: "#0a1734", glow: "#17508a", ink: "#8fe2ff" },
-  rare: { name: "Rare chest!", bg: "#211306", glow: "#8a4a08", ink: "#ffd27a" },
-  legendary: { name: "Legendary chest!!", bg: "#24060f", glow: "#8f1230", ink: "#ffb3bf" },
+/** bg is the edge of the Rive sky in the same colour, seen while the sky opens. */
+const LOOKS: Record<ChestTier, { name: string; bg: string }> = {
+  common: { name: "Common chest", bg: "#0b1d5e" },
+  rare: { name: "Rare chest!", bg: "#571c05" },
+  legendary: { name: "Legendary chest!!", bg: "#3f0526" },
 };
 const HINTS = ["Tap the chest!", "Again!", "One more!", ""];
 
@@ -76,12 +81,13 @@ export function ChestScene({
   const [opened, setOpened] = useState<OpenedChest | null>(null);
   const [revealed, setRevealed] = useState(false);
   const steps = useRef<ChestTier[]>([]);
-  const lastTap = useRef(-Infinity);
+  /** When the last tap counted. At first, when the chest began to drop in. */
+  const lastTap = useRef(Infinity);
   const prize = useRef<ChestArtHandle>(null);
 
   const tap = () => {
     const now = performance.now();
-    if (taps >= TAPS || now - lastTap.current < TAP_GAP_MS) return;
+    if (taps >= TAPS || now - lastTap.current < (prefersReducedMotion() ? 250 : TAP_GAP_MS[taps])) return;
     lastTap.current = now;
     if (taps === 0) {
       const result = openChest();
@@ -91,8 +97,12 @@ export function ChestScene({
     }
     setTaps(taps + 1);
     setTier(steps.current[taps]);
-    buzz([25, 45, [30, 40, 30, 40, 30, 250, 160]][taps]);
+    buzz([25, [30, 640, 45], [20, 180, 20, 140, 25, 110, 25, 80, 30, 50, 30, 280, 180]][taps]);
   };
+
+  useEffect(() => {
+    lastTap.current = performance.now();
+  }, []);
 
   useEffect(() => {
     if (taps < TAPS) return;
@@ -117,20 +127,20 @@ export function ChestScene({
     reward?.kind === "keys"
       ? "Spend them on agents in the shop."
       : reward?.kind === "boost"
-        ? `Double XP on every lesson for ${BOOST_MINUTES} minutes.`
+        ? `Double XP for ${BOOST_MINUTES} minutes!`
         : hero && `${RARITY[hero.rarity].label} agent unlocked!`;
 
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay
-          style={{ "--bg": look.bg, "--glow": look.glow } as CSSProperties}
-          className="chest-backdrop fixed inset-0 z-50 animate-shop-fade"
+          style={{ background: look.bg }}
+          className="fixed inset-0 z-50 animate-shop-fade"
         />
         <Dialog.Content
           aria-describedby={undefined}
           onInteractOutside={(e) => e.preventDefault()}
-          className={cn("chest-scene fixed inset-0 z-50 overflow-hidden text-center text-white outline-none", taps >= TAPS && "chest-burst")}
+          className="chest-scene fixed inset-0 z-50 overflow-hidden text-center text-white outline-none"
         >
           <ChestArt art="Opening" inputs={{ taps, tier: TIER_NUMBER[tier] }} className="absolute inset-0" />
 
@@ -155,7 +165,7 @@ export function ChestScene({
           <div className="chest-top absolute inset-x-0 top-0 flex flex-col justify-center px-11" aria-live="polite">
             {reward ? (
               <div className="chest-text">
-                <p className="text-[15px] font-extrabold" style={{ color: look.ink }}>
+                <p className="text-[15px] font-extrabold">
                   {look.name}
                 </p>
                 <Dialog.Title className="font-display text-[clamp(1.5rem,4dvh,2.1rem)] font-extrabold leading-tight">{title}</Dialog.Title>
@@ -172,7 +182,7 @@ export function ChestScene({
                       <span
                         key={i}
                         className="h-3 w-9 rounded-full transition-colors duration-200"
-                        style={{ background: i < taps ? look.ink : "#ffffff33" }}
+                        style={{ background: i < taps ? "#ffe45c" : "#ffffff40" }}
                       />
                     ))}
                   </p>

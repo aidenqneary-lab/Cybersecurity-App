@@ -6,9 +6,10 @@
  *  - PathChest (400x340): the chest between lessons. state (0 locked and grey,
  *    1 ready: it rocks and hops, 2 opened), tier (0 blue, 1 orange, 2 red: the
  *    colour once opened), poke (trigger: it rattles).
- *  - Opening (1000x1700): the big moment. taps (0 to 3) knocks the chest, then
- *    bursts it open; tier changes its colour behind a white flash. The chest ends
- *    up at the bottom, and the prize belongs at (500, 480).
+ *  - Opening (1000x1700): the big moment. It starts by itself: the sky opens and the
+ *    chest drops in. taps (0 to 3) makes it jump, somersault, then burst; tier
+ *    spreads a new colour of sky from the chest. It draws well past its edges, so
+ *    it fills any screen. The prize belongs at (500, 480).
  *  - Potion (440x600): the XP booster. Keys (600x600): size (0 to 2: 3, 5 or 8 keys).
  *    Both have poke.
  * Every artboard has calm (bool): reduced motion, everything holds still.
