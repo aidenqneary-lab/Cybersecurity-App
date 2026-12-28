@@ -11,6 +11,7 @@ import {
   BOT_AVATARS,
   BOT_NAMES,
   CHARACTERS,
+  COLLECTIBLES,
   DAILY_TIPS,
   DEMOTE_COUNT,
   LEAGUES,
@@ -18,7 +19,9 @@ import {
   PHISHING_LESSONS,
   PROMOTE_COUNT,
   WORLDS,
+  isStarter,
   levelFromXp,
+  type Character,
   type ChatExample,
   type Lesson,
   type MatchQuestion,
@@ -196,7 +199,7 @@ export function msUntilWeeklyReset(now = new Date()) {
  * ========================================================== */
 
 export function newProgress(starterId: string, today: string): KidProgress {
-  const starters = CHARACTERS.filter((c) => c.cost === 0).map((c) => c.id);
+  const starters = CHARACTERS.filter(isStarter).map((c) => c.id);
   return {
     xp: 0,
     keys: 0,
@@ -927,6 +930,35 @@ export function claimMission(
  * Shop: characters and streak freezes
  * ========================================================== */
 
+export interface HeroRequirement {
+  kind: "keys" | "level" | "badges" | "streak" | "collectible";
+  /** Collectible id, for that kind. */
+  id?: string;
+  /** e.g. "Level 10" or "Data Gem". */
+  label: string;
+  have: number;
+  need: number;
+  met: boolean;
+  /** How to get there, in a few words. */
+  howTo: string;
+}
+
+/** Everything a hero asks for, and how far along this player is. */
+export function heroRequirements(p: KidProgress, c: Character): HeroRequirement[] {
+  const u = c.unlock ?? {};
+  const out: Omit<HeroRequirement, "met">[] = [];
+  if (u.level) out.push({ kind: "level", label: `Level ${u.level}`, have: levelFromXp(p.xp).level, need: u.level, howTo: "Earn XP from lessons and missions" });
+  if (u.badges) out.push({ kind: "badges", label: `${u.badges} badges`, have: p.badges.length, need: u.badges, howTo: "See them all on the Badges tab" });
+  if (u.streak) out.push({ kind: "streak", label: `${u.streak}-day streak`, have: p.streak.best, need: u.streak, howTo: "Pass a lesson every day" });
+  for (const id of u.collectibles ?? []) {
+    const item = COLLECTIBLES.find((x) => x.id === id);
+    if (item) out.push({ kind: "collectible", id, label: item.name, have: p.collectibles.includes(id) ? 1 : 0, need: 1, howTo: item.howTo });
+  }
+  if (u.keys) out.push({ kind: "keys", label: `${u.keys} Cyber Keys`, have: p.keys, need: u.keys, howTo: "Win keys from lessons and missions" });
+  return out.map((r) => ({ ...r, have: Math.min(r.have, r.need), met: r.have >= r.need }));
+}
+
+/** Get a hero and equip it. Keys are spent; levels, badges, streaks and collectibles are only checked. */
 export function unlockCharacter(
   p: KidProgress,
   id: string,
@@ -934,15 +966,20 @@ export function unlockCharacter(
   const char = CHARACTERS.find((c) => c.id === id);
   if (!char) return { ok: false, reason: "Not found", progress: p };
   if (p.ownedCharacters.includes(id)) return { ok: true, progress: { ...p, selectedCharacter: id } };
-  if (char.currency === "keys") {
-    if (p.keys < char.cost)
-      return { ok: false, reason: `You need ${char.cost - p.keys} more Cyber Keys!`, progress: p };
-    p = { ...p, keys: p.keys - char.cost };
-  } else if (p.badges.length < char.cost) {
-    // Badges are a requirement, not spent.
-    return { ok: false, reason: `You need ${char.cost - p.badges.length} more badges!`, progress: p };
+  const missing = heroRequirements(p, char).find((r) => !r.met);
+  if (missing) {
+    const reason =
+      missing.kind === "keys"
+        ? `You need ${missing.need - missing.have} more Cyber Keys!`
+        : missing.kind === "collectible"
+          ? `You need the ${missing.label}. ${missing.howTo}!`
+          : `You need ${missing.kind === "level" ? "to reach " : missing.kind === "streak" ? "a " : ""}${missing.label}!`;
+    return { ok: false, reason, progress: p };
   }
-  return { ok: true, progress: { ...p, ownedCharacters: [...p.ownedCharacters, id], selectedCharacter: id } };
+  return {
+    ok: true,
+    progress: { ...p, keys: p.keys - (char.unlock?.keys ?? 0), ownedCharacters: [...p.ownedCharacters, id], selectedCharacter: id },
+  };
 }
 
 export function buyFreeze(p: KidProgress): { ok: boolean; reason?: string; progress: KidProgress } {

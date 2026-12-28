@@ -73,9 +73,14 @@ export const ASSETS = {
   charStarlight: IMAGE_ASSETS.charStarlight,
   charSovereign: IMAGE_ASSETS.charSovereign,
   charNeon: IMAGE_ASSETS.charNeon,
+  charTrace: IMAGE_ASSETS.charTrace,
+  charVector: IMAGE_ASSETS.charVector,
+  charTrek: IMAGE_ASSETS.charTrek,
+  charCombo: IMAGE_ASSETS.charCombo,
+  charHalo: IMAGE_ASSETS.charHalo,
 };
 
-// ---- Character Shop ----
+// ---- Hero Shop ----
 export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical" | "angelic";
 
 // Rarity order for grouping/sorting in the shop (low -> high)
@@ -88,6 +93,24 @@ export const RARITY_ORDER: Rarity[] = [
   "angelic",
 ];
 
+/**
+ * What a hero asks for. Keys are spent; everything else only has to be reached.
+ * Leave it out (or empty) for a free starter. The rules are in gameRules.ts
+ * (heroRequirements), so a new kind of requirement needs a line there too.
+ */
+export interface Unlock {
+  /** Cyber Keys to spend. */
+  keys?: number;
+  /** Agent level to reach. */
+  level?: number;
+  /** Badges to have earned. */
+  badges?: number;
+  /** Best day streak to have reached. */
+  streak?: number;
+  /** Collectibles to own (ids from COLLECTIBLES). */
+  collectibles?: string[];
+}
+
 export interface Character {
   id: string;
   name: string;
@@ -95,10 +118,14 @@ export interface Character {
   desc: string; // fun, very short
   catchphrase: string; // short fun greeting shown on Home
   rarity: Rarity;
-  cost: number; // 0 = free/starter
-  currency: "keys" | "badges";
-  owned: boolean; // owned by default (starter)
+  /** What it takes to get this hero. Missing = free, and every agent starts with it. */
+  unlock?: Unlock;
+  /** Shows a NEW ribbon in the shop. */
+  isNew?: boolean;
 }
+
+/** Free heroes, owned from the start. */
+export const isStarter = (c: Character) => !c.unlock;
 
 export const RARITY: Record<
   Rarity,
@@ -112,7 +139,7 @@ export const RARITY: Record<
   angelic: { label: "Angelic", color: "#a8770a", bg: "#fff7d6", border: "#ffd24d" },
 };
 
-// Common starters are all FREE and owned by default; rarer ones must be unlocked.
+// Heroes with no `unlock` are free starters; the rest are sold in the shop (/shop).
 export const CHARACTERS: Character[] = [
   {
     id: "bolt",
@@ -121,9 +148,6 @@ export const CHARACTERS: Character[] = [
     desc: "Your trusty starter shield. Friendly, brave, always ready!",
     catchphrase: "Shields up, Agent! Let's defend the net today! ⚡",
     rarity: "common",
-    cost: 0,
-    currency: "keys",
-    owned: true,
   },
   {
     id: "dash",
@@ -132,9 +156,6 @@ export const CHARACTERS: Character[] = [
     desc: "Cape on, fists up! Zooms in to save your data super fast.",
     catchphrase: "Cape's on — let's zoom past those cyber baddies! 💨",
     rarity: "common",
-    cost: 0,
-    currency: "keys",
-    owned: true,
   },
   {
     id: "finn",
@@ -143,9 +164,6 @@ export const CHARACTERS: Character[] = [
     desc: "Points out trouble and shouts 'this way!' A handy little helper.",
     catchphrase: "This way, Agent! I spotted today's quest! 👉",
     rarity: "common",
-    cost: 0,
-    currency: "keys",
-    owned: true,
   },
   {
     id: "packs",
@@ -154,9 +172,6 @@ export const CHARACTERS: Character[] = [
     desc: "Backpack stuffed with cyber-tools. Always prepared for an adventure!",
     catchphrase: "Packed and ready — adventure awaits, let's go! 🎒",
     rarity: "common",
-    cost: 0,
-    currency: "keys",
-    owned: true,
   },
   {
     id: "scout",
@@ -165,9 +180,7 @@ export const CHARACTERS: Character[] = [
     desc: "Spots sneaky scams with a magnifying glass. Nothing gets past Scout!",
     catchphrase: "On the case! No sneaky scam escapes me today! 🔍",
     rarity: "rare",
-    cost: 50,
-    currency: "keys",
-    owned: false,
+    unlock: { keys: 50 },
   },
   {
     id: "sleuth",
@@ -176,9 +189,7 @@ export const CHARACTERS: Character[] = [
     desc: "Cool detective hat, even cooler brain. Solves every cyber mystery.",
     catchphrase: "Hmm... let's crack today's cyber mystery together! 🕵️",
     rarity: "epic",
-    cost: 120,
-    currency: "keys",
-    owned: false,
+    unlock: { keys: 120, collectibles: ["col1"] },
   },
   {
     id: "champion",
@@ -187,9 +198,7 @@ export const CHARACTERS: Character[] = [
     desc: "A legendary fist-pumping defender. Only top agents can unlock it!",
     catchphrase: "Champions never quit — let's win the day, hero! 🏆",
     rarity: "legendary",
-    cost: 4,
-    currency: "badges",
-    owned: false,
+    unlock: { badges: 4 },
   },
   // ---- New roster (all locked, none are free starters) ----
   {
@@ -199,9 +208,7 @@ export const CHARACTERS: Character[] = [
     desc: "Drops sick beats and even sicker firewalls. Turn the music UP!",
     catchphrase: "Let's drop the beat and block those hackers! 🎧",
     rarity: "rare",
-    cost: 250,
-    currency: "keys",
-    owned: false,
+    unlock: { keys: 200 },
   },
   {
     id: "binary",
@@ -210,9 +217,7 @@ export const CHARACTERS: Character[] = [
     desc: "Speaks fluent 1s and 0s. Gives a thumbs up to safe clicks!",
     catchphrase: "01001000 i! That means hello in computer talk! 👍",
     rarity: "rare",
-    cost: 300,
-    currency: "keys",
-    owned: false,
+    unlock: { keys: 100, collectibles: ["col2"] },
   },
   {
     id: "cash",
@@ -221,9 +226,7 @@ export const CHARACTERS: Character[] = [
     desc: "Detective of dollars. Keeps your coins safe from sneaky scams.",
     catchphrase: "Guard your gold — scammers don't get a single coin! 💰",
     rarity: "rare",
-    cost: 350,
-    currency: "keys",
-    owned: false,
+    unlock: { keys: 350 },
   },
   {
     id: "blaze",
@@ -232,9 +235,7 @@ export const CHARACTERS: Character[] = [
     desc: "A fiery hero in a flaming cape. Burns through bad links!",
     catchphrase: "Too hot to hack! Let's blaze through today's quest! 🔥",
     rarity: "epic",
-    cost: 600,
-    currency: "keys",
-    owned: false,
+    unlock: { keys: 300, streak: 5 },
   },
   {
     id: "recon",
@@ -243,9 +244,7 @@ export const CHARACTERS: Character[] = [
     desc: "Silent cyber-ops agent in tactical gear. Sees every threat coming.",
     catchphrase: "Going stealth mode — threats won't see us coming. 🥷",
     rarity: "epic",
-    cost: 700,
-    currency: "keys",
-    owned: false,
+    unlock: { keys: 400, collectibles: ["col3"] },
   },
   {
     id: "mecha",
@@ -254,9 +253,7 @@ export const CHARACTERS: Character[] = [
     desc: "A robo-shield with a giant lens. Scans and zaps malware bots.",
     catchphrase: "Scanning... threat detected... target locked! 🤖",
     rarity: "epic",
-    cost: 800,
-    currency: "keys",
-    owned: false,
+    unlock: { keys: 500, level: 10 },
   },
   {
     id: "golden",
@@ -265,9 +262,7 @@ export const CHARACTERS: Character[] = [
     desc: "A shining golden guardian. Pure shimmer, pure protection.",
     catchphrase: "Shine bright, stay safe — golden defense activated! ✨",
     rarity: "legendary",
-    cost: 5,
-    currency: "badges",
-    owned: false,
+    unlock: { keys: 500, badges: 5 },
   },
   {
     id: "sage",
@@ -276,9 +271,7 @@ export const CHARACTERS: Character[] = [
     desc: "A wise leaf-staff druid. Grows your knowledge one lesson at a time.",
     catchphrase: "Wisdom grows like a tree — let's learn and grow! 🌿",
     rarity: "legendary",
-    cost: 5,
-    currency: "badges",
-    owned: false,
+    unlock: { level: 12 },
   },
   {
     id: "knight",
@@ -287,9 +280,7 @@ export const CHARACTERS: Character[] = [
     desc: "A brave armored knight with a mighty sword. Defender of the data realm!",
     catchphrase: "For honor and safe passwords — onward, brave agent! ⚔️",
     rarity: "legendary",
-    cost: 6,
-    currency: "badges",
-    owned: false,
+    unlock: { level: 10, badges: 6 },
   },
   {
     id: "cogsworth",
@@ -298,9 +289,7 @@ export const CHARACTERS: Character[] = [
     desc: "A steampunk genius with gears and gadgets. The rarest mind in cyberspace!",
     catchphrase: "Tick-tock! Time to outsmart every cyber trick! 🎩",
     rarity: "mythical",
-    cost: 7,
-    currency: "badges",
-    owned: false,
+    unlock: { keys: 700, level: 15, badges: 7 },
   },
   // ===== Angelic tier — the rarest heroes of all =====
   {
@@ -310,9 +299,7 @@ export const CHARACTERS: Character[] = [
     desc: "A haloed guardian angel with glowing wings. Blesses every agent with pure protection!",
     catchphrase: "By the light, your data is safe with me! \u2728",
     rarity: "angelic",
-    cost: 8,
-    currency: "badges",
-    owned: false,
+    unlock: { level: 20, badges: 8 },
   },
   {
     id: "starlight",
@@ -321,9 +308,7 @@ export const CHARACTERS: Character[] = [
     desc: "A radiant golden star-hero that shines through any darkness. Hope itself, suited up!",
     catchphrase: "Shine bright, Agent \u2014 no threat dims our light! \u2b50",
     rarity: "angelic",
-    cost: 8,
-    currency: "badges",
-    owned: false,
+    unlock: { badges: 8, streak: 14 },
   },
   {
     id: "sovereign",
@@ -332,9 +317,7 @@ export const CHARACTERS: Character[] = [
     desc: "A crowned royal defender draped in a regal cape. Rules the cyber realm with honor!",
     catchphrase: "Long live safe browsing \u2014 the kingdom is secure! \ud83d\udc51",
     rarity: "angelic",
-    cost: 9,
-    currency: "badges",
-    owned: false,
+    unlock: { keys: 900, badges: 9, level: 18 },
   },
   {
     id: "neon",
@@ -343,10 +326,77 @@ export const CHARACTERS: Character[] = [
     desc: "A glowing cyber-tech hero wired with neon circuits. Detects threats in pure overdrive!",
     catchphrase: "Powering up \u2014 every byte locked and loaded! \u26a1",
     rarity: "angelic",
-    cost: 9,
-    currency: "badges",
-    owned: false,
+    unlock: { keys: 1000, badges: 9, collectibles: ["col4"] },
   },
+  // ===== December 2026 drop =====
+  {
+    id: "trek",
+    name: "Trek the Explorer",
+    img: ASSETS.charTrek,
+    desc: "Backpack on, map ready. Explores the web and always knows the safe path!",
+    catchphrase: "New trail, new adventure. Stick to the safe path! 🧭",
+    rarity: "rare",
+    unlock: { level: 3 },
+    isNew: true,
+  },
+  {
+    id: "trace",
+    name: "Trace the Tracker",
+    img: ASSETS.charTrace,
+    desc: "Cape flying, magnifier up! Chases down clues before the trail goes cold.",
+    catchphrase: "I found a clue! Quick, Agent, follow me! 🔎",
+    rarity: "rare",
+    unlock: { keys: 150, streak: 3 },
+    isNew: true,
+  },
+  {
+    id: "combo",
+    name: "Combo the Gamer",
+    img: ASSETS.charCombo,
+    desc: "Headset on, controller ready. Beats scammers on every level!",
+    catchphrase: "Player one is ready. Let's go for the high score! 🎮",
+    rarity: "epic",
+    unlock: { keys: 450, level: 6 },
+    isNew: true,
+  },
+  {
+    id: "vector",
+    name: "Vector Holo",
+    img: ASSETS.charVector,
+    desc: "Taps glowing holograms to scan the future. Spots a threat before it loads!",
+    catchphrase: "Hologram online. I can see the next threat coming! 🔮",
+    rarity: "legendary",
+    unlock: { level: 14, collectibles: ["col2", "col3"] },
+    isNew: true,
+  },
+  {
+    id: "halo",
+    name: "Halo the Wishmaker",
+    img: ASSETS.charHalo,
+    desc: "Floats in on a cloud with a star wand. Grants wishes for a kinder internet!",
+    catchphrase: "I wish you a safe and kind day online! 🌟",
+    rarity: "angelic",
+    unlock: { keys: 600, collectibles: ["col1", "col2", "col3", "col4"] },
+    isNew: true,
+  },
+];
+
+/**
+ * Teasers for the shop's Coming Soon tab. When a hero is ready, delete its line
+ * here and add the hero to CHARACTERS.
+ */
+export interface ComingSoon {
+  id: string;
+  /** A clue, never the name. */
+  hint: string;
+  rarity: Rarity;
+}
+
+export const COMING_SOON: ComingSoon[] = [
+  { id: "soon-1", hint: "Something is glowing in the deep web...", rarity: "epic" },
+  { id: "soon-2", hint: "Hot, hot, HOT! Stand back, Agent.", rarity: "legendary" },
+  { id: "soon-3", hint: "It can't be hacked. It can't be found.", rarity: "mythical" },
+  { id: "soon-4", hint: "Top secret. Even Bolt doesn't know!", rarity: "rare" },
 ];
 
 export interface WorldTheme {
@@ -477,13 +527,10 @@ export function levelFromXp(xp: number) {
 }
 
 /**
- * Shop theming — the Character Shop header background and the Home "Featured Agent"
- * card both adapt to the featured character's rarity, so the look changes as the
- * featured hero rotates.
+ * The Home "Featured Agent" card takes its colours from the featured hero's rarity.
+ * (The shop's own colours are RARITY_LOOK in components/shop/ShopArt.tsx.)
  */
 export interface ShopTheme {
-  /** dark gradient for the Character Shop header */
-  header: string;
   /** dark radial gradient for the Home featured-agent card */
   card: string;
   /** glow color behind the character */
@@ -494,38 +541,32 @@ export interface ShopTheme {
 
 export const SHOP_THEMES: Record<Rarity, ShopTheme> = {
   common: {
-    header: "linear-gradient(135deg,#15294d,#1c3766)",
     card: "radial-gradient(120% 140% at 85% 30%, #1c3357 0%, #0c1730 55%, #08101f 100%)",
     glow: "rgba(23,184,201,0.35)",
     accent: "#9bd42b",
   },
   rare: {
-    header: "linear-gradient(135deg,#06323a,#0e6b78)",
     card: "radial-gradient(120% 140% at 85% 30%, #0e5b67 0%, #07303a 55%, #04181e 100%)",
     glow: "rgba(95,214,227,0.45)",
     accent: "#5fd6e3",
   },
   epic: {
-    header: "linear-gradient(135deg,#2a1457,#4a23a0)",
     card: "radial-gradient(120% 140% at 85% 30%, #3d1f7a 0%, #21114a 55%, #120826 100%)",
     glow: "rgba(160,90,240,0.5)",
     accent: "#c3a6f0",
   },
   legendary: {
-    header: "linear-gradient(135deg,#4a3206,#8a6310)",
     card: "radial-gradient(120% 140% at 85% 30%, #6e4f0e 0%, #3a2906 55%, #1e1503 100%)",
     glow: "rgba(255,200,60,0.5)",
     accent: "#ffd86b",
   },
   mythical: {
-    header: "linear-gradient(135deg,#3a0654,#7a14a6)",
     card: "radial-gradient(120% 140% at 85% 30%, #5e0d8a 0%, #350650 55%, #1d0330 100%)",
     glow: "rgba(224,139,255,0.55)",
     accent: "#e08bff",
   },
   // Angelic — shiny golden-yellow, the rarest tier of all.
   angelic: {
-    header: "linear-gradient(135deg,#b8860b,#ffd24d 55%,#fff3b0)",
     card: "radial-gradient(120% 140% at 85% 28%, #ffe48a 0%, #f3b716 45%, #b8810a 100%)",
     glow: "rgba(255,231,120,0.75)",
     accent: "#7a5300",
@@ -533,7 +574,7 @@ export const SHOP_THEMES: Record<Rarity, ShopTheme> = {
 };
 
 /** The pool of characters eligible to be "featured" (everything except free starters). */
-export const FEATURED_POOL: Character[] = CHARACTERS.filter((c) => c.cost > 0);
+export const FEATURED_POOL: Character[] = CHARACTERS.filter((c) => !isStarter(c));
 
 /* ============================================================
  * SHIELD LEAGUES — ranked competitive ladder

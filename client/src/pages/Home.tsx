@@ -4,21 +4,20 @@
  * Brand palette: teal #17b8c9 / lime #9bd42b / navy #15294d / purple #6a3ad6 / sun #ffc93c.
  * Fonts: Baloo 2 (display) + Nunito (body). Chunky 3D buttons, soft cards.
  * Layout: header + stat pills → hero tip of the day → tasks from a teacher (if any) → Daily Mission card → Review card
- *   (when there are missed questions) → Character Shop "Featured Agent" card → streak bar.
+ *   (when there are missed questions) → Hero Shop "Featured Agent" card → streak bar.
  *   Paid upgrades are never shown to kids; "Agent Plus" lives in the parent dashboard.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { ASSETS, CHARACTERS, COLLECTIBLES, SHOP_THEMES, RARITY } from "@/lib/gameData";
 import { nextOpenLesson } from "@/lib/classroom";
-import { FREEZE_COST, MAX_FREEZES, MISSIONS, lessonPath, missionStatus, tipForDay } from "@/lib/gameRules";
+import { FREEZE_COST, MAX_FREEZES, MISSIONS, heroRequirements, lessonPath, missionStatus, tipForDay } from "@/lib/gameRules";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton, StatPill } from "@/components/cyber/UI";
 import { TeacherTasks } from "@/components/cyber/TeacherTasks";
-import { CharacterShop } from "@/components/cyber/CharacterShop";
 import { usePlayer } from "@/contexts/GameContext";
 import { toast } from "sonner";
-import { Award, Flame, Gift, Lightbulb, Play, RotateCcw, ShoppingBag, Snowflake, Star, Target } from "lucide-react";
+import { Flame, Gift, Lightbulb, Play, RotateCcw, ShoppingBag, Snowflake, Star, Target } from "lucide-react";
 
 export default function Home() {
   const {
@@ -38,11 +37,9 @@ export default function Home() {
   } = usePlayer();
   const selectedCharacter = progress.selectedCharacter;
   const [, navigate] = useLocation();
-  const [shopOpen, setShopOpen] = useState(false);
 
-  // The featured agent advances ONLY off-screen, so the player never watches the
-  // transition on Home: once when they leave Home (unmount) and once when they
-  // open the shop. By the time they return, the new hero is already in place.
+  // The featured agent advances ONLY off-screen, as the player leaves Home, so they
+  // never watch the transition. By the time they return, the new hero is in place.
   const rotateRef = useRef(rotateFeatured);
   rotateRef.current = rotateFeatured;
   useEffect(() => {
@@ -50,11 +47,10 @@ export default function Home() {
     return () => rotateRef.current();
   }, []);
 
-  // No cross-fade: the swap happens while Home is unmounted / behind the shop
-  // overlay, so we render the current featured agent directly.
   const featured = CHARACTERS.find((c) => c.id === featuredId) ?? CHARACTERS[0];
   const theme = SHOP_THEMES[featured.rarity];
   const rarity = RARITY[featured.rarity];
+  const [firstNeed, ...otherNeeds] = heroRequirements(progress, featured);
   // The Angelic theme uses a light/shiny-gold card, so text must be dark to stay readable.
   const isLightTheme = featured.rarity === "angelic";
   const featInk = isLightTheme ? "#5a3d00" : "#ffffff";
@@ -201,9 +197,7 @@ export default function Home() {
           </button>
         )}
 
-        {/* ===== Character Shop — Featured Agent ===== */}
-        {/* The featured agent only changes off-screen (on leaving Home or opening
-            the shop), so the card simply renders the current hero — no fade. */}
+        {/* ===== Hero Shop — Featured Agent ===== */}
         <div
           className="w-full text-left rounded-3xl p-5 relative overflow-hidden animate-rise-in transition-[background] duration-[450ms] ease-out"
           style={{ background: theme.card }}
@@ -215,7 +209,7 @@ export default function Home() {
           />
           {/* tap the character/area to open the shop */}
           <button
-            onClick={() => setShopOpen(true)}
+            onClick={() => navigate("/shop")}
             className="absolute inset-0 z-10"
             aria-label={`Open shop — featured ${featured.name}`}
           />
@@ -228,7 +222,7 @@ export default function Home() {
           <div className="relative z-20 max-w-[58%] pointer-events-none">
             {/* static label — stays visible through the transition */}
             <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wider transition-colors duration-[450ms] ease-out" style={{ color: theme.accent }}>
-              <ShoppingBag size={13} /> Character Shop
+              <ShoppingBag size={13} /> Hero Shop
             </span>
             {/* static label — stays visible through the transition */}
             <span
@@ -243,16 +237,8 @@ export default function Home() {
                 {featured.name}
               </h3>
               <p className="font-extrabold text-sm mt-0.5 flex items-center gap-1" style={{ color: theme.accent }}>
-                {rarity.label} •{" "}
-                {featured.currency === "keys" ? (
-                  <>
-                    <img src={ASSETS.colKey} alt="" className="w-4 h-4" /> {featured.cost} Keys
-                  </>
-                ) : (
-                  <>
-                    <Award size={14} /> {featured.cost} badges
-                  </>
-                )}
+                {rarity.label} • {firstNeed.label}
+                {otherNeeds.length > 0 && ` +${otherNeeds.length} more`}
               </p>
             </div>
             {/* static CTA — stays visible through the transition */}
@@ -309,17 +295,6 @@ export default function Home() {
           </div>
         </div>
       </div>
-
-      <CharacterShop
-        open={shopOpen}
-        onOpenChange={(next) => {
-          // When the shop OPENS, advance to a fresh featured agent. The card is
-          // already covered by the shop overlay, so the change is unseen — the
-          // player simply finds a new hero on the card after closing the shop.
-          if (next && !shopOpen) rotateFeatured();
-          setShopOpen(next);
-        }}
-      />
     </AppLayout>
   );
 }

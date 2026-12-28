@@ -1,10 +1,10 @@
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton, MascotBubble } from "@/components/cyber/UI";
 import { ASSETS } from "@/lib/gameData";
 import { MISSIONS, missionStatus } from "@/lib/gameRules";
 import { usePlayer } from "@/contexts/GameContext";
-import { Calendar, Check, Flame, Gift, Target, Zap, type LucideIcon } from "lucide-react";
+import { Calendar, Check, ChevronLeft, Flame, Gift, Target, Zap, type LucideIcon } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   "daily-drill": Zap,
@@ -23,6 +23,13 @@ export default function Missions() {
     <AppLayout>
       <div className="px-5 pt-6">
         <div className="flex items-center gap-2">
+          <Link
+            href="/other"
+            aria-label="Back to Other"
+            className="-ml-2 grid size-10 place-items-center rounded-full text-[#15294d] outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]/50"
+          >
+            <ChevronLeft size={26} strokeWidth={3} />
+          </Link>
           <Target className="text-[#17b8c9]" />
           <h1 className="font-display font-extrabold text-2xl text-[#15294d]">Missions</h1>
         </div>

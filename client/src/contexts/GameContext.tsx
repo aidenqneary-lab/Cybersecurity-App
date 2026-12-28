@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
-import { BADGES, CHARACTERS, COLLECTIBLES, FEATURED_POOL, LEAGUES, levelFromXp, type Lesson, type World } from "@/lib/gameData";
+import { BADGES, CHARACTERS, COLLECTIBLES, FEATURED_POOL, LEAGUES, isStarter, levelFromXp, type Lesson, type World } from "@/lib/gameData";
 import * as rules from "@/lib/gameRules";
 import { accessFor, classFor, forgetStudent, newClassroom, openTasks, recordTaskRun, type Classroom, type ModuleModes } from "@/lib/classroom";
 import { api } from "@/lib/online";
@@ -237,7 +237,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     (names: string[]) => {
       const fam = familyRef.current;
       if (!fam) return;
-      const starters = CHARACTERS.filter((c) => c.rarity === "common" && c.cost === 0);
+      const starters = CHARACTERS.filter(isStarter);
       const taken = new Set(fam.kids.map((k) => k.username));
       const fresh = names.map((displayName, i) => {
         let agent = rules.generateUsername();

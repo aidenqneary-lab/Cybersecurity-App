@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BADGES, CHARACTERS, LEAGUES, WORLDS, type ChoiceQuestion, type SortQuestion } from "./gameData";
+import { BADGES, CHARACTERS, COLLECTIBLES, LEAGUES, WORLDS, type ChoiceQuestion, type SortQuestion } from "./gameData";
 import {
   FIRST_PASS_KEYS,
   FREEZE_COST,
@@ -22,6 +22,7 @@ import {
   daysBetween,
   displayStreak,
   generateUsername,
+  heroRequirements,
   isLessonUnlocked,
   isWorldUnlocked,
   newProgress,
@@ -449,20 +450,57 @@ describe("missions", () => {
 });
 
 describe("character shop", () => {
-  it("spends keys but only checks badges", () => {
-    const rich = { ...newProgress("bolt", TODAY), keys: 1000 };
-    const bought = unlockCharacter(rich, "scout");
+  const fresh = () => newProgress("bolt", TODAY);
+  const hero = (id: string) => CHARACTERS.find((c) => c.id === id)!;
+
+  it("spends keys but only checks everything else", () => {
+    const bought = unlockCharacter({ ...fresh(), keys: 1000 }, "scout");
     expect(bought.ok).toBe(true);
-    expect(bought.progress.keys).toBe(1000 - CHARACTERS.find((c) => c.id === "scout")!.cost);
-    const badged = { ...newProgress("bolt", TODAY), badges: ["b1", "b2", "b3", "b4"] };
-    const champ = unlockCharacter(badged, "champion");
+    expect(bought.progress.keys).toBe(1000 - hero("scout").unlock!.keys!);
+    expect(bought.progress.selectedCharacter).toBe("scout");
+    const champ = unlockCharacter({ ...fresh(), badges: ["b1", "b2", "b3", "b4"] }, "champion");
     expect(champ.ok).toBe(true);
     expect(champ.progress.badges).toHaveLength(4);
   });
-  it("never asks for more badges than exist", () => {
-    for (const c of CHARACTERS.filter((x) => x.currency === "badges")) {
-      expect(c.cost).toBeLessThanOrEqual(BADGES.length);
+  it("needs every requirement, and takes nothing until all are met", () => {
+    const { keys, level } = hero("combo").unlock!;
+    const rich = { ...fresh(), keys: keys! };
+    const tooEarly = unlockCharacter(rich, "combo");
+    expect(tooEarly).toMatchObject({ ok: false, reason: `You need to reach Level ${level}!` });
+    expect(tooEarly.progress).toBe(rich);
+    const ready = unlockCharacter({ ...rich, xp: (level! - 1) * 100 }, "combo");
+    expect(ready.ok).toBe(true);
+    expect(ready.progress.keys).toBe(0);
+  });
+  it("checks each collectible, and the best streak rather than today's", () => {
+    const p = { ...fresh(), keys: 1000, collectibles: ["col1", "col2", "col3"] };
+    expect(unlockCharacter(p, "halo").reason).toContain("Guardian Bot");
+    const all = unlockCharacter({ ...p, collectibles: [...p.collectibles, "col4"] }, "halo");
+    expect(all.ok).toBe(true);
+    expect(all.progress.collectibles).toHaveLength(4);
+    expect(unlockCharacter({ ...p, streak: { ...p.streak, count: 1, best: 3 } }, "trace").ok).toBe(true);
+  });
+  it("equips a hero you own without charging again", () => {
+    const p = { ...fresh(), keys: 60, ownedCharacters: ["bolt", "scout"] };
+    expect(unlockCharacter(p, "scout").progress).toMatchObject({ keys: 60, selectedCharacter: "scout" });
+  });
+  it("only asks for things a player can reach", () => {
+    const lessonXp = WORLDS.flatMap((w) => w.lessons).reduce((n, l) => n + l.xp, 0);
+    const top = {
+      ...fresh(),
+      xp: lessonXp,
+      keys: 1500,
+      badges: BADGES.map((b) => b.id),
+      collectibles: COLLECTIBLES.map((c) => c.id),
+      streak: { count: 14, best: 14, lastDate: TODAY, freezes: 0 },
+    };
+    for (const c of CHARACTERS) {
+      expect(heroRequirements(top, c).filter((r) => !r.met), c.id).toEqual([]);
+      expect(heroRequirements(top, c).filter((r) => r.kind === "collectible"), c.id).toHaveLength(c.unlock?.collectibles?.length ?? 0);
     }
+  });
+  it("has unique hero ids", () => {
+    expect(new Set(CHARACTERS.map((c) => c.id)).size).toBe(CHARACTERS.length);
   });
 });
 

@@ -340,91 +340,133 @@
   }
 }
 
-/* ---- Mythical character card (Character Shop) ---- */
-.char-mythic {
-  background:
-    radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #fbf0ff 55%, #f3dcff 100%);
+/* ============================================================
+ * HERO SHOP — trading cards (components/shop)
+ * The rarer the hero, the bigger the show. --tint, --soft and --ink come from
+ * lookVars in HeroCard.tsx. Everything that loops runs on transform/opacity, and only while
+ * the card is near the screen (data-live).
+ * ========================================================== */
+.hero-card { position: relative; perspective: 700px; }
+.hero-card-lean {
   position: relative;
-}
-.char-mythic::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    120deg,
-    rgba(160, 26, 214, 0.12),
-    rgba(23, 184, 201, 0.12),
-    rgba(255, 201, 60, 0.14),
-    rgba(160, 26, 214, 0.12)
-  );
-  background-size: 300% 300%;
-  animation: mythicHue 6s ease infinite;
-  pointer-events: none;
-}
-@keyframes mythicHue {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-.char-mythic-shine {
-  position: absolute;
-  top: 0;
-  left: -60%;
-  width: 45%;
   height: 100%;
-  background: linear-gradient(
-    100deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.65) 50%,
-    transparent 100%
-  );
-  transform: skewX(-18deg);
-  animation: mythicShine 3.6s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 2;
+  padding: 3px;
+  border-radius: 1.4rem;
+  overflow: hidden;
+  background: var(--tint);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--tint) 45%, #dce7ea);
+  transform: rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg));
+  transition: transform 0.18s var(--ease-out);
 }
-@keyframes mythicShine {
-  0%, 60% { left: -60%; }
-  100% { left: 130%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .char-mythic::before,
-  .char-mythic-shine { animation: none; }
-}
-
-/* ---- Angelic character card (rarest) ---- shiny golden-yellow ---- */
-.char-angelic {
-  background:
-    radial-gradient(120% 90% at 50% 0%, #fffdf2 0%, #fff3c2 50%, #ffe488 100%);
+.hero-card:has(.hero-card-open:active) .hero-card-lean { transform: scale(0.96); }
+.hero-card-face {
   position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.22rem;
+  overflow: hidden;
+  background: #ffffff;
 }
-.char-angelic::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    120deg,
-    rgba(255, 215, 70, 0.20),
-    rgba(255, 247, 180, 0.30),
-    rgba(255, 200, 40, 0.22),
-    rgba(255, 215, 70, 0.20)
-  );
-  background-size: 300% 300%;
-  animation: mythicHue 6s ease infinite;
-  pointer-events: none;
+.hero-card-open { position: absolute; inset: 0; z-index: 10; border-radius: 1.4rem; outline: none; }
+.hero-card-open:focus-visible { box-shadow: 0 0 0 4px #15294d; }
+.hero-card-cta { background: var(--tint); color: #15102e; box-shadow: 0 3px 0 color-mix(in srgb, var(--tint) 62%, #000); }
+button.hero-card-cta:active { transform: translateY(2px); box-shadow: none; }
+button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset: 2px; }
+.hero-figure { filter: drop-shadow(0 5px 6px rgb(21 41 77 / 0.35)); }
+
+.hero-featured {
+  background: linear-gradient(100deg, #ffffff, var(--soft));
+}
+.hero-featured::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 3px solid var(--tint); }
+.hero-featured canvas { mask-image: linear-gradient(90deg, #000 70%, transparent); }
+.hero-detail {
+  background: #ffffff;
+  border: 4px solid var(--tint);
+  transform: translate(-50%, -50%);
+}
+.hero-detail canvas { mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+.unlock-backdrop { background: radial-gradient(circle at 50% 38%, #ffffff, var(--soft) 55%, color-mix(in srgb, var(--tint) 45%, #ffffff)); }
+/* Bigger than its box and faded at the rim, so the rays never end in a straight edge. */
+.unlock-chest { left: -16%; top: -16%; width: 132%; height: 132%; max-width: none; mask-image: radial-gradient(closest-side, #000 60%, transparent); }
+.mystery-card { background: #ffffff; box-shadow: inset 0 0 0 3px var(--tint), 0 5px 0 color-mix(in srgb, var(--tint) 45%, #dce7ea); }
+
+/* The moving frame of legendary and up: a spinning colour wheel behind the face. */
+.hero-card-frame { position: absolute; left: 50%; top: 50%; width: 180%; aspect-ratio: 1; translate: -50% -50%; opacity: 0; }
+[data-rarity="legendary"] .hero-card-frame { opacity: 1; background: conic-gradient(#ffb020, #fff2b8, #ffb020, #c26a00, #ffb020, #fff2b8, #ffb020, #c26a00, #ffb020); }
+[data-rarity="mythical"] .hero-card-frame { opacity: 1; background: conic-gradient(#f05be0, #7a5cff, #25d0e2, #7dff9a, #ffe14a, #ff7a59, #f05be0); }
+[data-rarity="angelic"] .hero-card-frame { opacity: 1; background: conic-gradient(#ffd84a, #ffeb9c, #ffd84a, #ff9ecb, #ffeb9c, #9fe8ff, #ffd84a, #ffeb9c, #ffd84a); }
+
+.hero-card-shine {
+  position: absolute; inset: 0 auto 0 0; width: 45%; pointer-events: none; opacity: 0;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.4), transparent);
+}
+
+@keyframes shop-fade { from { opacity: 0; } }
+@keyframes hero-breathe { 50% { transform: scale(1.02, 0.985); } }
+@keyframes hero-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.4deg); } }
+@keyframes hero-float { 50% { transform: translateY(-4.5%); } }
+@keyframes hero-hop {
+  0%, 52%, 100% { transform: none; }
+  58% { transform: scale(1.06, 0.9); }
+  69% { transform: translateY(-9%) rotate(-3deg) scale(0.97, 1.05); }
+  80% { transform: scale(1.05, 0.93); }
+  88% { transform: scale(0.99, 1.02); }
+}
+@keyframes hero-warp {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-6%) rotate(2deg) scale(1.03); }
+}
+@keyframes hero-ascend {
+  0%, 100% { transform: translateY(-1%); }
+  50% { transform: translateY(-7%) scale(1.03); }
+}
+@keyframes hero-shine { 0%, 62% { transform: translateX(-140%) skewX(-16deg); } 100% { transform: translateX(330%) skewX(-16deg); } }
+@keyframes hero-dance {
+  0%, 100% { transform: none; }
+  15% { transform: scale(1.1, 0.86); }
+  38% { transform: translateY(-9%) rotate(-7deg); }
+  58% { transform: translateY(-5%) rotate(7deg); }
+  78% { transform: scale(1.06, 0.92); }
+}
+@keyframes detail-in { from { opacity: 0; transform: translate(-50%, -44%) scale(0.92); } }
+@keyframes unlock-hero {
+  0% { opacity: 0; transform: translateY(12%) scale(0.2); }
+  45% { opacity: 1; transform: translateY(-7%) scale(1.12, 1.16); }
+  68% { transform: translateY(0) scale(1.05, 0.93); }
+  84% { transform: scale(0.98, 1.03); }
+  100% { opacity: 1; transform: none; }
+}
+
+.animate-shop-fade { animation: shop-fade 0.25s var(--ease-out); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-detail { animation: detail-in 0.32s var(--ease-out); }
+  .unlock-hero { animation: unlock-hero 0.75s var(--ease-out) both; }
+  .unlock-text { animation: rise-in 0.45s var(--ease-out) 0.25s both; }
+  .hero-dance:active .hero-figure, .hero-card:hover .hero-figure { animation: hero-dance 0.7s var(--ease-out); }
+
+  .hero-move { transform-origin: 50% 88%; }
+  [data-live="true"][data-rarity="common"] .hero-move { animation: hero-breathe 2.6s ease-in-out infinite; }
+  [data-live="true"][data-rarity="rare"] .hero-move { animation: hero-sway 3s ease-in-out infinite; }
+  [data-live="true"][data-rarity="epic"] .hero-move { animation: hero-float 2.8s ease-in-out infinite; }
+  [data-live="true"][data-rarity="legendary"] .hero-move { animation: hero-hop 3.4s ease-in-out infinite; }
+  [data-live="true"][data-rarity="mythical"] .hero-move { animation: hero-warp 3.6s ease-in-out infinite; }
+  [data-live="true"][data-rarity="angelic"] .hero-move { animation: hero-ascend 4s ease-in-out infinite; }
+
+  [data-live="true"] .hero-card-frame { animation: spin-slow 5s linear infinite; }
+  [data-live="true"][data-rarity="epic"] .hero-card-frame {
+    opacity: 1;
+    background: linear-gradient(#efe0ff, #7a3ad6);
+    animation: spin-slow 7s linear infinite;
+  }
+  [data-live="true"][data-rarity="legendary"] .hero-card-shine { opacity: 1; animation: hero-shine 4.2s ease-in-out infinite; }
+  [data-live="true"][data-rarity="mythical"] .hero-card-shine { opacity: 1; animation: hero-shine 3.4s ease-in-out infinite; }
+  [data-live="true"][data-rarity="angelic"] .hero-card-shine { opacity: 1; animation: hero-shine 2.8s ease-in-out infinite; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .char-angelic::before { animation: none; }
+  .hero-card-lean { transform: none; transition: none; }
 }
-
-
-/* Character Shop: hide the Sheet's default close button (we render a clearer white one) */
-.shop-sheet > [data-slot="sheet-close"] {
-  display: none;
-}
-
 
 /* ============================================================
  * SHIELD LEAGUES — animated cyber backgrounds

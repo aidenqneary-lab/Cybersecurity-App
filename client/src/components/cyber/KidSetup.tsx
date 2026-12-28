@@ -3,13 +3,13 @@
  * name) plus a free starter hero. Used in first-time setup and the parent dashboard.
  */
 import { useState } from "react";
-import { CHARACTERS } from "@/lib/gameData";
+import { CHARACTERS, isStarter } from "@/lib/gameData";
 import { generateUsername } from "@/lib/gameRules";
 import { ChunkyButton } from "@/components/cyber/UI";
 import { Dices, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const STARTERS = CHARACTERS.filter((c) => c.rarity === "common" && c.cost === 0);
+const STARTERS = CHARACTERS.filter(isStarter);
 
 export function KidSetup({
   onDone,

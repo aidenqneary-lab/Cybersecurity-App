@@ -1,6 +1,6 @@
 # CyberShield Academy
 
-A React + TypeScript cybersecurity learning app for children aged 7–13. It includes lessons, quizzes, sorting activities, a passphrase builder, boss battles, a review mode, missions, a character shop, parent and teacher dashboards, and ten weekly Shield Leagues.
+A React + TypeScript cybersecurity learning app for children aged 7–13. It includes lessons, quizzes, sorting activities, a passphrase builder, boss battles, a review mode, missions, an animated hero shop, parent and teacher dashboards, and ten weekly Shield Leagues.
 
 **Content status:** all 12 worlds (91 lessons, from Rookie at age 7 to Master for teens and adults) have research-based lessons, a Recharge Station and a boss; anyone can test out to jump ahead. See [docs/curriculum.md](docs/curriculum.md). To run a test session, see [docs/TESTING.md](docs/TESTING.md).
 
@@ -15,15 +15,23 @@ A React + TypeScript cybersecurity learning app for children aged 7–13. It inc
 - **Game rules in one place.** Rewards, pass marks, streaks and freezes, badges, missions, world unlocks and league promotion live in [`client/src/lib/gameRules.ts`](client/src/lib/gameRules.ts) as pure functions, covered by `gameRules.test.ts`.
 - **Leagues.** Each week, the top 5 move up a league and the bottom 5 move down. The other players are clearly labelled practice bots plus any other profiles on the same device.
 
+### The hero shop
+
+`/shop` has three tabs: Store, My Heroes and Coming Soon. Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
+
+- **Add a hero:** add an entry with a rarity and an `unlock`, which can mix Cyber Keys, a level, badges, a best streak and collectibles. No `unlock` means it's a free starter. Keys are spent; everything else only has to be reached.
+- **Tease a hero:** add a line to `COMING_SOON` in the same file, and delete it when the hero arrives.
+- **Animations:** the shop front, stages and chests are Rive artboards in `assets/animations/shop.riv`, listed at the top of [`client/src/components/shop/ShopArt.tsx`](client/src/components/shop/ShopArt.tsx).
+
 ## Run locally
 
 Use Node.js 22.13+ and pnpm 10. Install dependencies with `pnpm install --frozen-lockfile`, then run `pnpm dev`. The terminal prints the local URL. Run `pnpm check` for TypeScript validation, `pnpm test` for the tests, and `pnpm build` for a production build; `pnpm preview` serves that build for inspection.
 
 ## Artwork is included in this repository
 
-The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **47 images**: **22 hero artworks**, **10 league emblems**, and **15 supporting UI images**, including mascots, backgrounds, the logo, collectibles, and badge icons. The hero collection includes the 21 selectable characters plus the existing, currently unused Inferno artwork.
+The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **52 images**: **27 hero artworks**, **10 league emblems**, and **15 supporting UI images**, including mascots, backgrounds, the logo, collectibles, and badge icons. The hero collection includes the 26 selectable characters plus the existing, currently unused Inferno artwork.
 
-[`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. The images preserve the original file bytes; no backgrounds were changed, and the transparent hero cutouts were not re-encoded.
+[`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. Most images preserve the original file bytes. The exceptions are the heroes added for the shop (Trek, Trace, Combo, Vector and Halo), whose backgrounds were cut out here, and Blaze, Starlight and Sage, whose cutouts were cleaned up.
 
 The app doesn't ship these full-size originals (about 70 MB). `pnpm images` ([`scripts/optimize-images.mjs`](scripts/optimize-images.mjs)) generates small WebP copies in `assets/web` (about 1 MB in total), and [`client/src/lib/imageAssets.ts`](client/src/lib/imageAssets.ts) points at those. Re-run `pnpm images` after adding or changing artwork. The UI no longer needs Manus storage credentials or the old storage proxy to load its artwork.
 

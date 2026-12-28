@@ -1,6 +1,6 @@
 {
   "description": "Exact original PNG/WebP artwork exported from the app; no resizing, recompression, or background changes.",
-  "assetCount": 47,
+  "assetCount": 52,
   "assets": [
     {
       "key": "bgCyber",
@@ -57,8 +57,8 @@
       "id": "blaze",
       "name": "Blaze Guard",
       "rarity": "epic",
-      "bytes": 1016420,
-      "sha256": "80d7b67d11c4a2ad24c2997b60f3e6cde31ff64f6691fa0f8c272e226b8de467"
+      "bytes": 1473435,
+      "sha256": "bf29d7f6d2ff4216a0f92f602eaeedd5cb355ea5a2b5f938ab1f526239b9dc8d"
     },
     {
       "key": "charBolt",
@@ -111,6 +111,16 @@
       "sha256": "49b06ad5e087f99b79d964d2d2ad4945aba9c0956bf91f0aef27f222dc79e877"
     },
     {
+      "key": "charCombo",
+      "path": "assets/images/heroes/combo.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-27",
+      "id": "combo",
+      "name": "Combo the Gamer",
+      "rarity": "epic",
+      "bytes": 640222,
+      "sha256": "414aac387a542c62463df8f0f8b513741958e5a992205f80deca9b6c090279e0"
+    },
+    {
       "key": "charDj",
       "path": "assets/images/heroes/dj.png",
       "originalSource": "/manus-storage/char-dj_t_48f21282.png",
@@ -129,6 +139,16 @@
       "rarity": "legendary",
       "bytes": 897818,
       "sha256": "6493fa2d70e6ca50e56dc98d8c0c63a116960dc628ea5046662fdd899aead5bf"
+    },
+    {
+      "key": "charHalo",
+      "path": "assets/images/heroes/halo.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-27",
+      "id": "halo",
+      "name": "Halo the Wishmaker",
+      "rarity": "angelic",
+      "bytes": 729975,
+      "sha256": "cbe1c6e2537e43d16f36f9623728346bd7d21cae28b1fcfe6e86ffe562b97297"
     },
     {
       "key": "charInferno",
@@ -194,8 +214,8 @@
       "id": "sage",
       "name": "Forest Sage",
       "rarity": "legendary",
-      "bytes": 1044175,
-      "sha256": "581680e12722af146d42cdb73fa915b6dd78930779d40e4f50b4883a3ddc59b1"
+      "bytes": 1403641,
+      "sha256": "49106e0c3aadd90819afda5c7119e4ca612f9d36b31b06f801add74d5d63c600"
     },
     {
       "key": "charScout",
@@ -244,8 +264,38 @@
       "id": "starlight",
       "name": "Starlight Sentinel",
       "rarity": "angelic",
-      "bytes": 1583639,
-      "sha256": "d6a6918e75c32902cc1b2f3152bb4f03e5d61f6e116f08113850722c433fb2b0"
+      "bytes": 2126335,
+      "sha256": "eebc06a05f8f93f6568e5d8371fcde370d0b289875311656a7c9537cc02995dc"
+    },
+    {
+      "key": "charTrace",
+      "path": "assets/images/heroes/trace.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-27",
+      "id": "trace",
+      "name": "Trace the Tracker",
+      "rarity": "rare",
+      "bytes": 701114,
+      "sha256": "565a9719582abfdbfafd62bf76299c0fe78ce1c328b1c416f07a1224a884ef2f"
+    },
+    {
+      "key": "charTrek",
+      "path": "assets/images/heroes/trek.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-27",
+      "id": "trek",
+      "name": "Trek the Explorer",
+      "rarity": "rare",
+      "bytes": 597264,
+      "sha256": "5046ff18dab26fc8ef9e9116fb4827811bd399a8b3375e0dc24e838b1170affc"
+    },
+    {
+      "key": "charVector",
+      "path": "assets/images/heroes/vector.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-27",
+      "id": "vector",
+      "name": "Vector Holo",
+      "rarity": "legendary",
+      "bytes": 821225,
+      "sha256": "4191b4b1b622b130a323b1f517c77ef5a349bdf50f3e6856862c960861d722fa"
     },
     {
       "key": "colChip",

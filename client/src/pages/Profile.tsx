@@ -1,9 +1,7 @@
-import { useState } from "react";
 import { useLocation } from "wouter";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton } from "@/components/cyber/UI";
 import { MyClass } from "@/components/cyber/MyClass";
-import { CharacterShop } from "@/components/cyber/CharacterShop";
 import { usePlayer } from "@/contexts/GameContext";
 import { ASSETS, BADGES, COLLECTIBLES } from "@/lib/gameData";
 import { Flame, Star, Trophy, Lock, LogOut, BookOpenCheck, Pencil } from "lucide-react";
@@ -11,7 +9,6 @@ import { Flame, Star, Trophy, Lock, LogOut, BookOpenCheck, Pencil } from "lucide
 export default function Profile() {
   const [, navigate] = useLocation();
   const { name, xp, keys, streak, level, levelInto, levelNeed, progress, signOutKid, characterImg } = usePlayer();
-  const [shopOpen, setShopOpen] = useState(false);
   const earnedBadges = BADGES.filter((b) => progress.badges.includes(b.id));
   const owned = COLLECTIBLES.filter((c) => progress.collectibles.includes(c.id));
   const passedCount = Object.values(progress.lessons).filter((l) => l.passed).length;
@@ -37,10 +34,10 @@ export default function Profile() {
             <LogOut size={16} /> Switch agent
           </button>
         </div>
-        {/* avatar — tap to open the Character Shop */}
+        {/* avatar — tap to pick another hero in the shop */}
         <div className="absolute left-1/2 -translate-x-1/2 -bottom-10">
           <button
-            onClick={() => setShopOpen(true)}
+            onClick={() => navigate("/shop/mine")}
             aria-label="Change character"
             className="relative w-24 h-24 rounded-full bg-white border-4 border-white shadow-[0_6px_0_#dce7ea] flex items-center justify-center overflow-hidden active:scale-95 transition-transform"
           >
@@ -56,7 +53,7 @@ export default function Profile() {
         <h1 className="font-display font-extrabold text-2xl text-[#15294d]">{name}</h1>
         <p className="text-sm font-bold text-[#5b6b85]">Cyber Agent • Level {level}</p>
         <button
-          onClick={() => setShopOpen(true)}
+          onClick={() => navigate("/shop/mine")}
           className="mt-1 text-[13px] font-extrabold text-[#0e8a98] inline-flex items-center gap-1"
         >
           <Pencil size={12} strokeWidth={3} /> Tap your avatar to change character
@@ -144,8 +141,6 @@ export default function Profile() {
           <Lock size={18} /> Grown-ups
         </ChunkyButton>
       </div>
-
-      <CharacterShop open={shopOpen} onOpenChange={setShopOpen} />
     </AppLayout>
   );
 }

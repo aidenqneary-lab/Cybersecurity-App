@@ -33,4 +33,4 @@ These are the actual, original image binaries used by CyberShield Academy. File 
 
 The `images/leagues` folder contains all ten league emblems. The `images/ui` folder contains the app logo, mascots, backgrounds, collectible images, and badge icons.
 
-Read `manifest.json` for the complete 47-file mapping. The root README explains local development and access from Claude. If a connector cannot display binary images, use an authorized clone or the downloadable artwork archive instead of the original Manus URLs.
+Read `manifest.json` for the complete 52-file mapping. The root README explains local development and access from Claude. If a connector cannot display binary images, use an authorized clone or the downloadable artwork archive instead of the original Manus URLs.
