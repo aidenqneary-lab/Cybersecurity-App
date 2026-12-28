@@ -1,6 +1,6 @@
 {
   "description": "Exact original PNG/WebP artwork exported from the app; no resizing, recompression, or background changes.",
-  "assetCount": 52,
+  "assetCount": 58,
   "assets": [
     {
       "key": "bgCyber",
@@ -443,6 +443,66 @@
       "originalSource": "https://d2xsxph8kpxj0f.cloudfront.net/310519663120878977/meBdcgvftjMKqCEQJts7CD/mascot-wave-eUzATYfSAnRpaaJrDtF2it.webp",
       "bytes": 124428,
       "sha256": "5a56831c87656822855f1baab4554eca386776b5a781b912a1719053e2918588"
+    },
+    {
+      "key": "charValor",
+      "path": "assets/images/heroes/valor.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-28",
+      "id": "valor",
+      "name": "Valor the Knight",
+      "rarity": "epic",
+      "bytes": 841282,
+      "sha256": "c4fb39cf451165c000453a10dae6aa98f3aff76aaa362d0ac93640d7f095ed8a"
+    },
+    {
+      "key": "charKaito",
+      "path": "assets/images/heroes/kaito.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-28",
+      "id": "kaito",
+      "name": "Kaito the Samurai",
+      "rarity": "legendary",
+      "bytes": 848775,
+      "sha256": "db43be45bdad5e43fe8ca26d7896c47c0e2d18b66742b64b2bbf217068bb1290"
+    },
+    {
+      "key": "charAegis",
+      "path": "assets/images/heroes/aegis.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-28",
+      "id": "aegis",
+      "name": "Aegis the Spearguard",
+      "rarity": "legendary",
+      "bytes": 1098729,
+      "sha256": "86217895c553004ae50c79a3290047f8a82fe0811e2e3c74d53829a44ceb6bb6"
+    },
+    {
+      "key": "charOrbit",
+      "path": "assets/images/heroes/orbit.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-28",
+      "id": "orbit",
+      "name": "Orbit the Stargazer",
+      "rarity": "legendary",
+      "bytes": 974861,
+      "sha256": "a2d6a4e856e1780e1d602591e82964d23374d081ea3fc0b8016be166f11ac244"
+    },
+    {
+      "key": "charVortex",
+      "path": "assets/images/heroes/vortex.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-28",
+      "id": "vortex",
+      "name": "Vortex the Black Hole",
+      "rarity": "mythical",
+      "bytes": 991265,
+      "sha256": "9ddcc423fb75a5bfcda0c0ffb1421ca052b57520c12ffe778c35d2614f759465"
+    },
+    {
+      "key": "charComet",
+      "path": "assets/images/heroes/comet.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-28",
+      "id": "comet",
+      "name": "Comet the Star Scout",
+      "rarity": "epic",
+      "bytes": 1083390,
+      "sha256": "5bfef4e938dd5feb7e727afb9aa007ab713900de394f20bf4a5c75a585eb4f16"
     }
   ]
 }

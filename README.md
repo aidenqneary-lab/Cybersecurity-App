@@ -17,10 +17,11 @@ A React + TypeScript cybersecurity learning app for children aged 7–13. It inc
 
 ### The hero shop
 
-`/shop` has four sections: Heroes (Shop, My Heroes, Kits and Limiteds), Subscriptions, Banners and Keys. Kits, Limiteds, Subscriptions and Banners are empty for now and show an "on the way" message, set in `EMPTY` in [`client/src/pages/Shop.tsx`](client/src/pages/Shop.tsx). Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
+`/shop` has four sections: Heroes (Shop, My Heroes, Kits and Limiteds), Subscriptions, Banners and Keys. Limiteds, Subscriptions and Banners are empty for now and show an "on the way" message, set in `EMPTY` in [`client/src/pages/Shop.tsx`](client/src/pages/Shop.tsx). Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
 
 - **Add a hero:** add an entry with a rarity and an `unlock`, which can mix Cyber Keys, a level, badges, a best streak and collectibles. No `unlock` means it's a free starter. Keys are spent; everything else only has to be reached.
 - **Tease a hero:** add a line to `COMING_SOON` in the same file, and delete it when the hero arrives.
+- **Kits:** `KITS` in the same file are teams of heroes bought together with Cyber Keys. A hero with `kit: "<id>"` belongs to that kit and isn't sold on its own. Each kit has its own scene in `shop.riv`.
 - **Key packs:** `KEY_PACKS` in the same file. **Nothing can be bought yet:** there is no checkout, the amounts and prices are placeholders, and tapping a pack only says so. Real sales need a payment provider and a check that a grown-up agrees.
 - **Animations:** the shop front, stages, chests and key packs are Rive artboards in `assets/animations/shop.riv`, listed at the top of [`client/src/components/shop/ShopArt.tsx`](client/src/components/shop/ShopArt.tsx).
 
@@ -30,9 +31,9 @@ Use Node.js 22.13+ and pnpm 10. Install dependencies with `pnpm install --frozen
 
 ## Artwork is included in this repository
 
-The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **52 images**: **27 hero artworks**, **10 league emblems**, and **15 supporting UI images**, including mascots, backgrounds, the logo, collectibles, and badge icons. The hero collection includes the 26 selectable characters plus the existing, currently unused Inferno artwork.
+The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **58 images**: **33 hero artworks**, **10 league emblems**, and **15 supporting UI images**, including mascots, backgrounds, the logo, collectibles, and badge icons. The hero collection includes the 32 selectable characters plus the existing, currently unused Inferno artwork.
 
-[`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. Most images preserve the original file bytes. The exceptions are the heroes added for the shop (Trek, Trace, Combo, Vector and Halo), whose backgrounds were cut out here, and Blaze, Starlight and Sage, whose cutouts were cleaned up.
+[`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. Most images preserve the original file bytes. The exceptions are the heroes added for the shop (Trek, Trace, Combo, Vector, Halo and the six kit heroes), whose backgrounds were cut out here, and Blaze, Starlight and Sage, whose cutouts were cleaned up.
 
 The app doesn't ship these full-size originals (about 70 MB). `pnpm images` ([`scripts/optimize-images.mjs`](scripts/optimize-images.mjs)) generates small WebP copies in `assets/web` (about 1 MB in total), and [`client/src/lib/imageAssets.ts`](client/src/lib/imageAssets.ts) points at those. Re-run `pnpm images` after adding or changing artwork. The UI no longer needs Manus storage credentials or the old storage proxy to load its artwork.
 

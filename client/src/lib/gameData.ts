@@ -78,6 +78,12 @@ export const ASSETS = {
   charTrek: IMAGE_ASSETS.charTrek,
   charCombo: IMAGE_ASSETS.charCombo,
   charHalo: IMAGE_ASSETS.charHalo,
+  charValor: IMAGE_ASSETS.charValor,
+  charKaito: IMAGE_ASSETS.charKaito,
+  charAegis: IMAGE_ASSETS.charAegis,
+  charComet: IMAGE_ASSETS.charComet,
+  charOrbit: IMAGE_ASSETS.charOrbit,
+  charVortex: IMAGE_ASSETS.charVortex,
 };
 
 // ---- Hero Shop ----
@@ -118,14 +124,16 @@ export interface Character {
   desc: string; // fun, very short
   catchphrase: string; // short fun greeting shown on Home
   rarity: Rarity;
-  /** What it takes to get this hero. Missing = free, and every agent starts with it. */
+  /** What it takes to get this hero. No `unlock` and no `kit` = free, and every agent starts with it. */
   unlock?: Unlock;
+  /** Only comes in this kit (an id from KITS), so it isn't sold on its own. */
+  kit?: string;
   /** Shows a NEW ribbon in the shop. */
   isNew?: boolean;
 }
 
 /** Free heroes, owned from the start. */
-export const isStarter = (c: Character) => !c.unlock;
+export const isStarter = (c: Character) => !c.unlock && !c.kit;
 
 export const RARITY: Record<
   Rarity,
@@ -139,7 +147,7 @@ export const RARITY: Record<
   angelic: { label: "Angelic", color: "#a8770a", bg: "#fff7d6", border: "#ffd24d" },
 };
 
-// Heroes with no `unlock` are free starters; the rest are sold in the shop (/shop).
+// Heroes with no `unlock` or `kit` are free starters; the rest are in the shop (/shop).
 export const CHARACTERS: Character[] = [
   {
     id: "bolt",
@@ -379,7 +387,85 @@ export const CHARACTERS: Character[] = [
     unlock: { keys: 600, collectibles: ["col1", "col2", "col3", "col4"] },
     isNew: true,
   },
+  // ===== Kit heroes (see KITS) =====
+  {
+    id: "valor",
+    name: "Valor the Knight",
+    img: ASSETS.charValor,
+    desc: "Sword up, visor down! Guards the castle gate from every sneaky hacker.",
+    catchphrase: "My sword is sharp and my passphrase is long! ⚔️",
+    rarity: "epic",
+    kit: "warrior",
+  },
+  {
+    id: "kaito",
+    name: "Kaito the Samurai",
+    img: ASSETS.charKaito,
+    desc: "Calm, quick and always training. Slices through scams in one swift move!",
+    catchphrase: "Stay calm, look twice, then strike! 🌸",
+    rarity: "legendary",
+    kit: "warrior",
+  },
+  {
+    id: "aegis",
+    name: "Aegis the Spearguard",
+    img: ASSETS.charAegis,
+    desc: "Giant shield, golden spear. Nothing gets past this guardian!",
+    catchphrase: "Stand behind me, Agent. Nothing gets through! 🛡️",
+    rarity: "legendary",
+    kit: "warrior",
+  },
+  {
+    id: "comet",
+    name: "Comet the Star Scout",
+    img: ASSETS.charComet,
+    desc: "Leaps from star to star, searching the whole galaxy for clues.",
+    catchphrase: "I followed the clue all the way to the stars! ☄️",
+    rarity: "epic",
+    kit: "cosmic",
+  },
+  {
+    id: "orbit",
+    name: "Orbit the Stargazer",
+    img: ASSETS.charOrbit,
+    desc: "Planets spin around this hero! Maps the galaxy to find the safest path.",
+    catchphrase: "The stars are lined up. Time to learn! 🪐",
+    rarity: "legendary",
+    kit: "cosmic",
+  },
+  {
+    id: "vortex",
+    name: "Vortex the Black Hole",
+    img: ASSETS.charVortex,
+    desc: "A black hole in a shield! Swallows viruses and never lets them out.",
+    catchphrase: "Viruses check in, but they never check out! 🌀",
+    rarity: "mythical",
+    kit: "cosmic",
+  },
 ];
+
+/**
+ * Kits: a team of heroes bought together with Cyber Keys. To add one, add it here,
+ * give its heroes `kit: "<id>"` above, and draw its scene in shop.riv (`art`).
+ */
+export interface Kit {
+  id: string;
+  name: string;
+  tagline: string;
+  /** Cyber Keys for the whole kit. */
+  keys: number;
+  /** Artboard in shop.riv. */
+  art: "KitWarrior" | "KitCosmic";
+  /** The card borrows this rarity's colours. */
+  look: Rarity;
+}
+
+export const KITS: Kit[] = [
+  { id: "cosmic", name: "Cosmic Kit", tagline: "Three star heroes from the edge of a black hole!", keys: 1000, art: "KitCosmic", look: "epic" },
+  { id: "warrior", name: "Warrior Kit", tagline: "Three brave fighters step into the ring!", keys: 800, art: "KitWarrior", look: "legendary" },
+];
+
+export const kitHeroes = (kitId: string) => CHARACTERS.filter((c) => c.kit === kitId);
 
 /**
  * The key packs in the shop's Keys section. Nothing can be bought yet: there is no
@@ -594,8 +680,8 @@ export const SHOP_THEMES: Record<Rarity, ShopTheme> = {
   },
 };
 
-/** The pool of characters eligible to be "featured" (everything except free starters). */
-export const FEATURED_POOL: Character[] = CHARACTERS.filter((c) => !isStarter(c));
+/** The heroes that can be "featured": everything sold on its own. */
+export const FEATURED_POOL: Character[] = CHARACTERS.filter((c) => c.unlock);
 
 /* ============================================================
  * SHIELD LEAGUES — ranked competitive ladder

@@ -5,8 +5,8 @@
  *  - Subscriptions
  *  - Banners
  *  - Keys: KEY_PACKS from gameData.ts
- * Kits, Limiteds, Subscriptions and Banners are empty for now: each shows its
- * EMPTY message. To fill one, take it out of EMPTY and render it next to the others.
+ * Limiteds, Subscriptions and Banners are empty for now: each shows its EMPTY
+ * message. To fill one, take it out of EMPTY and render it next to the others.
  * To add a hero, add it to CHARACTERS in gameData.ts; it shows up here by itself.
  */
 import { useRef, useState } from "react";
@@ -18,6 +18,7 @@ import { StatPill } from "@/components/cyber/UI";
 import { HeroCard, lookVars } from "@/components/shop/HeroCard";
 import { HeroDetail } from "@/components/shop/HeroDetail";
 import { HeroOnStage, RARITY_LOOK, ShopArt, useNearScreen, type ShopArtHandle } from "@/components/shop/ShopArt";
+import { Kits } from "@/components/shop/Kits";
 import { KeyPacks } from "@/components/shop/KeyPacks";
 import { UnlockScene } from "@/components/shop/UnlockScene";
 import { usePlayer } from "@/contexts/GameContext";
@@ -40,7 +41,6 @@ const SECTIONS = [
 type TabId = (typeof HERO_TABS)[number]["id"] | (typeof SECTIONS)[number]["id"];
 
 const EMPTY: Partial<Record<TabId, { title: string; text: string; look: Rarity }>> = {
-  kits: { title: "Kits are on the way", text: "The first hero kits will land right here.", look: "rare" },
   limiteds: { title: "Limiteds are on the way", text: "Special heroes that only visit for a short time will show up here.", look: "legendary" },
   subscriptions: { title: "Subscriptions are on the way", text: "We're still working on these. Check back soon!", look: "epic" },
   banners: { title: "Banners are on the way", text: "Soon you'll find banners to collect here.", look: "mythical" },
@@ -64,7 +64,7 @@ export default function Shop() {
 
   const isOwned = (c: Character) => progress.ownedCharacters.includes(c.id);
   const mine = CHARACTERS.filter(isOwned);
-  const forSale = CHARACTERS.filter((c) => !isOwned(c));
+  const forSale = CHARACTERS.filter((c) => !c.kit && !isOwned(c));
   const isReady = (c: Character) => heroRequirements(progress, c).every((r) => r.met);
   const readyCount = forSale.filter(isReady).length;
 
@@ -184,7 +184,7 @@ export default function Shop() {
             ) : (
               <div className="py-10 text-center text-[#15294d]">
                 <img src={ASSETS.mascotCheer} alt="" className="mx-auto size-32 animate-bob" />
-                <p className="mt-3 font-display text-2xl font-extrabold">You got every hero!</p>
+                <p className="mt-3 font-display text-2xl font-extrabold">You got every hero here!</p>
                 <p className="mt-1 text-[15px] font-bold text-[#5b6b85]">New ones are on the way.</p>
               </div>
             )}
@@ -226,6 +226,7 @@ export default function Shop() {
           </>
         )}
 
+        {tab === "kits" && <Kits />}
         {tab === "keys" && <KeyPacks />}
         {empty && <EmptyShelf {...empty} />}
       </div>
@@ -241,7 +242,17 @@ export default function Shop() {
           onUnlock={() => unlock(open)}
         />
       )}
-      {unlocked && <UnlockScene hero={unlocked} onClose={() => setUnlocked(null)} />}
+      {unlocked && (
+        <UnlockScene
+          imgs={[unlocked.img]}
+          look={unlocked.rarity}
+          title={unlocked.name}
+          subtitle={`${RARITY[unlocked.rarity].label} hero unlocked!`}
+          onClose={() => setUnlocked(null)}
+        >
+          <p className="mx-auto mt-2 max-w-[320px] text-[15px] font-bold leading-snug text-[#5b6b85]">“{unlocked.catchphrase}”</p>
+        </UnlockScene>
+      )}
     </AppLayout>
   );
 }

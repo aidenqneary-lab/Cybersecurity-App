@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BADGES, CHARACTERS, COLLECTIBLES, LEAGUES, WORLDS, type ChoiceQuestion, type SortQuestion } from "./gameData";
+import { BADGES, CHARACTERS, COLLECTIBLES, KITS, LEAGUES, WORLDS, isStarter, kitHeroes, type ChoiceQuestion, type SortQuestion } from "./gameData";
 import {
   FIRST_PASS_KEYS,
   FREEZE_COST,
@@ -34,6 +34,7 @@ import {
   seededRandom,
   settleLeague,
   unlockCharacter,
+  buyKit,
   updateStreak,
   weekKey,
   type AnswerResult,
@@ -498,6 +499,25 @@ describe("character shop", () => {
       expect(heroRequirements(top, c).filter((r) => !r.met), c.id).toEqual([]);
       expect(heroRequirements(top, c).filter((r) => r.kind === "collectible"), c.id).toHaveLength(c.unlock?.collectibles?.length ?? 0);
     }
+  });
+  it("sells a kit's heroes together, and only in the kit", () => {
+    for (const kit of KITS) {
+      const ids = kitHeroes(kit.id).map((c) => c.id);
+      expect(ids).toHaveLength(3);
+      const poor = { ...fresh(), keys: kit.keys - 1 };
+      expect(buyKit(poor, kit.id)).toMatchObject({ ok: false, reason: "You need 1 more Cyber Keys!" });
+      expect(unlockCharacter({ ...fresh(), keys: 5000 }, ids[0])).toMatchObject({ ok: false });
+      const bought = buyKit({ ...fresh(), keys: kit.keys + 5 }, kit.id);
+      expect(bought.ok).toBe(true);
+      expect(bought.progress.keys).toBe(5);
+      expect(bought.progress.ownedCharacters).toEqual(expect.arrayContaining(ids));
+      expect(bought.progress.selectedCharacter).toBe("bolt");
+      expect(buyKit({ ...bought.progress, keys: 5000 }, kit.id)).toMatchObject({ ok: false, reason: "You already have this kit!" });
+    }
+  });
+  it("never gives kit heroes away as starters", () => {
+    expect(CHARACTERS.filter(isStarter).map((c) => c.id)).toEqual(["bolt", "dash", "finn", "packs"]);
+    for (const c of CHARACTERS.filter((c) => c.kit)) expect(KITS.map((k) => k.id)).toContain(c.kit);
   });
   it("has unique hero ids", () => {
     expect(new Set(CHARACTERS.map((c) => c.id)).size).toBe(CHARACTERS.length);

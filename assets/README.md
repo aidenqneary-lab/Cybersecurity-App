@@ -28,9 +28,15 @@ These are the actual, original image binaries used by CyberShield Academy. File 
 | Starlight Sentinel | Angelic | [starlight.png](images/heroes/starlight.png) |
 | Stealth Recon | Epic | [recon.png](images/heroes/recon.png) |
 | Inferno (existing unused artwork) | Not In Selectable Roster | [inferno.png](images/heroes/inferno.png) |
+| Valor the Knight | Epic | [valor.png](images/heroes/valor.png) |
+| Kaito the Samurai | Legendary | [kaito.png](images/heroes/kaito.png) |
+| Aegis the Spearguard | Legendary | [aegis.png](images/heroes/aegis.png) |
+| Comet the Star Scout | Epic | [comet.png](images/heroes/comet.png) |
+| Orbit the Stargazer | Legendary | [orbit.png](images/heroes/orbit.png) |
+| Vortex the Black Hole | Mythical | [vortex.png](images/heroes/vortex.png) |
 
 ## Leagues and supporting images
 
 The `images/leagues` folder contains all ten league emblems. The `images/ui` folder contains the app logo, mascots, backgrounds, collectible images, and badge icons.
 
-Read `manifest.json` for the complete 52-file mapping. The root README explains local development and access from Claude. If a connector cannot display binary images, use an authorized clone or the downloadable artwork archive instead of the original Manus URLs.
+Read `manifest.json` for the complete 58-file mapping. The root README explains local development and access from Claude. If a connector cannot display binary images, use an authorized clone or the downloadable artwork archive instead of the original Manus URLs.

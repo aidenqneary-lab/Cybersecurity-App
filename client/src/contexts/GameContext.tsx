@@ -74,6 +74,7 @@ interface GameState {
   claimMission: (id: string) => boolean;
   rateLesson: (lessonId: string, rating: FeedbackRating) => void;
   unlockCharacter: (id: string) => { ok: boolean; reason?: string };
+  buyKit: (id: string) => { ok: boolean; reason?: string };
   selectCharacter: (id: string) => void;
   buyFreeze: () => { ok: boolean; reason?: string };
   featuredId: string;
@@ -432,6 +433,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     [updateKid],
   );
 
+  const buyKit = useCallback(
+    (id: string) => {
+      const r = updateKid((p) => rules.buyKit(p, id));
+      return r ? { ok: r.ok, reason: r.reason } : { ok: false, reason: "No active profile" };
+    },
+    [updateKid],
+  );
+
   const selectCharacter = useCallback(
     (id: string) => {
       updateKid((p) => ({ progress: p.ownedCharacters.includes(id) ? { ...p, selectedCharacter: id } : p }));
@@ -485,6 +494,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         claimMission,
         rateLesson,
         unlockCharacter,
+        buyKit,
         selectCharacter,
         buyFreeze,
         featuredId,
