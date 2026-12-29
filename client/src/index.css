@@ -614,7 +614,9 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
 .vip-badge::after { z-index: -1; }
 
 /* Day streak: the white daily screen, and the orange one on the day a streak hero is earned. */
-.streak-scene-hero { background: radial-gradient(75% 44% at 50% 30%, #ffe27a, #ffb62e 38%, #f97a00 68%, #c24400 100%) fixed; }
+.freeze-cube { background: linear-gradient(160deg, #5db4ea, #1f78c0); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.45); }
+.freeze-card { background: radial-gradient(70% 60% at 50% 34%, #f1fbff, #bfe6fb 70%, #8fd0f4); border: 2px solid #a9d8f2; }
+.streak-ink { text-shadow: 0 2px 0 rgb(92 21 0 / 0.75), 0 0 14px rgb(92 21 0 / 0.75); }
 .streak-number { -webkit-text-stroke: 14px #b83c00; paint-order: stroke fill; filter: drop-shadow(0 6px 0 rgb(120 34 0 / 0.35)); }
 .streak-goal { background: radial-gradient(70% 60% at 50% 34%, #fff0b8, #ffc861 60%, #ff9b2e); border: 2px solid #ffcf9b; }
 @media (prefers-reduced-motion: no-preference) {
@@ -622,6 +624,18 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
   .streak-number { animation: streak-slam 0.55s var(--ease-out) 0.75s both; }
   /* Today's tick lands as the flame catches fire. */
   .streak-scene .streak-tick { animation: streak-tick 0.45s var(--ease-out) 1.6s both; }
+  /* Out of the ice: the flame pops up, the frozen day lands first, then today. */
+  .streak-thawed .streak-flame { animation: streak-pop 0.6s var(--ease-out) both; }
+  .streak-thawed .streak-rise { animation-delay: 0.45s; }
+  .streak-thawed .streak-frost { animation: streak-tick 0.5s var(--ease-out) 0.95s both; }
+  .streak-tap { animation: streak-tap 1.5s ease-in-out infinite; }
+  .streak-quake { animation: streak-quake 0.6s linear 0.98s; }
+  .freeze-active { animation: freeze-active 1.4s ease-in-out infinite; }
+  .freeze-pop { animation: streak-tick 0.45s var(--ease-out); }
 }
 @keyframes streak-slam { from { opacity: 0; transform: scale(2.2) rotate(-6deg); } 60% { opacity: 1; transform: scale(0.92) rotate(2deg); } }
+@keyframes streak-pop { from { transform: scale(0.3); opacity: 0; } 55% { transform: scale(1.12); opacity: 1; } 78% { transform: scale(0.96); } }
+@keyframes freeze-active { 50% { opacity: 0.55; } }
+@keyframes streak-tap { 50% { transform: scale(1.06); } }
+@keyframes streak-quake { 12% { transform: translate(-11px, 7px); } 25% { transform: translate(9px, -7px); } 38% { transform: translate(-7px, 5px); } 52% { transform: translate(5px, -4px); } 68% { transform: translate(-3px, 2px); } 84% { transform: translate(2px, -1px); } }
 @keyframes streak-tick { from { transform: scale(0); } 60% { transform: scale(1.3); } }

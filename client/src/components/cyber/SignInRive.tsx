@@ -40,12 +40,15 @@ export function useRive(
   onReady: (vm: ViewModelInstance, rive: Rive) => void,
   deps: unknown[],
   layout = new Layout({ fit: Fit.Contain, alignment: Alignment.Center }),
+  /** Full-screen scenes cap this, so phones with very sharp screens keep up. */
+  maxPixelRatio = Infinity,
 ) {
   const vmRef = useRef<ViewModelInstance | null>(null);
   const ready = useRef(onReady);
   ready.current = onReady;
 
   useEffect(() => {
+    const resize = () => rive.resizeDrawingSurfaceToCanvas(Math.min(window.devicePixelRatio, maxPixelRatio));
     const rive = new Rive({
       src,
       canvas: canvas.current!,
@@ -55,7 +58,7 @@ export function useRive(
       autoBind: true,
       layout,
       onLoad: () => {
-        rive.resizeDrawingSurfaceToCanvas();
+        resize();
         const vm = rive.viewModelInstance;
         if (vm) {
           vmRef.current = vm;
@@ -63,7 +66,7 @@ export function useRive(
         }
       },
     });
-    const observer = new ResizeObserver(() => rive.resizeDrawingSurfaceToCanvas());
+    const observer = new ResizeObserver(resize);
     observer.observe(canvas.current!);
     return () => {
       observer.disconnect();

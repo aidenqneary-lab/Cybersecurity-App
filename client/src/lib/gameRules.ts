@@ -129,7 +129,7 @@ export const FIRST_PASS_KEYS = 10;
 export const PERFECT_BONUS_KEYS = 5;
 export const PRACTICE_XP_SHARE = 0.2; // replays earn 20% of the lesson's XP, no keys
 export const REVIEW_XP_PER_FIX = 5;
-export const FREEZE_COST = 20;
+export const FREEZE_COST = 200;
 export const MAX_FREEZES = 2;
 export const ACTIVITY_DAYS_KEPT = 90;
 /** Enough for the longest possible battle (see battle.ts), so it never runs out of questions. */
@@ -484,11 +484,25 @@ function addStreakHeroes(p: KidProgress): KidProgress {
   return earned.length ? { ...p, ownedCharacters: [...p.ownedCharacters, ...earned.map((c) => c.id)] } : p;
 }
 
+/** Whole days missed since the last pass. */
+const missedDays = (s: StreakState, today: string) => (s.lastDate ? Math.max(0, daysBetween(s.lastDate, today) - 1) : 0);
+
 /** The streak to show right now (0 if it has already been broken). */
 export function displayStreak(s: StreakState, today: string) {
-  if (!s.lastDate) return 0;
-  const missed = daysBetween(s.lastDate, today) - 1;
-  return missed <= s.freezes ? s.count : 0;
+  return s.lastDate && missedDays(s, today) <= s.freezes ? s.count : 0;
+}
+
+/**
+ * The freezes on screen. A freeze only leaves `freezes` on the next pass (updateStreak), so
+ * until then the ones covering a missed day are `active`, and `ready` counts the rest.
+ * `slots` is every place to show, in order.
+ */
+export function freezeStatus(s: StreakState, today: string) {
+  const missed = missedDays(s, today);
+  const active = missed <= s.freezes ? missed : 0;
+  const ready = s.freezes - active;
+  const slots = Array.from({ length: Math.max(MAX_FREEZES, s.freezes) }, (_, i) => (i < active ? "active" : i < s.freezes ? "ready" : "empty") as "active" | "ready" | "empty");
+  return { active, ready, slots };
 }
 
 /* ============================================================
@@ -1004,14 +1018,20 @@ export function unlockCharacter(
   };
 }
 
-export function buyFreeze(p: KidProgress): { ok: boolean; reason?: string; progress: KidProgress } {
-  if (p.streak.freezes >= MAX_FREEZES)
+export function buyFreeze(p: KidProgress, today: string): { ok: boolean; reason?: string; progress: KidProgress } {
+  if (freezeStatus(p.streak, today).ready >= MAX_FREEZES)
     return { ok: false, reason: `You can hold up to ${MAX_FREEZES} freezes.`, progress: p };
   if (p.keys < FREEZE_COST)
     return { ok: false, reason: `You need ${FREEZE_COST - p.keys} more Cyber Keys!`, progress: p };
+  // A freeze has to be there before the missed day, so it can't bring back a streak that has ended.
+  const ended = missedDays(p.streak, today) > p.streak.freezes;
   return {
     ok: true,
-    progress: { ...p, keys: p.keys - FREEZE_COST, streak: { ...p.streak, freezes: p.streak.freezes + 1 } },
+    progress: {
+      ...p,
+      keys: p.keys - FREEZE_COST,
+      streak: { ...p.streak, freezes: p.streak.freezes + 1, ...(ended && { count: 0, lastDate: null }) },
+    },
   };
 }
 

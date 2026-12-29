@@ -421,10 +421,10 @@ describe("streaks", () => {
   });
   it("sells freezes for keys, up to the limit", () => {
     let p = { ...newProgress("bolt", TODAY), keys: FREEZE_COST * 5 };
-    for (let i = 0; i < MAX_FREEZES; i++) p = buyFreeze(p).progress;
+    for (let i = 0; i < MAX_FREEZES; i++) p = buyFreeze(p, TODAY).progress;
     expect(p.streak.freezes).toBe(MAX_FREEZES);
-    expect(buyFreeze(p).ok).toBe(false);
-    expect(buyFreeze({ ...newProgress("bolt", TODAY), keys: 0 }).ok).toBe(false);
+    expect(buyFreeze(p, TODAY).ok).toBe(false);
+    expect(buyFreeze({ ...newProgress("bolt", TODAY), keys: FREEZE_COST - 1 }, TODAY).ok).toBe(false);
   });
 });
 

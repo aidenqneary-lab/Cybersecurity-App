@@ -1,21 +1,21 @@
 /**
  * A test page for the day streak, at /#/streaks: play the screen for any day, including
- * day 100 and day 365. It uses a made-up player, so nothing here reaches anyone's progress.
+ * day 100, day 365 and the day after a freeze. It uses a made-up player, so nothing here reaches anyone's progress.
  */
 import { useState } from "react";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton } from "@/components/cyber/UI";
 import { StreakScene } from "@/components/streak/StreakScene";
-import { streakCelebration, streakMessage, streakWeek } from "@/lib/dayStreak";
+import { streakCelebration, streakMessage, streakWeek, thawMessage } from "@/lib/dayStreak";
 import { addDays, dateKey, finishRun, newProgress, type KidProgress } from "@/lib/gameRules";
 
-/** A player who has just passed something on the last day of a `count`-day streak. */
-function playerOn(count: number, today: string): KidProgress {
+/** A player who has just passed something on the last day of a `count`-day streak, after `frozen` missed days. */
+function playerOn(count: number, frozen: number, today: string): KidProgress {
   const p = newProgress("bolt", today);
   const run = (date: string) => ({ date, kind: "lesson" as const, passed: true, xp: 0, seconds: 0 });
-  const past = Array.from({ length: Math.min(count - 1, 6) }, (_, i) => addDays(today, -i - 1));
+  const past = Array.from({ length: Math.min(count - 1, 6) }, (_, i) => addDays(today, -i - 1 - frozen));
   const before = past.reduceRight<KidProgress>((q, date) => finishRun(q, [], run(date)).progress, p);
-  const streak = { ...before.streak, count: count - 1, best: count - 1 };
+  const streak = { ...before.streak, count: count - 1, best: count - 1, freezes: frozen };
   return finishRun({ ...before, streak }, [], run(today)).progress;
 }
 
@@ -23,9 +23,9 @@ export default function StreakTest() {
   const [count, setCount] = useState(7);
   const [shown, setShown] = useState<KidProgress | null>(null);
   const today = dateKey();
-  const play = (n: number) => {
+  const play = (n: number, frozen = 0) => {
     setCount(n);
-    setShown(playerOn(n, today));
+    setShown(playerOn(n, frozen, today));
   };
   const moment = shown && streakCelebration(shown.streak, today);
 
@@ -38,6 +38,18 @@ export default function StreakTest() {
           {[1, 2, 7, 99, 100, 365].map((n) => (
             <button key={n} onClick={() => play(n)} className="min-h-12 rounded-xl border-2 border-[#dce7ea] text-[16px] font-extrabold">
               Day {n}
+            </button>
+          ))}
+        </div>
+        <h2 className="mt-5 text-[15px] font-extrabold">The day after a streak freeze</h2>
+        <div className="mt-1 grid grid-cols-3 gap-2">
+          {[
+            [12, 1],
+            [30, 2],
+            [100, 1],
+          ].map(([n, frozen]) => (
+            <button key={n} onClick={() => play(n, frozen)} className="min-h-12 rounded-xl border-2 border-[#bfe0ef] bg-[#eef8fb] px-1 text-[15px] font-extrabold leading-tight text-[#1f5f86]">
+              Day {n}, {frozen === 1 ? "1 freeze" : `${frozen} freezes`}
             </button>
           ))}
         </div>
@@ -70,7 +82,8 @@ export default function StreakTest() {
         <StreakScene
           moment={moment}
           days={streakWeek(shown, today)}
-          message={streakMessage(shown, today)}
+          message={moment.frozen ? thawMessage(shown, moment.frozen, today) : streakMessage(shown, today)}
+          onRestock={() => setShown(null)}
           onEquip={moment.hero && (() => setShown(null))}
           onClose={() => setShown(null)}
         />

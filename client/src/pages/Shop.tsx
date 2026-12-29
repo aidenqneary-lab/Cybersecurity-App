@@ -1,7 +1,8 @@
 /**
- * The shop. Four sections, and Heroes has tabs of its own:
+ * The shop. Five sections, and Heroes has tabs of its own:
  *  - Heroes: Shop (heroes to unlock, by rarity, then COMING_SOON teasers),
  *    My Heroes, Kits and Limiteds
+ *  - Freezes: streak freezes, for keys
  *  - Subscriptions: V.I.P, for one or a family (vip.ts)
  *  - Banners
  *  - Keys: KEY_PACKS from gameData.ts
@@ -14,13 +15,14 @@
  */
 import { useRef, useState } from "react";
 import { Link, useParams } from "wouter";
-import { Award, Crown, Flag, KeyRound, Shield, Sparkles, Star } from "lucide-react";
+import { Award, Crown, Flag, KeyRound, Shield, Snowflake, Sparkles, Star } from "lucide-react";
 import { toast } from "sonner";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { StatPill } from "@/components/cyber/UI";
 import { HeroCard, lookVars } from "@/components/shop/HeroCard";
 import { HeroDetail } from "@/components/shop/HeroDetail";
 import { HeroOnStage, RARITY_LOOK, ShopArt, useNearScreen, type ShopArtHandle } from "@/components/shop/ShopArt";
+import { Freezes } from "@/components/shop/Freezes";
 import { Kits } from "@/components/shop/Kits";
 import { Limiteds } from "@/components/shop/Limiteds";
 import { KeyPacks } from "@/components/shop/KeyPacks";
@@ -39,6 +41,7 @@ const HERO_TABS = [
 ] as const;
 const SECTIONS = [
   { id: "store", label: "Heroes", icon: Shield },
+  { id: "freezes", label: "Freezes", icon: Snowflake },
   { id: "subscriptions", label: "Subscriptions", icon: Crown },
   { id: "banners", label: "Banners", icon: Flag },
   { id: "keys", label: "Keys", icon: KeyRound },
@@ -148,7 +151,7 @@ export default function Shop() {
                 aria-current={active ? "page" : undefined}
                 onClick={toTop}
                 className={cn(
-                  "flex min-h-13 flex-auto flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[13px] font-extrabold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#17b8c9]",
+                  "flex min-h-13 flex-auto flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[13px] font-extrabold max-[374px]:px-0 max-[374px]:text-[11px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#17b8c9]",
                   active ? "bg-white text-[#15294d] shadow-[0_2px_0_#dce7ea]" : "text-[#5b6b85]",
                 )}
               >
@@ -243,6 +246,7 @@ export default function Shop() {
         {tab === "limiteds" && visiting.length > 0 && (
           <Limiteds heroes={visiting} isOwned={isOwned} equippedId={progress.selectedCharacter} onOpen={(c) => setOpenId(c.id)} />
         )}
+        {tab === "freezes" && <Freezes />}
         {tab === "subscriptions" && <Vip onEquip={equip} />}
         {tab === "keys" && <KeyPacks />}
         {empty && <EmptyShelf {...empty} />}

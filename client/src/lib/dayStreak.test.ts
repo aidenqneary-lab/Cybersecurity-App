@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { dayName, nextStreakHero, streakCelebration, streakMessage, streakWeek } from "./dayStreak";
+import { dayName, nextStreakHero, streakCelebration, streakMessage, streakWeek, thawMessage } from "./dayStreak";
 import { FEATURED_POOL, STREAK_HEROES, WORLDS, inMainShop, isStarter } from "./gameData";
-import { addDays, applyLessonResult, applyReviewResult, newProgress, unlockCharacter, updateStreak, type KidProgress } from "./gameRules";
+import { addDays, applyLessonResult, applyReviewResult, buyFreeze, displayStreak, freezeStatus, newProgress, unlockCharacter, updateStreak, type KidProgress, type StreakState } from "./gameRules";
 import { applyPractice } from "./smartPractice";
 
 const DAY = "2026-11-10"; // a Tuesday
@@ -34,6 +34,59 @@ describe("playing every day", () => {
   it("remembers which days a freeze saved", () => {
     const s = updateStreak({ count: 3, best: 3, lastDate: addDays(DAY, -3), freezes: 2 }, DAY);
     expect(s).toMatchObject({ count: 4, freezes: 0, frozen: [addDays(DAY, -2), addDays(DAY, -1)] });
+  });
+});
+
+describe("streak freezes", () => {
+  const holding = (freezes: number, missed: number) => ({ ...withStreak(9, addDays(DAY, -missed - 1), { freezes }), keys: 1000 });
+
+  const held = (s: StreakState, today: string) => {
+    const { active, ready } = freezeStatus(s, today);
+    return { active, ready };
+  };
+
+  it("has a place for every freeze, with the ones at work first", () => {
+    const slots = (freezes: number, missed: number) => freezeStatus(holding(freezes, missed).streak, DAY).slots;
+    expect(slots(0, 0)).toEqual(["empty", "empty"]);
+    expect(slots(1, 1)).toEqual(["active", "empty"]);
+    expect(slots(3, 1)).toEqual(["active", "ready", "ready"]);
+  });
+
+  it("costs 200 keys", () => {
+    const { ok, progress } = buyFreeze(holding(0, 0), DAY);
+    expect([ok, progress.keys, progress.streak.freezes, progress.streak.count]).toEqual([true, 800, 1, 9]);
+  });
+
+  it("is at work from the missed day until the next pass", () => {
+    expect(held(holding(2, 0).streak, DAY)).toEqual({ active: 0, ready: 2 });
+    expect(held(holding(2, 1).streak, DAY)).toEqual({ active: 1, ready: 1 });
+    expect(held(play(holding(2, 1), DAY).streak, DAY)).toEqual({ active: 0, ready: 1 });
+    // Not enough to cover both days: the streak ended, and the freeze wasn't used.
+    expect(held(holding(1, 2).streak, DAY)).toEqual({ active: 0, ready: 1 });
+  });
+
+  it("can be topped up while one is at work, but never past two ready", () => {
+    const p = buyFreeze(holding(2, 1), DAY).progress;
+    expect(held(p.streak, DAY)).toEqual({ active: 1, ready: 2 });
+    expect(buyFreeze(p, DAY).ok).toBe(false);
+    expect(displayStreak(p.streak, addDays(DAY, 2))).toBe(9);
+  });
+
+  it("can't bring back a streak that has already ended", () => {
+    const p = buyFreeze(holding(0, 1), DAY).progress;
+    expect(displayStreak(p.streak, DAY)).toBe(0);
+    expect(p.streak.best).toBe(9);
+    expect(play(p, DAY).streak).toMatchObject({ count: 1, freezes: 1 });
+  });
+
+  it("shows the ice the day after, and says what is left", () => {
+    const after = (freezes: number, missed: number) => play(holding(freezes, missed), DAY);
+    expect(streakCelebration(after(2, 0).streak, DAY)!.frozen).toBe(0);
+    expect(streakCelebration(after(2, 1).streak, DAY)!.frozen).toBe(1);
+    expect(streakCelebration(after(2, 2).streak, DAY)!.frozen).toBe(2);
+    expect(streakCelebration(play(after(2, 1), addDays(DAY, 1)).streak, addDays(DAY, 1))!.frozen).toBe(0);
+    expect(thawMessage(after(2, 1), 1, DAY)).toBe("A freeze saved your streak *yesterday*. You have *1 left*.");
+    expect(thawMessage(after(2, 2), 2, DAY)).toBe("Freezes saved your streak for *2 days*. You have *none left*.");
   });
 });
 
@@ -86,7 +139,7 @@ describe("streak screens", () => {
   it("celebrates once a day, with the hero only on its own day", () => {
     const p = play(withStreak(99), DAY);
     expect(streakCelebration(withStreak(99).streak, DAY)).toBeNull();
-    expect(streakCelebration(p.streak, DAY)).toEqual({ count: 100, hero: STREAK_HEROES[0], firstTime: true });
+    expect(streakCelebration(p.streak, DAY)).toEqual({ count: 100, hero: STREAK_HEROES[0], firstTime: true, frozen: 0 });
     expect(streakCelebration({ ...p.streak, celebrated: DAY }, DAY)).toBeNull();
     expect(streakCelebration({ ...p.streak, best: 140 }, DAY)?.firstTime).toBe(false);
     expect(streakCelebration(play(withStreak(100), DAY).streak, DAY)?.hero).toBeUndefined();

@@ -45,9 +45,11 @@ Playing every day grows a streak. A day counts once the player passes a lesson, 
 
 - **Streak screen:** shows once a day, when the player leaves the results of the first thing they pass (`StreakMoment.tsx`). The flame catches fire, the number goes up and today gets its tick.
 - **Streak heroes:** Kindle the Flamecape joins at 100 days and Phoenix the Everflame at 365. They have the `streak` rarity, so they are never sold, featured or found in chests. They join by themselves and stay when the streak ends. The days are `unlock.streak` in `CHARACTERS`.
-- **Freezes:** a held freeze covers a missed day by itself, and that day shows a snowflake.
+- **Freezes:** 200 Cyber Keys each (`FREEZE_COST`) in the shop's Freezes section, and a player can hold two. One works by itself on a missed day: Home and My streak show the flame in ice until the next pass, and that day keeps a snowflake. `freezeStatus` tells the ones at work from the ones still ready. A freeze can't bring back a streak that has already ended.
+- **Breaking the ice:** the first pass after a frozen day opens on the frozen flame. A tap cracks it, fire bursts out, and the week shows the day the freeze saved.
+- **Day 100 and 365:** the days count up in a night sky, then explode into the hero's screen. Day 365 opens fire wings too.
 - **My streak** (`/streak`): the flame (grey until something is passed that day), the last 7 days, freezes and both heroes. Open it from Home, Profile or Other.
-- **Test page:** open `/#/streaks` to play the screen for any day, such as 100 or 365. Nothing there is saved to a player, and no page links to it.
+- **Test page:** open `/#/streaks` to play the screen for any day, such as 100, 365 or the day after a freeze. Nothing there is saved to a player, and no page links to it.
 - **Animations:** `assets/animations/daystreak.riv`, listed at the top of [`client/src/components/streak/StreakArt.tsx`](client/src/components/streak/StreakArt.tsx).
 
 ### Treasure chests and XP boosters

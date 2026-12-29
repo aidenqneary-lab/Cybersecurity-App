@@ -3,7 +3,7 @@
  * finishRun in gameRules.ts; this file only reads one.
  */
 import { STREAK_HEROES, type Character } from "./gameData";
-import { addDays, daysBetween, displayStreak, type KidProgress, type StreakState } from "./gameRules";
+import { addDays, daysBetween, displayStreak, freezeStatus, type KidProgress, type StreakState } from "./gameRules";
 
 export interface StreakDay {
   date: string;
@@ -43,12 +43,23 @@ export interface Celebration {
   hero?: Character;
   /** False when the hero was already earned on an earlier streak. */
   firstTime: boolean;
+  /** How many days in a row, right before today, a freeze saved. */
+  frozen: number;
 }
 
 /** The streak screen to show now: once a day, after the first thing passed that day. */
 export function streakCelebration(s: StreakState, today: string): Celebration | null {
   if (!playedToday(s, today) || s.celebrated === today) return null;
-  return { count: s.count, hero: STREAK_HEROES.find((c) => c.unlock!.streak === s.count), firstTime: s.count >= s.best };
+  let frozen = 0;
+  while (s.frozen?.includes(addDays(today, -1 - frozen))) frozen++;
+  return { count: s.count, hero: STREAK_HEROES.find((c) => c.unlock!.streak === s.count), firstTime: s.count >= s.best, frozen };
+}
+
+/** The line under the week on the day the ice breaks. */
+export function thawMessage(p: KidProgress, frozen: number, today: string): string {
+  const { ready } = freezeStatus(p.streak, today);
+  const saved = frozen === 1 ? "A freeze saved your streak *yesterday*." : `Freezes saved your streak for *${frozen} days*.`;
+  return `${saved} You have ${ready ? `*${ready} left*` : "*none left*"}.`;
 }
 
 /** One honest line under the week. `*stars*` mark the words to colour. */

@@ -11,7 +11,7 @@ import { useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { ASSETS, CHARACTERS, COLLECTIBLES, SHOP_THEMES, RARITY } from "@/lib/gameData";
 import { nextOpenLesson } from "@/lib/classroom";
-import { MISSIONS, heroRequirements, lessonPath, missionStatus, tipForDay } from "@/lib/gameRules";
+import { MISSIONS, freezeStatus, heroRequirements, lessonPath, missionStatus, tipForDay } from "@/lib/gameRules";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { FreezeRow } from "@/components/streak/FreezeRow";
 import { ChunkyButton, StatPill } from "@/components/cyber/UI";
@@ -20,7 +20,7 @@ import { VipBadge } from "@/components/vip/VipBadge";
 import { canPractise } from "@/lib/smartPractice";
 import { TeacherTasks } from "@/components/cyber/TeacherTasks";
 import { usePlayer } from "@/contexts/GameContext";
-import { ChevronRight, Crosshair, Flame, Gift, Lightbulb, Play, RotateCcw, ShoppingBag, Star, Target } from "lucide-react";
+import { ChevronRight, Crosshair, Flame, Gift, Lightbulb, Play, RotateCcw, ShoppingBag, Snowflake, Star, Target } from "lucide-react";
 
 export default function Home() {
   const {
@@ -38,6 +38,7 @@ export default function Home() {
     vip,
     claimMission,
   } = usePlayer();
+  const frozen = freezeStatus(progress.streak, today).active > 0;
   const selectedCharacter = progress.selectedCharacter;
   const [, navigate] = useLocation();
 
@@ -282,7 +283,11 @@ export default function Home() {
           <Link href="/streak" className="flex items-center gap-2 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]/50">
             <img src={ASSETS.mascotCheer} alt="" className="w-14 h-14 shrink-0 animate-bob" />
             <p className="flex-1 text-sm font-bold text-[#15294d] leading-snug">
-              {streak > 0 ? (
+              {frozen ? (
+                <>
+                  Your <span className="font-extrabold text-[#1f78c0]">{streak}-day streak</span> is frozen! Pass a lesson to break the ice.
+                </>
+              ) : streak > 0 ? (
                 <>
                   You're on a <span className="text-[#ff7a59] font-extrabold">{streak}-day streak</span>. Keep it going,
                   superstar!
@@ -291,9 +296,9 @@ export default function Home() {
                 <>Pass a lesson today to start a new streak!</>
               )}
             </p>
-            <div className="shrink-0 flex flex-col items-center rounded-2xl bg-[#fff4ee] border-2 border-[#ffd9c7] px-3 py-1.5">
-              <span className="flex items-center gap-1 text-[#ff7a59] font-display font-extrabold leading-none">
-                <Flame size={16} className="fill-[#ff7a59]" /> {streak}
+            <div className={`shrink-0 flex flex-col items-center rounded-2xl border-2 px-3 py-1.5 ${frozen ? "bg-[#e3f3fc] border-[#bfe0ef]" : "bg-[#fff4ee] border-[#ffd9c7]"}`}>
+              <span className={`flex items-center gap-1 font-display font-extrabold leading-none ${frozen ? "text-[#1f78c0]" : "text-[#ff7a59]"}`}>
+                {frozen ? <Snowflake size={16} strokeWidth={3} /> : <Flame size={16} className="fill-[#ff7a59]" />} {streak}
               </span>
               <span className="text-[12px] font-extrabold text-[#5b6b85] mt-0.5">Day Streak</span>
             </div>

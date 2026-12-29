@@ -6,18 +6,22 @@ import { toast } from "sonner";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton } from "@/components/cyber/UI";
 import { FreezeRow } from "@/components/streak/FreezeRow";
-import { StreakFlame, StreakHero } from "@/components/streak/StreakArt";
+import { StreakFlame, StreakHero, StreakIce } from "@/components/streak/StreakArt";
 import { StreakLine, StreakWeek } from "@/components/streak/StreakWeek";
 import { usePlayer } from "@/contexts/GameContext";
 import { nextStreakHero, playedToday, streakMessage, streakWeek } from "@/lib/dayStreak";
 import { STREAK_HEROES, type Character } from "@/lib/gameData";
+import { freezeStatus } from "@/lib/gameRules";
 
 export default function Streak() {
   const { progress, streak, today, selectCharacter } = usePlayer();
   const played = playedToday(progress.streak, today);
   const next = nextStreakHero(progress, today);
+  const frozen = freezeStatus(progress.streak, today).active;
   const message = played
     ? streakMessage(progress, today)
+    : frozen
+      ? `A freeze saved your streak ${frozen === 1 ? "*yesterday*" : `for *${frozen} days*`}. Pass a lesson to break the ice!`
     : streak
       ? "Pass a lesson *today* to keep your fire burning!"
       : "Pass a lesson *today* to light your flame!";
@@ -26,8 +30,12 @@ export default function Streak() {
     <AppLayout bg="#ffffff">
       <div className="px-5 pb-6 pt-6 text-center text-[#15294d]">
         <h1 className="font-display text-2xl font-extrabold">My streak</h1>
-        <StreakFlame count={streak} lit={played} className="mx-auto mt-1 w-[min(100%,300px)]" />
-        <p className={`font-display text-[28px] font-extrabold leading-none ${played ? "text-[#e86a00]" : "text-[#5b6b85]"}`}>day streak</p>
+        {frozen ? (
+          <StreakIce count={streak} label={`${streak}-day streak, frozen`} className="mx-auto mt-1 w-[min(100%,300px)]" />
+        ) : (
+          <StreakFlame count={streak} lit={played} className="mx-auto mt-1 w-[min(100%,300px)]" />
+        )}
+        <p className={`font-display text-[28px] font-extrabold leading-none ${played ? "text-[#e86a00]" : frozen ? "text-[#1f78c0]" : "text-[#5b6b85]"}`}>{frozen ? "day streak, frozen" : "day streak"}</p>
 
         <section aria-label="This week" className="mt-5 rounded-3xl border-2 border-[#e4eef0] px-4 pb-4 pt-3">
           <StreakWeek days={streakWeek(progress, today)} />

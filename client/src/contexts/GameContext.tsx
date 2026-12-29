@@ -493,7 +493,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   );
 
   const buyFreeze = useCallback(() => {
-    const r = updateKid((p) => rules.buyFreeze(p));
+    const r = updateKid((p, day) => rules.buyFreeze(p, day));
     return r ? { ok: r.ok, reason: r.reason } : { ok: false, reason: "No active profile" };
   }, [updateKid]);
 
