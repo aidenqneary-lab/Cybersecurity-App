@@ -33,6 +33,7 @@ import {
   type Visual,
   type World,
 } from "./gameData";
+import type { Banner } from "./banners";
 import { BOOST_TIMES, type OpenedChest } from "./chests";
 
 /* ============================================================
@@ -109,6 +110,16 @@ export interface KidProgress {
   boosts?: number;
   /** When the running XP booster ends (ms since 1970). */
   boostUntil?: number;
+  /** Set on joining the Streak Society (see streakSociety.ts). */
+  streakSociety?: {
+    joined: string;
+    /** Gifts opened so far, by perk id. */
+    opened: string[];
+    /** The last day the campfire gave its keys. */
+    warmedOn?: string;
+  };
+  /** The banner on show in the leagues (see banners.ts). */
+  banner?: string;
   /** How the kid rated each lesson when testing ("fun", "ok", "confusing"). */
   feedback?: LessonFeedback[];
 }
@@ -1023,16 +1034,13 @@ export function buyFreeze(p: KidProgress, today: string): { ok: boolean; reason?
     return { ok: false, reason: `You can hold up to ${MAX_FREEZES} freezes.`, progress: p };
   if (p.keys < FREEZE_COST)
     return { ok: false, reason: `You need ${FREEZE_COST - p.keys} more Cyber Keys!`, progress: p };
-  // A freeze has to be there before the missed day, so it can't bring back a streak that has ended.
-  const ended = missedDays(p.streak, today) > p.streak.freezes;
-  return {
-    ok: true,
-    progress: {
-      ...p,
-      keys: p.keys - FREEZE_COST,
-      streak: { ...p.streak, freezes: p.streak.freezes + 1, ...(ended && { count: 0, lastDate: null }) },
-    },
-  };
+  return { ok: true, progress: { ...p, keys: p.keys - FREEZE_COST, streak: addFreeze(p.streak, today) } };
+}
+
+/** One more freeze. It has to be there before the missed day, so it can't bring back a streak that has ended. */
+export function addFreeze(s: StreakState, today: string): StreakState {
+  const ended = missedDays(s, today) > s.freezes;
+  return { ...s, freezes: s.freezes + 1, ...(ended && { count: 0, lastDate: null }) };
 }
 
 /* ============================================================
@@ -1047,7 +1055,12 @@ export interface LeagueRanker {
   isMe?: boolean;
   isBot?: boolean;
   isFamily?: boolean;
+  /** What the player shows off: their banner (banners.ts) and the society's ring of fire. */
+  banner?: Banner;
+  fireRing?: boolean;
 }
+
+type LeaguePlayer = Pick<LeagueRanker, "name" | "avatar" | "xp" | "banner" | "fireRing">;
 
 function hashString(s: string) {
   let h = 2166136261;
@@ -1074,8 +1087,8 @@ export function buildLeagueBoard(opts: {
   leagueIndex: number;
   weekKey: string;
   fraction: number; // how far through the week; bots earn their XP gradually
-  me: { name: string; avatar: string; xp: number };
-  family?: { name: string; avatar: string; xp: number }[];
+  me: LeaguePlayer;
+  family?: LeaguePlayer[];
 }): LeagueRanker[] {
   const family = (opts.family ?? []).slice(0, LEAGUE_SIZE - 6);
   const botCount = LEAGUE_SIZE - 1 - family.length;

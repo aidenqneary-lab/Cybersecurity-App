@@ -1,5 +1,5 @@
 /**
- * Live stats (V.I.P). Everything here is read straight from the player's progress, so
+ * V.I.P Stats Review. Everything here is read straight from the player's progress, so
  * it changes the moment a lesson, review or practice ends. The numbers come from
  * liveStats.ts and smartPractice.ts.
  */
@@ -27,7 +27,7 @@ export default function Stats() {
   const [days, setDays] = useState<Range>(7);
   const [allTopics, setAllTopics] = useState(false);
 
-  if (!vip) return <VipGate title="Live stats" text="Watch your score as you answer, and see which topics are your strongest." />;
+  if (!vip) return <VipGate title="V.I.P Stats Review" text="Watch your score as you answer, and see which topics are your strongest." />;
 
   const topics = topicStrength(progress);
   if (!topics.length)
@@ -168,7 +168,7 @@ export default function Stats() {
 
 const Title = () => (
   <h1 className="flex items-center gap-2 font-display text-2xl font-extrabold">
-    Live stats <VipBadge />
+    Stats Review <VipBadge />
   </h1>
 );
 

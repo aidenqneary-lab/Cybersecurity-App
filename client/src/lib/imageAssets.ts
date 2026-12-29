@@ -38,6 +38,8 @@ export const IMAGE_ASSETS = {
   charAce: new URL("../../../assets/web/heroes/ace.webp", import.meta.url).href,
   charKindle: new URL("../../../assets/web/heroes/kindle.webp", import.meta.url).href,
   charPhoenix: new URL("../../../assets/web/heroes/phoenix.webp", import.meta.url).href,
+  bannerEmber: new URL("../../../assets/web/banners/ember.webp", import.meta.url).href,
+  bannerInferno: new URL("../../../assets/web/banners/inferno.webp", import.meta.url).href,
   charBeta: new URL("../../../assets/web/heroes/beta.webp", import.meta.url).href,
   charPixelPal: new URL("../../../assets/web/heroes/pixelpal.webp", import.meta.url).href,
   charPrism: new URL("../../../assets/web/heroes/prism.webp", import.meta.url).href,

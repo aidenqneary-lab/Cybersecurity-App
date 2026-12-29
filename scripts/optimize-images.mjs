@@ -14,6 +14,7 @@ const outRoot = path.join(root, "assets/web");
 
 // Longest edge in pixels, roughly 3x the largest on-screen size so art stays crisp on phones.
 const MAX_EDGE = {
+  banners: 1280,
   heroes: 384,
   leagues: 336,
   ui: 480,

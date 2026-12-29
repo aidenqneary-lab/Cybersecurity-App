@@ -39,14 +39,14 @@ const PERKS: { title: string; text: string; icon: ReactNode; bg: string; to?: st
     to: "/practice",
   },
   {
-    title: "Live stats",
+    title: "V.I.P Stats Review",
     text: "Watch your score as you answer, and see which topics are your strongest.",
     icon: <BarChart3 size={24} strokeWidth={2.6} className="text-[#0e8a98]" />,
     bg: "#dff6f9",
     to: "/stats",
   },
   {
-    title: "Shadow Shields Society",
+    title: "Shadow Shield Society",
     text: "A secret club for V.I.P agents. More about it soon!",
     icon: <VenetianMask size={24} strokeWidth={2.6} className="text-white" />,
     bg: "#0b1022",

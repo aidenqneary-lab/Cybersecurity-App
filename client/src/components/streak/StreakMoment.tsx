@@ -2,11 +2,11 @@
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { usePlayer } from "@/contexts/GameContext";
-import { streakCelebration, streakMessage, streakWeek, thawMessage } from "@/lib/dayStreak";
+import { newPerk, streakCelebration, streakMessage, streakWeek, thawMessage } from "@/lib/dayStreak";
 import { StreakScene } from "./StreakScene";
 
 /** Not over a quiz or its results, nor on the grown-up pages. */
-const SHOW_ON = /^\/(home|learn|lesson|shop|other|missions|badges|profile|leaderboard|stats|society|streak)(\/|$)/;
+const SHOW_ON = /^\/(home|learn|lesson|shop|missions|badges|profile|leaderboard|stats|societies|society|streak)(\/|$)/;
 
 export function StreakMoment() {
   const [location, navigate] = useLocation();
@@ -24,6 +24,13 @@ export function StreakMoment() {
         seeStreak();
         navigate("/shop/freezes");
       }}
+      onSociety={
+        newPerk(progress) &&
+        (() => {
+          seeStreak();
+          navigate("/societies/streak");
+        })
+      }
       onEquip={
         hero && progress.selectedCharacter !== hero.id
           ? () => {

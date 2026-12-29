@@ -1,10 +1,11 @@
 /** The day streak: the flame, the last 7 days, freezes, and the heroes a long streak earns. */
 import { useState } from "react";
 import { Link } from "wouter";
-import { Check, Lock } from "lucide-react";
+import { Check, ChevronRight, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton } from "@/components/cyber/UI";
+import { Campfire } from "@/components/society/Campfire";
 import { FreezeRow } from "@/components/streak/FreezeRow";
 import { StreakFlame, StreakHero, StreakIce } from "@/components/streak/StreakArt";
 import { StreakLine, StreakWeek } from "@/components/streak/StreakWeek";
@@ -12,6 +13,7 @@ import { usePlayer } from "@/contexts/GameContext";
 import { nextStreakHero, playedToday, streakMessage, streakWeek } from "@/lib/dayStreak";
 import { STREAK_HEROES, type Character } from "@/lib/gameData";
 import { freezeStatus } from "@/lib/gameRules";
+import { JOIN_STREAK, doorsOpen, isMember } from "@/lib/streakSociety";
 
 export default function Streak() {
   const { progress, streak, today, selectCharacter } = usePlayer();
@@ -54,6 +56,20 @@ export default function Streak() {
             Your best streak: <strong className="font-extrabold text-[#15294d]">{progress.streak.best} {progress.streak.best === 1 ? "day" : "days"}</strong>
           </p>
         )}
+
+        <Link
+          href="/societies/streak"
+          className="society-night mt-6 flex items-center gap-3 rounded-3xl px-4 py-3.5 text-left text-white outline-none focus-visible:ring-4 focus-visible:ring-[#ff8a00]"
+        >
+          <Campfire lit={isMember(progress) ? streak >= JOIN_STREAK : doorsOpen(progress)} className="w-16 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-[19px] font-extrabold leading-tight">Streak Society</span>
+            <span className="block text-[14px] font-bold leading-snug text-[#ffdcc2]">
+              {isMember(progress) ? "Banners, gifts and your campfire" : doorsOpen(progress) ? "The doors are open for you!" : `Opens at a ${JOIN_STREAK}-day streak`}
+            </span>
+          </span>
+          <ChevronRight size={22} strokeWidth={3} className="shrink-0" />
+        </Link>
 
         <h2 className="mt-8 font-display text-xl font-extrabold">Streak heroes</h2>
         <p className="text-[15px] font-bold text-[#5b6b85]">Keys can't buy them. Only a long streak can!</p>

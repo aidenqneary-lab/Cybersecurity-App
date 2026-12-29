@@ -181,7 +181,7 @@ function Results({ result, onAgain }: { result: PracticeOutcome; onAgain: () => 
       </div>
       <div className="mt-5 grid shrink-0 grid-cols-2 gap-3">
         <ChunkyButton color="white" className="px-2 py-4" onClick={() => navigate("/stats")}>
-          My live stats
+          My stats
         </ChunkyButton>
         <ChunkyButton color="sun" className="px-2 py-4" onClick={onAgain}>
           Go again

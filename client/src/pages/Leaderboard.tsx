@@ -6,6 +6,7 @@
  *   league's logo, name, tagline and a 7-day reset countdown.
  * - Each league has its own cyber-themed ANIMATED BACKDROP (LeagueBackground).
  *   The leaderboard rows keep the STANDARD app design on a light card panel.
+ *   A player from the Streak Society can put a banner behind their row (LeagueRow, banners.ts).
  * - PROMOTION ZONE (green, top 5) and DEMOTION ZONE (red, bottom 5) are marked
  *   with labelled dividers. The middle is the safe zone.
  * - Weekly reset: top players promote up a league, bottom players demote down,
@@ -19,23 +20,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { LeagueBackground } from "@/components/cyber/LeagueBackground";
+import { LeagueRow } from "@/components/cyber/LeagueRow";
+import { wornBanner } from "@/lib/banners";
+import { hasFireRing } from "@/lib/streakSociety";
 import { CHARACTERS, LEAGUES, PROMOTE_COUNT, DEMOTE_COUNT } from "@/lib/gameData";
 import { buildLeagueBoard, msUntilWeeklyReset, weekFraction, weekKey, weeklyXp } from "@/lib/gameRules";
 import { usePlayer } from "@/contexts/GameContext";
-import { ChevronLeft, ChevronRight, Star, ChevronUp, ChevronDown, Clock, Bot, Home } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Clock, Bot } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-/** Round avatar showing a character-shop shield image. */
-function CharAvatar({ src, ring }: { src: string; ring?: string }) {
-  return (
-    <span
-      className="shrink-0 w-9 h-9 rounded-full bg-white/85 border-2 flex items-center justify-center overflow-hidden"
-      style={{ borderColor: ring ?? "#cfdae2" }}
-    >
-      <img src={src} alt="" className="w-[120%] h-[120%] object-contain" />
-    </span>
-  );
-}
 
 function fmtCountdown(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -74,19 +66,23 @@ export default function Leaderboard() {
       name: k.username,
       avatar: (CHARACTERS.find((c) => c.id === k.progress.selectedCharacter) ?? CHARACTERS[0]).img,
       xp: weeklyXp(k.progress, wk),
+      banner: wornBanner(k.progress),
+      fireRing: hasFireRing(k.progress),
     }));
 
-  const familyKey = familyRows.map((f) => `${f.name}:${f.xp}`).join("|");
+  const familyKey = familyRows.map((f) => `${f.name}:${f.xp}:${f.banner?.id}:${f.fireRing}`).join("|");
+  const myBanner = wornBanner(progress);
+  const myFireRing = hasFireRing(progress);
   const board = useMemo(
     () =>
       buildLeagueBoard({
         leagueIndex: viewIndex,
         weekKey: wk,
         fraction: weekFraction(now),
-        me: { name, avatar: characterImg, xp: myWeekXp },
+        me: { name, avatar: characterImg, xp: myWeekXp, banner: myBanner, fireRing: myFireRing },
         family: familyRows,
       }),
-    [viewIndex, wk, now, name, characterImg, myWeekXp, familyKey],
+    [viewIndex, wk, now, name, characterImg, myWeekXp, myBanner, myFireRing, familyKey],
   );
 
   const total = board.length;
@@ -220,53 +216,7 @@ export default function Leaderboard() {
                       text={`Demotion Zone · Bottom ${DEMOTE_COUNT} drop`}
                     />
                   )}
-                  <div
-                    className={cn(
-                      "card-chunky px-3 py-2.5 flex items-center gap-3 animate-row-in relative overflow-hidden",
-                      e.isMe && "ring-4 ring-[#9bd42b] border-[#9bd42b]",
-                    )}
-                    style={{ animationDelay: `${i * 45}ms` }}
-                  >
-                    {/* zone accent stripe */}
-                    {(inPromote || inDemote) && (
-                      <span
-                        className="absolute left-0 top-0 bottom-0 w-1.5"
-                        style={{ background: inPromote ? "#3fbf5f" : "#ef5350" }}
-                      />
-                    )}
-                    <span
-                      className={cn(
-                        "w-7 flex items-center justify-center font-display font-extrabold text-lg",
-                        inPromote ? "text-[#2e9e4c]" : inDemote ? "text-[#d2403d]" : "text-[#5b6b85]",
-                      )}
-                    >
-                      {e.rank}
-                    </span>
-                    <CharAvatar src={e.avatar} ring={e.isMe ? "#9bd42b" : undefined} />
-                    <span className="flex-1 min-w-0 flex items-center gap-1.5">
-                      <span className="min-w-0 truncate font-extrabold text-[#15294d]">{e.name}</span>
-                      {e.isMe && <span className="shrink-0 text-[12px] font-extrabold text-[#5f8a14]">(You)</span>}
-                      {e.isBot && (
-                        <span
-                          role="img"
-                          aria-label="Practice bot"
-                          title="Practice bot"
-                          className="shrink-0 inline-grid place-items-center w-6 h-6 text-[#5b6b85] bg-[#eef3f5] rounded-full"
-                        >
-                          <Bot size={14} />
-                        </span>
-                      )}
-                      {e.isFamily && (
-                        <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-extrabold text-[#0e6b78] bg-[#dff6f9] rounded-full px-1.5 py-0.5">
-                          <Home size={11} /> Family
-                        </span>
-                      )}
-                    </span>
-                    <span className="flex items-center gap-1 font-display font-extrabold text-[#17b8c9] tabular-nums">
-                      <Star size={14} className="fill-[#ffc93c] text-[#ffc93c]" />
-                      {e.xp}
-                    </span>
-                  </div>
+                  <LeagueRow player={e} zone={inPromote ? "promote" : inDemote ? "demote" : undefined} delay={i * 45} />
                 </div>
               );
             })}

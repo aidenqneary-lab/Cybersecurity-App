@@ -17,7 +17,7 @@ A React + TypeScript cybersecurity learning app for children aged 7–13. It inc
 
 ### The hero shop
 
-`/shop` has four sections: Heroes (Shop, My Heroes, Kits and Limiteds), Subscriptions, Banners and Keys. Banners is empty for now and shows an "on the way" message, set in `EMPTY` in [`client/src/pages/Shop.tsx`](client/src/pages/Shop.tsx). Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
+`/shop` has four sections: Heroes (Shop, My Heroes, Kits and Limiteds), Subscriptions, Banners and Keys. Banners shows the banners from [`client/src/lib/banners.ts`](client/src/lib/banners.ts), which are earned in the Streak Society and not sold. Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
 
 - **Add a hero:** add an entry with a rarity and an `unlock`, which can mix Cyber Keys, a level, badges, a best streak and collectibles. No `unlock` means it's a free starter. Keys are spent; everything else only has to be reached.
 - **Tease a hero:** add a line to `COMING_SOON` in the same file, and delete it when the hero arrives.
@@ -35,8 +35,8 @@ V.I.P is a subscription: **Just me** is $5 a month for one agent, and **Family**
 - **Ace the V.I.P:** a hero only V.I.P agents can use. The player goes back to Bolt when V.I.P ends.
 - **XP boost:** +2 XP for every right answer in lessons, boss battles, Review and Smart Practice. XP boosters don't double it, and test-outs don't give it.
 - **Smart Practice** (`/practice`): 10 questions picked for the player: up to 4 they missed, 4 from their weakest topics and 2 to keep old topics fresh. Missed ones come back once at the end. The first practice of the day gives +20 XP. The picking rules are in [`client/src/lib/smartPractice.ts`](client/src/lib/smartPractice.ts).
-- **Live stats** (`/stats`): a score that moves during each quiz, plus today, trends over 7, 30 or 90 days, topics and trickiest questions, from [`client/src/lib/liveStats.ts`](client/src/lib/liveStats.ts).
-- **Shadow Shields Society** (`/society`): a teaser only, until its details are decided.
+- **V.I.P Stats Review** (`/stats`): a score that moves during each quiz, plus today, trends over 7, 30 or 90 days, topics and trickiest questions, from [`client/src/lib/liveStats.ts`](client/src/lib/liveStats.ts).
+- **Shadow Shield Society** (`/society`): a teaser only, until its details are decided.
 - **No ads:** nobody sees ads today, V.I.P or not.
 
 ### Day streak
@@ -48,9 +48,24 @@ Playing every day grows a streak. A day counts once the player passes a lesson, 
 - **Freezes:** 200 Cyber Keys each (`FREEZE_COST`) in the shop's Freezes section, and a player can hold two. One works by itself on a missed day: Home and My streak show the flame in ice until the next pass, and that day keeps a snowflake. `freezeStatus` tells the ones at work from the ones still ready. A freeze can't bring back a streak that has already ended.
 - **Breaking the ice:** the first pass after a frozen day opens on the frozen flame. A tap cracks it, fire bursts out, and the week shows the day the freeze saved.
 - **Day 100 and 365:** the days count up in a night sky, then explode into the hero's screen. Day 365 opens fire wings too.
-- **My streak** (`/streak`): the flame (grey until something is passed that day), the last 7 days, freezes and both heroes. Open it from Home, Profile or Other.
-- **Test page:** open `/#/streaks` to play the screen for any day, such as 100, 365 or the day after a freeze. Nothing there is saved to a player, and no page links to it.
+- **My streak** (`/streak`): the flame (grey until something is passed that day), the last 7 days, freezes and both heroes. Open it from Home, Profile or the Other list.
+- **Test page:** open `/#/streaks` to play the screen for any day, such as 100, 365 or the day after a freeze, or to walk into the Streak Society on any of 8 days. Nothing there is saved to a player, and no page links to it.
 - **Animations:** `assets/animations/daystreak.riv`, listed at the top of [`client/src/components/streak/StreakArt.tsx`](client/src/components/streak/StreakArt.tsx).
+
+### The Other list
+
+The Other tab has no page. It opens a list of every page without a tab of its own ([`OtherMenu.tsx`](client/src/components/cyber/OtherMenu.tsx)): Societies, Missions, My Streak, Shield Leagues, V.I.P Stats Review, Smart Practice and, once a question has been missed, Review. To add a page, add a row to `useOtherRows`. A red number shows how many rewards wait there.
+
+### Societies
+
+`/societies` lists three clubs. Only the Streak Society is open; the Shadow Shield Society and the High Rankers Society say "Opening soon".
+
+**Streak Society** (`/societies/streak`). The rules and numbers are in [`client/src/lib/streakSociety.ts`](client/src/lib/streakSociety.ts), covered by `streakSociety.test.ts`.
+
+- **Getting in:** the doors open at a 10-day streak, with a flame on the arch for each day. Members stay in, and keep what they earned, when a streak ends.
+- **Path:** Ember Banner (10 days), a free streak freeze (25), the Ring of Fire around the hero (50), 2 XP boosters (75), Kindle (100), 300 keys (150), 400 keys and 2 XP boosters (200), Inferno Banner (275) and Phoenix (365). Change it in `PERKS`. Gifts wait until they are opened.
+- **Campfire:** 5 keys a day, after playing, while the current streak is 10 days or more.
+- **Banners:** shown behind the player's row in the Shield Leagues ([`LeagueRow.tsx`](client/src/components/cyber/LeagueRow.tsx)). Players change them in the society or in Shop → Banners.
 
 ### Treasure chests and XP boosters
 
@@ -70,7 +85,7 @@ Use Node.js 22.13+ and pnpm 10. Install dependencies with `pnpm install --frozen
 
 ## Artwork is included in this repository
 
-The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **69 images**: **43 hero artworks**, **10 league emblems**, and **16 supporting UI images**, including mascots, backgrounds, the logo, collectibles, the XP booster, and badge icons. The hero collection includes the 42 selectable characters plus the existing, currently unused Inferno artwork.
+The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **71 images**: **43 hero artworks**, **10 league emblems**, **2 banners**, and **16 supporting UI images**, including mascots, backgrounds, the logo, collectibles, the XP booster, and badge icons. The hero collection includes the 42 selectable characters plus the existing, currently unused Inferno artwork.
 
 [`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. Most images preserve the original file bytes. The exceptions are the heroes added for the shop (Trek, Trace, Combo, Vector, Halo, the six kit heroes, the three limited heroes, Ace and the two streak heroes), whose backgrounds were cut out here, and Blaze, Starlight and Sage, whose cutouts were cleaned up.
 

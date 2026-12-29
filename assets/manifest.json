@@ -1,6 +1,6 @@
 {
   "description": "PNG/WebP artwork used by the app. Entries marked \"edited\" had leftover background removed after export; the rest are the exact originals.",
-  "assetCount": 69,
+  "assetCount": 71,
   "assets": [
     {
       "key": "bgCyber",
@@ -627,6 +627,22 @@
       "rarity": "streak",
       "bytes": 1300503,
       "sha256": "1a13bdca5a06c06c7a532e46d40d211bf9ab58b4b0c8ee147c07302b9197b84b"
+    },
+    {
+      "key": "bannerEmber",
+      "path": "assets/images/banners/ember.png",
+      "originalSource": "Supplied artwork; the sample name, hero and score were painted out on 2026-12-29",
+      "name": "Ember Banner",
+      "bytes": 236382,
+      "sha256": "ddc24e81605a7b98a38fc231ba24ff870653d0f88bacc4d4a52a4de93fa6cd19"
+    },
+    {
+      "key": "bannerInferno",
+      "path": "assets/images/banners/inferno.png",
+      "originalSource": "Supplied artwork; the sample name, hero and score were painted out on 2026-12-29",
+      "name": "Inferno Banner",
+      "bytes": 323429,
+      "sha256": "24bbd73053d58e89735ac5969035cc79743037cc38f9b0ab45cc1f66eb4fca98"
     }
   ]
 }

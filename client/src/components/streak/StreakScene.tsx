@@ -10,6 +10,7 @@ import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChunkyButton } from "@/components/cyber/UI";
 import type { Celebration, StreakDay } from "@/lib/dayStreak";
+import { JOIN_STREAK } from "@/lib/streakSociety";
 import { cn } from "@/lib/utils";
 import { BigDayBackdrop, StreakFlame, StreakHero, ThawBackdrop } from "./StreakArt";
 import { StreakLine, StreakWeek } from "./StreakWeek";
@@ -22,6 +23,7 @@ export function StreakScene({
   message,
   onEquip,
   onRestock,
+  onSociety,
   onClose,
 }: {
   moment: Celebration;
@@ -31,6 +33,8 @@ export function StreakScene({
   onEquip?: () => void;
   /** Go and get another freeze. */
   onRestock: () => void;
+  /** Set on a day that earns something in the Streak Society: go and see it. */
+  onSociety?: () => void;
   onClose: () => void;
 }) {
   const [step, setStep] = useState<"ice" | "build" | "show">(frozen ? "ice" : hero ? "build" : "show");
@@ -99,7 +103,12 @@ export function StreakScene({
                       <StreakLine text={message} className="mt-4 border-t-2 border-[#e4eef0] pt-3.5" />
                     </div>
                   </div>
-                  <ChunkyButton color="lime" className="mt-6 w-full text-[17px]" onClick={onClose}>
+                  {onSociety && (
+                    <ChunkyButton color="sun" className="mt-6 w-full text-[17px]" onClick={onSociety}>
+                      {count === JOIN_STREAK ? "Enter the Streak Society" : "Go to the Streak Society"}
+                    </ChunkyButton>
+                  )}
+                  <ChunkyButton color="lime" className={cn("w-full text-[17px]", onSociety ? "mt-4" : "mt-6")} onClick={onClose}>
                     Keep it going!
                   </ChunkyButton>
                   {frozen > 0 && (

@@ -3,6 +3,8 @@ import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton } from "@/components/cyber/UI";
 import { VipBadge } from "@/components/vip/VipBadge";
 import { MyClass } from "@/components/cyber/MyClass";
+import { HeroPhoto } from "@/components/society/FireRing";
+import { hasFireRing } from "@/lib/streakSociety";
 import { usePlayer } from "@/contexts/GameContext";
 import { ASSETS, BADGES, COLLECTIBLES } from "@/lib/gameData";
 import { Flame, Star, Trophy, Lock, LogOut, BookOpenCheck, Pencil } from "lucide-react";
@@ -12,6 +14,7 @@ export default function Profile() {
   const { name, xp, keys, streak, level, levelInto, levelNeed, progress, vip, signOutKid, characterImg } = usePlayer();
   const earnedBadges = BADGES.filter((b) => progress.badges.includes(b.id));
   const owned = COLLECTIBLES.filter((c) => progress.collectibles.includes(c.id));
+  const fireRing = hasFireRing(progress);
   const passedCount = Object.values(progress.lessons).filter((l) => l.passed).length;
 
   return (
@@ -40,9 +43,15 @@ export default function Profile() {
           <button
             onClick={() => navigate("/shop/mine")}
             aria-label="Change character"
-            className="relative w-24 h-24 rounded-full bg-white border-4 border-white shadow-[0_6px_0_#dce7ea] flex items-center justify-center overflow-hidden active:scale-95 transition-transform"
+            className="relative block rounded-full active:scale-95 transition-transform"
           >
-            <img src={characterImg} alt="Your character" className="w-20 h-20 object-contain" />
+            {fireRing ? (
+              <HeroPhoto src={characterImg} size={96} fire />
+            ) : (
+              <span className="flex size-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-white shadow-[0_6px_0_#dce7ea]">
+                <img src={characterImg} alt="Your character" className="w-20 h-20 object-contain" />
+              </span>
+            )}
             <span className="absolute -bottom-0.5 -right-0.5 bg-[#9bd42b] text-[#15294d] rounded-full p-1.5 border-2 border-white shadow">
               <Pencil size={13} strokeWidth={3} />
             </span>
@@ -50,7 +59,7 @@ export default function Profile() {
         </div>
       </div>
 
-      <div className="px-5 pt-12 text-center">
+      <div className={`px-5 text-center ${fireRing ? "pt-16" : "pt-12"}`}>
         <h1 className="font-display font-extrabold text-2xl text-[#15294d]">{name}</h1>
         <p className="flex items-center justify-center gap-2 text-sm font-bold text-[#5b6b85]">
           Cyber Agent • Level {level} {vip && <VipBadge />}

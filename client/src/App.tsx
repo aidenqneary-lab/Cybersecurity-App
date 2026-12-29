@@ -18,7 +18,6 @@ import SkipTest from "./pages/SkipTest";
 import Review from "./pages/Review";
 import Missions from "./pages/Missions";
 import Shop from "./pages/Shop";
-import Other from "./pages/Other";
 import Badges from "./pages/Badges";
 import Profile from "./pages/Profile";
 import Leaderboard from "./pages/Leaderboard";
@@ -28,7 +27,9 @@ import Teacher from "./pages/Teacher";
 import Join from "./pages/Join";
 import Practice from "./pages/Practice";
 import Stats from "./pages/Stats";
+import Societies from "./pages/Societies";
 import Society from "./pages/Society";
+import StreakSociety from "./pages/StreakSociety";
 import Streak from "./pages/Streak";
 import ChestTest from "./pages/ChestTest";
 import StreakTest from "./pages/StreakTest";
@@ -83,9 +84,12 @@ function Router() {
         <Route path="/practice/:topic?">{() => <KidRoute component={Practice} />}</Route>
         <Route path="/streak">{() => <KidRoute component={Streak} />}</Route>
         <Route path="/stats">{() => <KidRoute component={Stats} />}</Route>
+        <Route path="/societies">{() => <KidRoute component={Societies} />}</Route>
+        <Route path="/societies/streak">{() => <KidRoute component={StreakSociety} />}</Route>
         <Route path="/society">{() => <KidRoute component={Society} />}</Route>
         <Route path="/shop/:tab?">{() => <KidRoute component={Shop} />}</Route>
-        <Route path="/other">{() => <KidRoute component={Other} />}</Route>
+        {/* Other is a list on the tab bar now. This was its page. */}
+        <Route path="/other">{() => <Redirect to="/home" />}</Route>
         <Route path="/missions">{() => <KidRoute component={Missions} />}</Route>
         <Route path="/badges">{() => <KidRoute component={Badges} />}</Route>
         <Route path="/profile">{() => <KidRoute component={Profile} />}</Route>

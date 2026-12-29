@@ -4,18 +4,17 @@
  *    My Heroes, Kits and Limiteds
  *  - Freezes: streak freezes, for keys
  *  - Subscriptions: V.I.P, for one or a family (vip.ts)
- *  - Banners
+ *  - Banners: the ones in banners.ts. They are earned in the Streak Society, not sold
  *  - Keys: KEY_PACKS from gameData.ts
  * Limited heroes are only in Limiteds, and only between their dates. The V.I.P hero is
  * under My Heroes while the subscription runs.
- * Banners is empty for now: it shows its EMPTY message
- * (so does Limiteds when no hero is visiting). To fill one, take it out of EMPTY and render it next to the others.
+ * Limiteds shows its EMPTY message when no hero is visiting.
  * Streak heroes can't be bought either: the shop shows them, and a long day streak earns them.
  * To add a hero, add it to CHARACTERS in gameData.ts; it shows up here by itself.
  */
 import { useRef, useState } from "react";
 import { Link, useParams } from "wouter";
-import { Award, Crown, Flag, KeyRound, Shield, Snowflake, Sparkles, Star } from "lucide-react";
+import { Award, ChevronRight, Crown, Flag, KeyRound, Shield, Snowflake, Sparkles, Star } from "lucide-react";
 import { toast } from "sonner";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { StatPill } from "@/components/cyber/UI";
@@ -26,6 +25,7 @@ import { Freezes } from "@/components/shop/Freezes";
 import { Kits } from "@/components/shop/Kits";
 import { Limiteds } from "@/components/shop/Limiteds";
 import { KeyPacks } from "@/components/shop/KeyPacks";
+import { BannerPicker } from "@/components/society/BannerPicker";
 import { Vip } from "@/components/shop/Vip";
 import { UnlockScene } from "@/components/shop/UnlockScene";
 import { usePlayer } from "@/contexts/GameContext";
@@ -50,7 +50,6 @@ type TabId = (typeof HERO_TABS)[number]["id"] | (typeof SECTIONS)[number]["id"];
 
 const EMPTY: Partial<Record<TabId, { title: string; text: string; look: Rarity }>> = {
   limiteds: { title: "No visitors right now", text: "Special heroes that only visit for a short time will show up here.", look: "legendary" },
-  banners: { title: "Banners are on the way", text: "Soon you'll find banners to collect here.", look: "mythical" },
 };
 
 const tabHref = (id: TabId) => (id === "store" ? "/shop" : `/shop/${id}`);
@@ -62,7 +61,7 @@ export default function Shop() {
   const params = useParams<{ tab?: string }>();
   const tab: TabId = [...HERO_TABS, ...SECTIONS].find((t) => t.id === params.tab)?.id ?? "store";
   const inHeroes = HERO_TABS.some((t) => t.id === tab);
-  const { keys, level, badgeCount, progress, vip, featuredId, selectCharacter, unlockCharacter } = usePlayer();
+  const { keys, level, badgeCount, progress, vip, featuredId, name, characterImg, selectCharacter, unlockCharacter, wearBanner } = usePlayer();
   const [openId, setOpenId] = useState<string | null>(null);
   const [unlocked, setUnlocked] = useState<Character | null>(null);
   const front = useRef<ShopArtHandle>(null);
@@ -249,6 +248,16 @@ export default function Shop() {
         {tab === "freezes" && <Freezes />}
         {tab === "subscriptions" && <Vip onEquip={equip} />}
         {tab === "keys" && <KeyPacks />}
+        {tab === "banners" && (
+          <div className="text-[#15294d]">
+            <h2 className="font-display text-2xl font-extrabold leading-tight">Banners</h2>
+            <p className="mb-4 text-[15px] font-bold leading-snug text-[#5b6b85]">They light up your row in the Shield Leagues. Keys can't buy these two, only a long streak can!</p>
+            <BannerPicker progress={progress} name={name} avatar={characterImg} onWear={wearBanner} />
+            <Link href="/societies/streak" className="society-night mt-4 flex items-center gap-2 rounded-2xl px-5 py-4 text-[16px] font-extrabold text-white">
+              <span className="flex-1">See the Streak Society</span> <ChevronRight size={20} strokeWidth={3} />
+            </Link>
+          </div>
+        )}
         {empty && <EmptyShelf {...empty} />}
       </div>
 

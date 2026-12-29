@@ -6,10 +6,10 @@ import { ChunkyButton, PhoneShell } from "@/components/cyber/UI";
 import { VIP_HERO } from "@/lib/vip";
 import { VipBadge } from "./VipBadge";
 
-export function VipGate({ title, text }: { title: string; text: string }) {
+export function VipGate({ title, text, onBack }: { title: string; text: string; onBack?: () => void }) {
   const [, navigate] = useLocation();
   return (
-    <VipPage>
+    <VipPage onBack={onBack}>
       <div className="flex flex-[1_0_auto] flex-col items-center justify-center text-center">
         <img src={VIP_HERO.img} alt="" className="h-[min(17rem,36dvh)] object-contain animate-bob" />
         <VipBadge className="mt-4 text-[14px]" />
@@ -31,7 +31,7 @@ export function VipPage({ children, onBack }: { children: ReactNode; onBack?: ()
       <div className="vip-page absolute inset-0" />
       <div className="relative flex h-full flex-col overflow-y-auto app-scroll px-6 pb-6 pt-5 text-white">
         <button
-          onClick={onBack ?? (() => navigate("/other"))}
+          onClick={onBack ?? (() => navigate("/home"))}
           aria-label="Back"
           className="grid size-11 shrink-0 place-items-center rounded-full bg-white/15"
         >

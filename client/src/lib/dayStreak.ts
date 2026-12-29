@@ -4,6 +4,7 @@
  */
 import { STREAK_HEROES, type Character } from "./gameData";
 import { addDays, daysBetween, displayStreak, freezeStatus, type KidProgress, type StreakState } from "./gameRules";
+import { JOIN_STREAK, perkOnDay } from "./streakSociety";
 
 export interface StreakDay {
   date: string;
@@ -62,9 +63,16 @@ export function thawMessage(p: KidProgress, frozen: number, today: string): stri
   return `${saved} You have ${ready ? `*${ready} left*` : "*none left*"}.`;
 }
 
+/** What today's streak just earned in the Streak Society. Only on the first streak to get that far. */
+export const newPerk = ({ streak: { count, best } }: KidProgress) => (count === best ? perkOnDay(count) : undefined);
+
 /** One honest line under the week. `*stars*` mark the words to colour. */
 export function streakMessage(p: KidProgress, today: string): string {
   const next = nextStreakHero(p, today);
+  const { count, best } = p.streak;
+  const perk = newPerk(p);
+  if (perk) return count === JOIN_STREAK ? "The *Streak Society* just opened its doors to you!" : `You earned something in the Streak Society: *${perk.title}*!`;
+  if (count > 1 && best < JOIN_STREAK) return `${JOIN_STREAK - count === 1 ? "Just *1 more day*" : `*${JOIN_STREAK - count} more days*`} until the Streak Society opens its doors!`;
   if (p.streak.count === 1) return "Your streak has *started*! Come back tomorrow to make it grow.";
   if (!next) return "You earned *every streak hero*. Now keep that fire burning!";
   const days = next.days === 1 ? "Just *1 more day*" : `*${next.days} more days*`;

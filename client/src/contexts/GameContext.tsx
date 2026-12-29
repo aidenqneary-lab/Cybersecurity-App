@@ -13,6 +13,8 @@ import * as rules from "@/lib/gameRules";
 import * as chests from "@/lib/chests";
 import { accessFor, classFor, forgetStudent, newClassroom, openTasks, recordTaskRun, type Classroom, type ModuleModes } from "@/lib/classroom";
 import { api } from "@/lib/online";
+import { wearBanner as putOnBanner } from "@/lib/banners";
+import * as society from "@/lib/streakSociety";
 import { applyPractice, type PracticeOutcome } from "@/lib/smartPractice";
 import { VIP_HERO, VIP_XP, isVip, setMember, withVip, type VipPlan } from "@/lib/vip";
 import { useOnlineClass, type OnlineActions } from "./useOnlineClass";
@@ -86,6 +88,12 @@ interface GameState {
   unlockCharacter: (id: string) => { ok: boolean; reason?: string };
   selectCharacter: (id: string) => void;
   buyFreeze: () => { ok: boolean; reason?: string };
+  /** The Streak Society (streakSociety.ts): walk in, open a gift, and collect the campfire's keys. */
+  joinSociety: () => void;
+  openGift: (perkId: string) => { ok: boolean; reason?: string };
+  warmUp: () => boolean;
+  /** Show a banner in the leagues, or none. */
+  wearBanner: (id: string | null) => void;
   /** The player has seen today's streak screen. */
   seeStreak: () => void;
   featuredId: string;
@@ -497,6 +505,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return r ? { ok: r.ok, reason: r.reason } : { ok: false, reason: "No active profile" };
   }, [updateKid]);
 
+  const joinSociety = useCallback(() => {
+    updateKid((p, day) => ({ progress: society.joinSociety(p, day) }));
+  }, [updateKid]);
+  const openGift = useCallback((perkId: string) => updateKid((p, day) => society.openGift(p, perkId, day)) ?? { ok: false }, [updateKid]);
+  const warmUp = useCallback(() => updateKid((p, day) => society.warmUp(p, day))?.ok ?? false, [updateKid]);
+  const wearBanner = useCallback(
+    (id: string | null) => {
+      updateKid((p) => ({ progress: putOnBanner(p, id) }));
+    },
+    [updateKid],
+  );
+
   const seeStreak = useCallback(() => {
     updateKid((p) => ({ progress: { ...p, streak: { ...p.streak, celebrated: p.streak.lastDate ?? undefined } } }));
   }, [updateKid]);
@@ -548,6 +568,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
         unlockCharacter,
         selectCharacter,
         buyFreeze,
+        joinSociety,
+        openGift,
+        warmUp,
+        wearBanner,
         seeStreak,
         featuredId,
         rotateFeatured,

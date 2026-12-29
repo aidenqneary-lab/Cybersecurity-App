@@ -1,0 +1,77 @@
+/** Societies: the clubs a player can join. Only the Streak Society is open so far. */
+import { Link } from "wouter";
+import { ChevronRight, Crown, VenetianMask } from "lucide-react";
+import { AppLayout } from "@/components/cyber/AppLayout";
+import { Campfire } from "@/components/society/Campfire";
+import { Embers } from "@/components/society/Embers";
+import { SocietyDoors } from "@/components/society/SocietyDoors";
+import { VipBadge } from "@/components/vip/VipBadge";
+import { usePlayer } from "@/contexts/GameContext";
+import { JOIN_STREAK, doorsOpen, isMember, societyWaiting } from "@/lib/streakSociety";
+
+export default function Societies() {
+  const { progress, streak, today } = usePlayer();
+  const member = isMember(progress);
+  const open = doorsOpen(progress);
+  const waiting = member ? societyWaiting(progress, today) : 0;
+  const burning = streak >= JOIN_STREAK;
+  return (
+    <AppLayout>
+      <div className="px-5 pb-6 pt-6 text-[#15294d]">
+        <h1 className="font-display text-2xl font-extrabold">Societies</h1>
+        <p className="text-balance text-[15px] font-bold text-[#5b6b85]">Secret clubs with their own prizes. Earn your way in!</p>
+
+        <Link
+          href="/societies/streak"
+          className="society-night relative mt-4 block animate-rise-in overflow-hidden rounded-3xl p-5 text-white shadow-[0_5px_0_#3b0d0a] outline-none transition-transform active:translate-y-[2px] focus-visible:ring-4 focus-visible:ring-[#ff8a00]"
+        >
+          {(open || burning) && <Embers count={8} />}
+          <span className="relative flex items-center gap-4">
+            <span className="w-[34%] max-w-[130px] shrink-0">
+              {member ? <Campfire lit={burning} className="w-full" /> : <SocietyDoors days={open ? JOIN_STREAK : streak} className="w-full" />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-[23px] font-extrabold leading-tight">Streak Society</span>
+              <span className="mt-1 block text-[15px] font-bold leading-snug text-[#ffdcc2]">
+                {member
+                  ? "Your banners, gifts and campfire are inside."
+                  : open
+                    ? "The doors are open for you!"
+                    : `Reach a ${JOIN_STREAK}-day streak to get in. You're on day ${streak}.`}
+              </span>
+              <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-[#ffc93c] py-1.5 pl-3.5 pr-2 text-[15px] font-extrabold text-[#3a1a00]">
+                {waiting ? `${waiting} waiting for you` : member ? "Go in" : open ? "Enter now" : "Take a peek"} <ChevronRight size={18} strokeWidth={3.5} />
+              </span>
+            </span>
+          </span>
+        </Link>
+
+        <Link
+          href="/society"
+          className="mt-4 flex animate-rise-in items-center gap-4 rounded-3xl bg-[#0b1022] p-4 text-white outline-none transition-transform active:translate-y-[2px] focus-visible:ring-4 focus-visible:ring-[#ffd45e]"
+          style={{ animationDelay: "60ms" }}
+        >
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/10 text-[#ffd45e]">
+            <VenetianMask size={30} strokeWidth={2.2} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-[19px] font-extrabold leading-tight">
+              Shadow Shield Society <VipBadge />
+            </span>
+            <span className="block text-[15px] font-bold text-white/80">Opening soon</span>
+          </span>
+        </Link>
+
+        <div className="mt-4 flex animate-rise-in items-center gap-4 rounded-3xl border-2 border-dashed border-[#c3ced8] p-4" style={{ animationDelay: "120ms" }}>
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#e4ebf0] text-[#5b6b85]">
+            <Crown size={30} strokeWidth={2.2} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-[19px] font-extrabold leading-tight">High Rankers Society</span>
+            <span className="block text-[15px] font-bold text-[#5b6b85]">Opening soon</span>
+          </span>
+        </div>
+      </div>
+    </AppLayout>
+  );
+}

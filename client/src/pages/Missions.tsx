@@ -24,8 +24,8 @@ export default function Missions() {
       <div className="px-5 pt-6">
         <div className="flex items-center gap-2">
           <Link
-            href="/other"
-            aria-label="Back to Other"
+            href="/home"
+            aria-label="Back to Home"
             className="-ml-2 grid size-10 place-items-center rounded-full text-[#15294d] outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]/50"
           >
             <ChevronLeft size={26} strokeWidth={3} />
