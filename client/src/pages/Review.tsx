@@ -8,11 +8,13 @@ import { ASSETS } from "@/lib/gameData";
 import { REVIEW_XP_PER_FIX, reviewQuestions } from "@/lib/gameRules";
 import { PhoneShell, ChunkyButton, Confetti } from "@/components/cyber/UI";
 import { QuizRunner } from "@/components/cyber/QuizRunner";
+import { VIP_XP } from "@/lib/vip";
 import { usePlayer } from "@/contexts/GameContext";
 
 export default function Review() {
   const [, navigate] = useLocation();
-  const { progress, finishReview } = usePlayer();
+  const { progress, finishReview, vip } = usePlayer();
+  const perRight = vip ? VIP_XP : 0;
   const [questions] = useState(() => reviewQuestions(progress));
   const [startedAt] = useState(() => Date.now());
   const [result, setResult] = useState<{ xp: number; fixed: number; total: number; boosted: boolean } | null>(null);
@@ -25,6 +27,7 @@ export default function Review() {
         <div className="absolute inset-0 bg-[#f4fafb]" />
         <QuizRunner
           questions={questions}
+          perRight={perRight}
           onExit={() => navigate("/home")}
           onFinish={(answers) => {
             const seconds = Math.min(1800, Math.round((Date.now() - startedAt) / 1000));
@@ -44,7 +47,7 @@ export default function Review() {
         <img src={result.fixed ? ASSETS.mascotCheer : ASSETS.mascotThink} alt="" className="w-36 h-36 animate-pop-in" />
         <h1 className="font-display font-extrabold text-3xl mt-2">Review done!</h1>
         <p className="font-bold text-white/85 mt-1 text-[15px]">
-          You fixed {result.fixed} of {result.total} tricky questions. (+{REVIEW_XP_PER_FIX} XP each)
+          You fixed {result.fixed} of {result.total} tricky questions. (+{REVIEW_XP_PER_FIX + perRight} XP each)
         </p>
         <div className="mt-6 bg-white/15 rounded-2xl px-6 py-3">
           <p className="text-3xl font-display font-extrabold">+{result.xp}</p>

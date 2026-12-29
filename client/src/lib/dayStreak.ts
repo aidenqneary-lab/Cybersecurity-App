@@ -1,0 +1,61 @@
+/**
+ * What the day-streak screens show. The rules that change a streak are updateStreak and
+ * finishRun in gameRules.ts; this file only reads one.
+ */
+import { STREAK_HEROES, type Character } from "./gameData";
+import { addDays, daysBetween, displayStreak, type KidProgress, type StreakState } from "./gameRules";
+
+export interface StreakDay {
+  date: string;
+  /** "open" is today, before anything has been passed. */
+  state: "done" | "frozen" | "missed" | "open";
+}
+
+/** The last 7 days, ending today. */
+export function streakWeek(p: Pick<KidProgress, "streak" | "activity">, today: string): StreakDay[] {
+  const { lastDate, frozen = [] } = p.streak;
+  const played = new Set(p.activity.filter((a) => a.passed && a.kind !== "mission").map((a) => a.date));
+  if (lastDate) played.add(lastDate);
+  const alive = displayStreak(p.streak, today) > 0;
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(today, i - 6);
+    // Freezes are only spent on the next pass, but the days they cover are already safe.
+    const covered = alive && !!lastDate && date > lastDate && date < today;
+    const state = played.has(date) ? "done" : frozen.includes(date) || covered ? "frozen" : date === today ? "open" : "missed";
+    return { date, state };
+  });
+}
+
+/** "We", "Th"… for a date. */
+export const dayName = (date: string) => ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][(((daysBetween("2026-01-04", date) % 7) + 7) % 7)];
+
+export const playedToday = (s: StreakState, today: string) => s.lastDate === today;
+
+/** The next hero a streak can earn, and how many more days it takes. */
+export function nextStreakHero(p: KidProgress, today: string): { hero: Character; days: number } | null {
+  const hero = STREAK_HEROES.find((c) => !p.ownedCharacters.includes(c.id));
+  return hero ? { hero, days: Math.max(1, hero.unlock!.streak! - displayStreak(p.streak, today)) } : null;
+}
+
+export interface Celebration {
+  count: number;
+  /** The hero this exact day earns. */
+  hero?: Character;
+  /** False when the hero was already earned on an earlier streak. */
+  firstTime: boolean;
+}
+
+/** The streak screen to show now: once a day, after the first thing passed that day. */
+export function streakCelebration(s: StreakState, today: string): Celebration | null {
+  if (!playedToday(s, today) || s.celebrated === today) return null;
+  return { count: s.count, hero: STREAK_HEROES.find((c) => c.unlock!.streak === s.count), firstTime: s.count >= s.best };
+}
+
+/** One honest line under the week. `*stars*` mark the words to colour. */
+export function streakMessage(p: KidProgress, today: string): string {
+  const next = nextStreakHero(p, today);
+  if (p.streak.count === 1) return "Your streak has *started*! Come back tomorrow to make it grow.";
+  if (!next) return "You earned *every streak hero*. Now keep that fire burning!";
+  const days = next.days === 1 ? "Just *1 more day*" : `*${next.days} more days*`;
+  return `${days} until ${next.hero.name.split(" ")[0]} joins your team!`;
+}

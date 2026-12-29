@@ -2,12 +2,14 @@
  * The shop. Four sections, and Heroes has tabs of its own:
  *  - Heroes: Shop (heroes to unlock, by rarity, then COMING_SOON teasers),
  *    My Heroes, Kits and Limiteds
- *  - Subscriptions
+ *  - Subscriptions: V.I.P, for one or a family (vip.ts)
  *  - Banners
  *  - Keys: KEY_PACKS from gameData.ts
- * Limited heroes are only in Limiteds, and only between their dates.
- * Subscriptions and Banners are empty for now: each shows its EMPTY message
+ * Limited heroes are only in Limiteds, and only between their dates. The V.I.P hero is
+ * under My Heroes while the subscription runs.
+ * Banners is empty for now: it shows its EMPTY message
  * (so does Limiteds when no hero is visiting). To fill one, take it out of EMPTY and render it next to the others.
+ * Streak heroes can't be bought either: the shop shows them, and a long day streak earns them.
  * To add a hero, add it to CHARACTERS in gameData.ts; it shows up here by itself.
  */
 import { useRef, useState } from "react";
@@ -22,9 +24,10 @@ import { HeroOnStage, RARITY_LOOK, ShopArt, useNearScreen, type ShopArtHandle } 
 import { Kits } from "@/components/shop/Kits";
 import { Limiteds } from "@/components/shop/Limiteds";
 import { KeyPacks } from "@/components/shop/KeyPacks";
+import { Vip } from "@/components/shop/Vip";
 import { UnlockScene } from "@/components/shop/UnlockScene";
 import { usePlayer } from "@/contexts/GameContext";
-import { ASSETS, CHARACTERS, COMING_SOON, FEATURED_POOL, RARITY, RARITY_ORDER, isAvailable, type Character, type ComingSoon, type Rarity } from "@/lib/gameData";
+import { ASSETS, CHARACTERS, COMING_SOON, FEATURED_POOL, RARITY, RARITY_ORDER, STREAK_HEROES, inMainShop, isAvailable, type Character, type ComingSoon, type Rarity } from "@/lib/gameData";
 import { heroRequirements } from "@/lib/gameRules";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +47,6 @@ type TabId = (typeof HERO_TABS)[number]["id"] | (typeof SECTIONS)[number]["id"];
 
 const EMPTY: Partial<Record<TabId, { title: string; text: string; look: Rarity }>> = {
   limiteds: { title: "No visitors right now", text: "Special heroes that only visit for a short time will show up here.", look: "legendary" },
-  subscriptions: { title: "Subscriptions are on the way", text: "We're still working on these. Check back soon!", look: "epic" },
   banners: { title: "Banners are on the way", text: "Soon you'll find banners to collect here.", look: "mythical" },
 };
 
@@ -57,19 +59,20 @@ export default function Shop() {
   const params = useParams<{ tab?: string }>();
   const tab: TabId = [...HERO_TABS, ...SECTIONS].find((t) => t.id === params.tab)?.id ?? "store";
   const inHeroes = HERO_TABS.some((t) => t.id === tab);
-  const { keys, level, badgeCount, progress, featuredId, selectCharacter, unlockCharacter } = usePlayer();
+  const { keys, level, badgeCount, progress, vip, featuredId, selectCharacter, unlockCharacter } = usePlayer();
   const [openId, setOpenId] = useState<string | null>(null);
   const [unlocked, setUnlocked] = useState<Character | null>(null);
   const front = useRef<ShopArtHandle>(null);
   const tabsTop = useRef<HTMLDivElement>(null);
 
-  const isOwned = (c: Character) => progress.ownedCharacters.includes(c.id);
+  const isOwned = (c: Character) => progress.ownedCharacters.includes(c.id) || (!!c.vip && vip);
   const mine = CHARACTERS.filter(isOwned);
-  const forSale = CHARACTERS.filter((c) => !c.kit && !c.limited && !isOwned(c));
+  const forSale = CHARACTERS.filter((c) => inMainShop(c) && !isOwned(c));
+  const toEarn = STREAK_HEROES.filter((c) => !isOwned(c));
   const visiting = CHARACTERS.filter((c) => c.limited && isAvailable(c));
   const empty = tab === "limiteds" && visiting.length ? undefined : EMPTY[tab];
-  // Limited heroes that can't be had any more don't count as missing.
-  const teamSize = CHARACTERS.filter((c) => isOwned(c) || isAvailable(c)).length;
+  // Limited heroes that can't be had any more don't count as missing, and nor does the V.I.P hero.
+  const teamSize = CHARACTERS.filter((c) => isOwned(c) || (isAvailable(c) && !c.vip)).length;
   const isReady = (c: Character) => heroRequirements(progress, c).every((r) => r.met);
   const readyCount = forSale.filter(isReady).length;
 
@@ -198,6 +201,11 @@ export default function Shop() {
                 {s.heroes.map(card)}
               </Section>
             ))}
+            {toEarn.length > 0 && (
+              <Section rarity="streak" title="Streak heroes" note="Keys can't buy them. Play every day to earn them!">
+                {toEarn.map(card)}
+              </Section>
+            )}
             <section className="mt-8" aria-label="Coming soon">
               <h2 className="font-display text-xl font-extrabold text-[#15294d]">Coming soon</h2>
               <p className="mb-3 text-[15px] font-bold text-[#5b6b85]">Who's inside? New heroes are on their way!</p>
@@ -235,6 +243,7 @@ export default function Shop() {
         {tab === "limiteds" && visiting.length > 0 && (
           <Limiteds heroes={visiting} isOwned={isOwned} equippedId={progress.selectedCharacter} onOpen={(c) => setOpenId(c.id)} />
         )}
+        {tab === "subscriptions" && <Vip onEquip={equip} />}
         {tab === "keys" && <KeyPacks />}
         {empty && <EmptyShelf {...empty} />}
       </div>
@@ -255,13 +264,14 @@ export default function Shop() {
   );
 }
 
-function Section({ rarity, title, children }: { rarity: Character["rarity"]; title: string; children: React.ReactNode }) {
+function Section({ rarity, title, note, children }: { rarity: Character["rarity"]; title: string; note?: string; children: React.ReactNode }) {
   return (
-    <section className="mt-6" aria-label={`${title} heroes`}>
-      <h2 className="mb-3 font-display text-xl font-extrabold" style={{ color: RARITY[rarity].color }}>
+    <section className="mt-6" aria-label={note ? title : `${title} heroes`}>
+      <h2 className="font-display text-xl font-extrabold" style={{ color: RARITY[rarity].color }}>
         {title}
       </h2>
-      <div className="grid grid-cols-2 gap-3">{children}</div>
+      {note && <p className="text-[15px] font-bold text-[#5b6b85]">{note}</p>}
+      <div className="mt-3 grid grid-cols-2 gap-3">{children}</div>
     </section>
   );
 }

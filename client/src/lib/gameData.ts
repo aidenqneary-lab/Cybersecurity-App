@@ -90,13 +90,16 @@ export const ASSETS = {
   charComet: IMAGE_ASSETS.charComet,
   charOrbit: IMAGE_ASSETS.charOrbit,
   charVortex: IMAGE_ASSETS.charVortex,
+  charAce: IMAGE_ASSETS.charAce,
+  charKindle: IMAGE_ASSETS.charKindle,
+  charPhoenix: IMAGE_ASSETS.charPhoenix,
   charBeta: IMAGE_ASSETS.charBeta,
   charPixelPal: IMAGE_ASSETS.charPixelPal,
   charPrism: IMAGE_ASSETS.charPrism,
 };
 
 // ---- Hero Shop ----
-export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical" | "angelic" | "exclusive" | "limited";
+export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical" | "angelic" | "exclusive" | "limited" | "streak" | "vip";
 
 // Rarity order for grouping/sorting in the shop (low -> high)
 export const RARITY_ORDER: Rarity[] = [
@@ -108,6 +111,8 @@ export const RARITY_ORDER: Rarity[] = [
   "angelic",
   "exclusive", // only in kits
   "limited", // only in the shop for a while
+  "streak", // only from a long day streak
+  "vip", // only while you have V.I.P
 ];
 
 /**
@@ -135,7 +140,7 @@ export interface Character {
   desc: string; // fun, very short
   catchphrase: string; // short fun greeting shown on Home
   rarity: Rarity;
-  /** What it takes to get this hero. No `unlock`, `kit` or `limited` = free, and every agent starts with it. */
+  /** What it takes to get this hero. No `unlock`, `kit`, `limited` or `vip` = free, and every agent starts with it. */
   unlock?: Unlock;
   /** Only comes in this kit (an id from KITS), so it isn't sold on its own. */
   kit?: string;
@@ -145,12 +150,17 @@ export interface Character {
    * A limited hero with no `unlock` is free to pick up.
    */
   limited?: { from: string; until: string };
+  /** Comes with the V.I.P subscription, for as long as it runs. It is never in `ownedCharacters`. */
+  vip?: boolean;
   /** Shows a NEW ribbon in the shop. */
   isNew?: boolean;
 }
 
 /** Free heroes, owned from the start. */
-export const isStarter = (c: Character) => !c.unlock && !c.kit && !c.limited;
+export const isStarter = (c: Character) => !c.unlock && !c.kit && !c.limited && !c.vip;
+
+/** Sold on its own in the main shop (or free from the start), so a chest can hold it too. */
+export const inMainShop = (c: Character) => !c.kit && !c.limited && !c.vip && c.rarity !== "streak";
 
 /** False only for a limited hero that hasn't arrived yet or has already left. */
 export const isAvailable = (c: Character, now = Date.now()) =>
@@ -168,9 +178,11 @@ export const RARITY: Record<
   angelic: { label: "Angelic", color: "#a8770a", bg: "#fff7d6", border: "#ffd24d" },
   exclusive: { label: "Exclusive", color: "#c2143f", bg: "#ffe6ea", border: "#ff9aac" },
   limited: { label: "Limited", color: "#0a6b38", bg: "#dcf9e3", border: "#7ae69c" },
+  streak: { label: "Streak", color: "#b84300", bg: "#ffeedd", border: "#ffb27a" },
+  vip: { label: "V.I.P", color: "#8a5a00", bg: "#fff3cf", border: "#ffd45e" },
 };
 
-// Heroes with no `unlock`, `kit` or `limited` are free starters; the rest are in the shop (/shop).
+// Heroes with no `unlock`, `kit`, `limited` or `vip` are free starters; the rest are in the shop (/shop).
 export const CHARACTERS: Character[] = [
   {
     id: "bolt",
@@ -535,7 +547,39 @@ export const CHARACTERS: Character[] = [
     unlock: { keys: 2500 },
     limited: { from: "2026-12-28T00:00:00", until: "2027-02-28T23:59:59" },
   },
+  // ===== The V.I.P hero (see vip.ts) =====
+  {
+    id: "ace",
+    name: "Ace the V.I.P",
+    img: ASSETS.charAce,
+    desc: "Gold trim, cool shades and a cape. Only V.I.P agents train with Ace!",
+    catchphrase: "Looking sharp, V.I.P! Let's show those hackers how it's done! 👑",
+    rarity: "vip",
+    vip: true,
+  },
+  // Streak heroes can't be bought. They join the team by themselves when the day streak gets there.
+  {
+    id: "kindle",
+    name: "Kindle the Flamecape",
+    img: ASSETS.charKindle,
+    desc: "Lit by 100 days of training in a row. That cape never goes out!",
+    catchphrase: "100 days strong! You kept the fire going, Agent! 🔥",
+    rarity: "streak",
+    unlock: { streak: 100 },
+  },
+  {
+    id: "phoenix",
+    name: "Phoenix the Everflame",
+    img: ASSETS.charPhoenix,
+    desc: "A whole year of training turned this shield to pure fire!",
+    catchphrase: "365 days! Nothing can put out a fire like yours! 🔥",
+    rarity: "streak",
+    unlock: { streak: 365 },
+  },
 ];
+
+/** The heroes a day streak earns, shortest streak first. */
+export const STREAK_HEROES = CHARACTERS.filter((c) => c.rarity === "streak").sort((a, b) => a.unlock!.streak! - b.unlock!.streak!);
 
 /**
  * Kits: a team of Exclusive heroes sold together. Nothing can be bought yet: there is
@@ -779,10 +823,20 @@ export const SHOP_THEMES: Record<Rarity, ShopTheme> = {
     glow: "rgba(80,230,130,0.5)",
     accent: "#8df5a6",
   },
+  streak: {
+    card: "radial-gradient(120% 140% at 85% 30%, #b84300 0%, #6b1f04 55%, #2e0c02 100%)",
+    glow: "rgba(255,138,31,0.55)",
+    accent: "#ffc04d",
+  },
+  vip: {
+    card: "radial-gradient(120% 140% at 85% 30%, #5a4322 0%, #241c33 50%, #0b1022 100%)",
+    glow: "rgba(255,212,94,0.55)",
+    accent: "#ffd45e",
+  },
 };
 
 /** The heroes that can be "featured": everything in the main shop. */
-export const FEATURED_POOL: Character[] = CHARACTERS.filter((c) => c.unlock && !c.limited);
+export const FEATURED_POOL: Character[] = CHARACTERS.filter((c) => c.unlock && inMainShop(c));
 
 /* ============================================================
  * SHIELD LEAGUES — ranked competitive ladder

@@ -7,7 +7,7 @@
  *    beam guard the chests, and viruses bounce off the firewall dome. Its sky
  *    fades to white at the bottom, to run into the page.
  *  - StageCommon / Rare / Epic / Legendary / Mythical / Angelic / Exclusive /
- *    Limited (400x400): the pedestal and backdrop a hero stands on. The hero is a
+ *    Limited / Vip (400x400): the pedestal and backdrop a hero stands on. The hero is a
  *    picture the page puts on top (see HeroOnStage).
  *  - Mystery (400x400): a locked chest, for heroes that aren't out yet
  *  - KeyOne, KeyPile (400x400) and KeyChest (760x440): the key packs
@@ -41,6 +41,8 @@ export const RARITY_LOOK: Record<Rarity, { stage: string; tint: string }> = {
   angelic: { stage: "StageAngelic", tint: "#ffd84a" },
   exclusive: { stage: "StageExclusive", tint: "#ff5f7d" },
   limited: { stage: "StageLimited", tint: "#2fd672" },
+  streak: { stage: "StageLegendary", tint: "#ff8a1f" },
+  vip: { stage: "StageVip", tint: "#ffc93c" },
 };
 
 /** Many canvases show this file at once, so it is fetched and parsed only once. */

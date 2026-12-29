@@ -348,8 +348,10 @@ const ACTIVITY_SENT = 200;
 /** What the teacher needs to see: no keys, shop, collection or lesson ratings. */
 export function snapshotOf(kid: KidProfile) {
   const { xp, lessons, streak, badges, selectedCharacter, mistakes, activity, questions } = kid.progress;
+  const { count, best, lastDate, freezes } = streak;
+  const counts = questions && Object.fromEntries(Object.entries(questions).map(([key, { right, wrong }]) => [key, { right, wrong }]));
   return {
-    progress: { xp, lessons, streak, badges, selectedCharacter, mistakes, activity: activity.slice(-ACTIVITY_SENT), questions },
+    progress: { xp, lessons, streak: { count, best, lastDate, freezes }, badges, selectedCharacter, mistakes, activity: activity.slice(-ACTIVITY_SENT), questions: counts },
     results: Object.fromEntries((kid.joined?.classroom.assignments ?? []).flatMap((a) => (a.results[kid.id] ? [[a.id, a.results[kid.id]]] : []))),
   };
 }

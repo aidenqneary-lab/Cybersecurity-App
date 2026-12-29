@@ -1,0 +1,34 @@
+/** Shows the streak scene once a day, as soon as the player is back from a quiz. */
+import { useLocation } from "wouter";
+import { toast } from "sonner";
+import { usePlayer } from "@/contexts/GameContext";
+import { streakCelebration, streakMessage, streakWeek } from "@/lib/dayStreak";
+import { StreakScene } from "./StreakScene";
+
+/** Not over a quiz or its results, nor on the grown-up pages. */
+const SHOW_ON = /^\/(home|learn|lesson|shop|other|missions|badges|profile|leaderboard|stats|society|streak)(\/|$)/;
+
+export function StreakMoment() {
+  const [location] = useLocation();
+  const { progress, today, seeStreak, selectCharacter } = usePlayer();
+  const moment = streakCelebration(progress.streak, today);
+  if (!moment || !SHOW_ON.test(location)) return null;
+  const { hero } = moment;
+  return (
+    <StreakScene
+      moment={moment}
+      days={streakWeek(progress, today)}
+      message={streakMessage(progress, today)}
+      onClose={seeStreak}
+      onEquip={
+        hero && progress.selectedCharacter !== hero.id
+          ? () => {
+              selectCharacter(hero.id);
+              seeStreak();
+              toast.success(`${hero.name} equipped!`, { description: hero.catchphrase });
+            }
+          : undefined
+      }
+    />
+  );
+}

@@ -98,6 +98,8 @@ interface Props {
   questions: PreparedQuestion[];
   /** Straight to the fight, for a rematch. */
   skipIntro?: boolean;
+  /** V.I.P XP for each right answer. */
+  perRight?: number;
   onExit: () => void;
   onFinish: (answers: AnswerResult[], won: boolean) => void;
 }
@@ -122,7 +124,7 @@ export function BossBattle(props: Props) {
   );
 }
 
-function Battle({ world, lesson, questions, skipIntro, onExit, onFinish }: Props) {
+function Battle({ world, lesson, questions, skipIntro, perRight, onExit, onFinish }: Props) {
   const look = BOSS_LOOKS[lesson.id];
   const name = bossName(lesson);
   const [calm] = useState(prefersReducedMotion);
@@ -446,6 +448,7 @@ function Battle({ world, lesson, questions, skipIntro, onExit, onFinish }: Props
                 ? "That was your last shield!"
                 : `${name} broke a shield${stage === 2 ? " and healed" : ""}. ${battle.shields} left.`)
             }
+            perRight={perRight}
             nextLabel={result === "won" ? "Finish the boss! 💥" : "Continue"}
             onCheck={check}
             onNext={nextQuestion}

@@ -11,6 +11,8 @@ import { QuizRunner } from "@/components/cyber/QuizRunner";
 import { BossBattle, bossName } from "@/components/cyber/BossBattle";
 import { usePlayer } from "@/contexts/GameContext";
 import type { World, Lesson } from "@/lib/gameData";
+import { VIP_XP } from "@/lib/vip";
+import { VipBadge } from "@/components/vip/VipBadge";
 
 export default function Quiz() {
   const [, params] = useRoute("/quiz/:worldId/:lessonId");
@@ -27,7 +29,8 @@ export default function Quiz() {
 
 function QuizAttempt({ world, lesson, rematch, onRetry }: { world: World; lesson: Lesson; rematch: boolean; onRetry: () => void }) {
   const [, navigate] = useLocation();
-  const { finishLesson, progress } = usePlayer();
+  const { finishLesson, progress, vip } = usePlayer();
+  const perRight = vip ? VIP_XP : 0;
   const [questions] = useState(() => prepareQuiz(world, lesson));
   const [startedAt] = useState(() => Date.now());
   const [outcome, setOutcome] = useState<LessonOutcome | null>(null);
@@ -42,6 +45,7 @@ function QuizAttempt({ world, lesson, rematch, onRetry }: { world: World; lesson
           lesson={lesson}
           questions={questions}
           skipIntro={rematch}
+          perRight={perRight}
           onExit={() => navigate(`/learn/${world.id}`)}
           onFinish={(answers, won) => setOutcome(finishLesson(lesson, answers, lessonSeconds(lesson.id, startedAt), won))}
         />
@@ -55,6 +59,7 @@ function QuizAttempt({ world, lesson, rematch, onRetry }: { world: World; lesson
         <div className="absolute inset-0 bg-[#f4fafb]" />
         <QuizRunner
           questions={questions}
+          perRight={perRight}
           onExit={() => navigate(`/learn/${world.id}`)}
           onFinish={(answers) => setOutcome(finishLesson(lesson, answers, lessonSeconds(lesson.id, startedAt)))}
         />
@@ -106,6 +111,11 @@ function QuizAttempt({ world, lesson, rematch, onRetry }: { world: World; lesson
           </h1>
         }
       >
+        {outcome.vipXp > 0 && (
+          <p className="mt-4 flex items-center gap-2 text-[15px] font-extrabold">
+            <VipBadge /> +{outcome.vipXp} XP of that is your bonus
+          </p>
+        )}
         {collectible && (
           <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 animate-pop-in">
             <img src={collectible.img} alt="" className="w-12 h-12" />

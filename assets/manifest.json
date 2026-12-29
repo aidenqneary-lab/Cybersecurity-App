@@ -1,6 +1,6 @@
 {
   "description": "PNG/WebP artwork used by the app. Entries marked \"edited\" had leftover background removed after export; the rest are the exact originals.",
-  "assetCount": 66,
+  "assetCount": 69,
   "assets": [
     {
       "key": "bgCyber",
@@ -597,6 +597,36 @@
       "originalSource": "Supplied artwork; empty border trimmed on 2026-12-28",
       "bytes": 496187,
       "sha256": "15f1e06686e783ee1cfdaf58d316cfffda3856200c40ec03ee144389b10afcf9"
+    },
+    {
+      "key": "charAce",
+      "path": "assets/images/heroes/ace.png",
+      "originalSource": "Supplied artwork; floor shadow removed on 2026-12-28",
+      "id": "ace",
+      "name": "Ace the V.I.P",
+      "rarity": "vip",
+      "bytes": 965331,
+      "sha256": "e81ef2aebdc5609913d20dfc9eda30aaa4f39a553f9982598fdbd4d84c316978"
+    },
+    {
+      "key": "charKindle",
+      "path": "assets/images/heroes/kindle.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-29",
+      "id": "kindle",
+      "name": "Kindle the Flamecape",
+      "rarity": "streak",
+      "bytes": 890560,
+      "sha256": "e7ebc9f62c619434b3069281cb9da61e1813324359e5c148dcff5ea752121acc"
+    },
+    {
+      "key": "charPhoenix",
+      "path": "assets/images/heroes/phoenix.png",
+      "originalSource": "Supplied artwork; background cut out on 2026-12-29",
+      "id": "phoenix",
+      "name": "Phoenix the Everflame",
+      "rarity": "streak",
+      "bytes": 1300503,
+      "sha256": "1a13bdca5a06c06c7a532e46d40d211bf9ab58b4b0c8ee147c07302b9197b84b"
     }
   ]
 }

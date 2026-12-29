@@ -5,20 +5,22 @@
  * Fonts: Baloo 2 (display) + Nunito (body). Chunky 3D buttons, soft cards.
  * Layout: header + stat pills → XP booster (if any) → hero tip of the day → tasks from a teacher (if any) → Daily Mission card → Review card
  *   (when there are missed questions) → Hero Shop "Featured Agent" card → streak bar.
- *   Paid upgrades are never shown to kids; "Agent Plus" lives in the parent dashboard.
+ *   V.I.P is only advertised in the shop, never here; V.I.P agents get their Smart Practice card.
  */
 import { useEffect, useRef } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { ASSETS, CHARACTERS, COLLECTIBLES, SHOP_THEMES, RARITY } from "@/lib/gameData";
 import { nextOpenLesson } from "@/lib/classroom";
-import { FREEZE_COST, MAX_FREEZES, MISSIONS, heroRequirements, lessonPath, missionStatus, tipForDay } from "@/lib/gameRules";
+import { MISSIONS, heroRequirements, lessonPath, missionStatus, tipForDay } from "@/lib/gameRules";
 import { AppLayout } from "@/components/cyber/AppLayout";
+import { FreezeRow } from "@/components/streak/FreezeRow";
 import { ChunkyButton, StatPill } from "@/components/cyber/UI";
 import { BoosterPill } from "@/components/chests/BoosterPill";
+import { VipBadge } from "@/components/vip/VipBadge";
+import { canPractise } from "@/lib/smartPractice";
 import { TeacherTasks } from "@/components/cyber/TeacherTasks";
 import { usePlayer } from "@/contexts/GameContext";
-import { toast } from "sonner";
-import { Flame, Gift, Lightbulb, Play, RotateCcw, ShoppingBag, Snowflake, Star, Target } from "lucide-react";
+import { ChevronRight, Crosshair, Flame, Gift, Lightbulb, Play, RotateCcw, ShoppingBag, Star, Target } from "lucide-react";
 
 export default function Home() {
   const {
@@ -33,8 +35,8 @@ export default function Home() {
     rotateFeatured,
     characterImg,
     level,
+    vip,
     claimMission,
-    buyFreeze,
   } = usePlayer();
   const selectedCharacter = progress.selectedCharacter;
   const [, navigate] = useLocation();
@@ -69,7 +71,6 @@ export default function Home() {
   const continueTraining = () =>
     navigate(up ? lessonPath(up.world, up.lesson) : "/learn");
   const reviewCount = progress.mistakes.length;
-  const freezes = progress.streak.freezes;
 
   return (
     <AppLayout>
@@ -79,18 +80,18 @@ export default function Home() {
           <div className="flex items-center gap-2 min-w-0">
             <img src={ASSETS.logo} alt="" className="w-10 h-10 shrink-0" />
             <div className="min-w-0">
-              <p className="text-[13px] font-bold text-[#5b6b85] leading-none">Welcome back,</p>
+              <p className="flex items-center gap-1.5 text-[13px] font-bold text-[#5b6b85] leading-none">
+                Welcome back, {vip && <VipBadge className="py-px text-[11px]" />}
+              </p>
               <p className="font-display font-extrabold text-[#15294d] leading-tight truncate text-lg">
                 {name}!
               </p>
             </div>
           </div>
           <div className="flex gap-1.5 shrink-0">
-            <StatPill
-              icon={<Flame size={16} className="text-[#ff7a59]" aria-label="Day streak" />}
-              value={streak}
-              color="#ff7a59"
-            />
+            <Link href="/streak" aria-label={`${streak}-day streak. See your streak`} className="rounded-full outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]/50">
+              <StatPill icon={<Flame size={16} className="text-[#ff7a59]" />} value={streak} color="#ff7a59" />
+            </Link>
             <StatPill
               icon={<img src={ASSETS.colKey} alt="Cyber Keys" className="w-[20px] h-[20px] object-contain drop-shadow-sm" />}
               value={keys}
@@ -179,6 +180,25 @@ export default function Home() {
           </div>
         </div>
 
+        {/* ===== V.I.P: Smart Practice ===== */}
+        {vip && canPractise(progress) && (
+          <button
+            onClick={() => navigate("/practice")}
+            className="vip-page w-full text-left rounded-3xl p-4 flex items-center gap-3 text-white animate-rise-in active:translate-y-[2px] transition-transform"
+          >
+            <span className="w-12 h-12 rounded-2xl grid place-items-center bg-[#ffc93c] text-[#3a2000] shrink-0">
+              <Crosshair size={24} strokeWidth={2.6} />
+            </span>
+            <span className="flex-1">
+              <span className="block font-display font-extrabold leading-tight text-[17px]">Smart Practice</span>
+              <span className="block text-[14px] font-bold text-white/85">
+                {progress.practisedOn === today ? "Done for today! Go again any time." : "Today's questions, picked for you."}
+              </span>
+            </span>
+            <ChevronRight size={22} strokeWidth={3} className="shrink-0 text-[#ffd45e]" />
+          </button>
+        )}
+
         {/* ===== Review missed questions ===== */}
         {reviewCount > 0 && (
           <button
@@ -259,7 +279,7 @@ export default function Home() {
 
         {/* ===== Streak bar + streak freezes ===== */}
         <div className="rounded-3xl bg-white border-2 border-[#dce7ea] shadow-[0_4px_0_#dce7ea] p-3 animate-rise-in">
-          <div className="flex items-center gap-2">
+          <Link href="/streak" className="flex items-center gap-2 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]/50">
             <img src={ASSETS.mascotCheer} alt="" className="w-14 h-14 shrink-0 animate-bob" />
             <p className="flex-1 text-sm font-bold text-[#15294d] leading-snug">
               {streak > 0 ? (
@@ -277,23 +297,9 @@ export default function Home() {
               </span>
               <span className="text-[12px] font-extrabold text-[#5b6b85] mt-0.5">Day Streak</span>
             </div>
-          </div>
-          <div className="mt-3 flex items-center gap-2 rounded-2xl bg-[#eef8fb] px-3 py-2">
-            <Snowflake size={18} className="text-[#3aa0d6] shrink-0" />
-            <p className="flex-1 text-[13px] font-bold text-[#3c4a63] leading-snug">
-              Streak freezes: <strong>{freezes}/{MAX_FREEZES}</strong>. A freeze saves your streak if you miss a day.
-            </p>
-            <button
-              disabled={freezes >= MAX_FREEZES}
-              onClick={() => {
-                const r = buyFreeze();
-                if (r.ok) toast.success("Streak freeze ready! ❄️");
-                else toast.error("Not yet, Agent!", { description: r.reason });
-              }}
-              className="shrink-0 inline-flex items-center gap-1 rounded-full bg-white border-2 border-[#bfe0ef] px-2.5 py-1 text-[13px] font-extrabold text-[#1f5f86] disabled:opacity-50"
-            >
-              <img src={ASSETS.colKey} alt="" className="w-4 h-4" /> {FREEZE_COST}
-            </button>
+          </Link>
+          <div className="mt-3">
+            <FreezeRow />
           </div>
         </div>
       </div>

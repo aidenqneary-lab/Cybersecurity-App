@@ -4,7 +4,7 @@
  * the stage behind the hero is a Rive artboard (ShopArt).
  */
 import { useRef, type PointerEvent } from "react";
-import { Award, Check, Flame, Gem, Star } from "lucide-react";
+import { Award, Check, Crown, Flame, Gem, Star } from "lucide-react";
 import { ASSETS, COLLECTIBLES, RARITY, type Character } from "@/lib/gameData";
 import type { HeroRequirement } from "@/lib/gameRules";
 import { cn } from "@/lib/utils";
@@ -16,17 +16,18 @@ export const lookVars = (rarity: Character["rarity"]) => {
   return { "--tint": RARITY_LOOK[rarity].tint, "--soft": bg, "--ink": color } as React.CSSProperties;
 };
 
-/** The hero's rarity in a pill. Limited gets its own shiny green one. */
+/** The hero's rarity in a pill. Limited gets its own shiny green one, V.I.P a gold one. */
 export function RarityBadge({ rarity, className }: { rarity: Character["rarity"]; className?: string }) {
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide",
-        rarity === "limited" ? "limited-badge" : "bg-white/95 text-[var(--ink)]",
+        rarity === "limited" ? "limited-badge" : rarity === "vip" ? "vip-badge" : "bg-white/95 text-[var(--ink)]",
         className,
       )}
     >
       {rarity === "limited" && <Gem size="1.15em" strokeWidth={2.8} aria-hidden />}
+      {rarity === "vip" && <Crown size="1.15em" strokeWidth={2.8} aria-hidden />}
       {RARITY[rarity].label}
     </span>
   );

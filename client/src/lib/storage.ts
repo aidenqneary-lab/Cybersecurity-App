@@ -7,6 +7,7 @@
 import type { Classroom, ModuleModes } from "./classroom";
 import type { KidProgress } from "./gameRules";
 import type { JoinedClass, OnlineClass } from "./online";
+import type { VipPlan } from "./vip";
 
 export interface KidProfile {
   id: string;
@@ -37,6 +38,8 @@ export interface Family {
   /** The Google account that signed in on this device. Missing on families set up before Google sign-in. */
   google?: GoogleAccount | null;
   kids: KidProfile[];
+  /** The V.I.P subscription, if there is one, and who has it. */
+  vip?: VipPlan;
   /** Tasks and module rules, when a teacher runs this device. */
   classroom?: Classroom;
   /** Set once the teacher has a class code. */

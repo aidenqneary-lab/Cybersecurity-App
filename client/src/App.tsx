@@ -26,7 +26,13 @@ import Parent from "./pages/Parent";
 import Privacy from "./pages/Privacy";
 import Teacher from "./pages/Teacher";
 import Join from "./pages/Join";
+import Practice from "./pages/Practice";
+import Stats from "./pages/Stats";
+import Society from "./pages/Society";
+import Streak from "./pages/Streak";
 import ChestTest from "./pages/ChestTest";
+import StreakTest from "./pages/StreakTest";
+import { StreakMoment } from "./components/streak/StreakMoment";
 
 /** Screens that need a kid profile picked; otherwise go to the profile picker. */
 function KidRoute({ component: Page }: { component: ComponentType }) {
@@ -44,7 +50,7 @@ function ParentRoute({ component: Page }: { component: ComponentType }) {
 
 function Router() {
   const [location] = useLocation();
-  const { lockParent } = useGame();
+  const { lockParent, kid } = useGame();
   // Leaving the grown-up pages locks them, so a kid can't tap Back into them.
   useEffect(() => {
     if (!/^\/(teacher|parent|privacy)(\/|$)/.test(location)) lockParent();
@@ -56,37 +62,46 @@ function Router() {
   useEffect(() => {
     if (joining) setReplay(false); // a join link goes straight to its class
   }, [joining]);
-  if (replay && !joining && location !== "/" && location !== "/privacy" && location !== "/chests") {
+  if (replay && !joining && location !== "/" && location !== "/privacy" && location !== "/chests" && location !== "/streaks") {
     return <Login onReplayDone={() => setReplay(false)} />;
   }
 
   return (
-    <Switch>
-      <Route path="/" component={Loading} />
-      <Route path="/login">{() => <Login />}</Route>
-      <Route path="/grownups">{() => <Login />}</Route>
-      <Route path="/privacy" component={Privacy} />
-      <Route path="/home">{() => <KidRoute component={Home} />}</Route>
-      <Route path="/learn">{() => <KidRoute component={Learn} />}</Route>
-      <Route path="/learn/:worldId">{() => <KidRoute component={Learn} />}</Route>
-      <Route path="/lesson/:worldId/:lessonId">{() => <KidRoute component={Lesson} />}</Route>
-      <Route path="/quiz/:worldId/:lessonId">{() => <KidRoute component={Quiz} />}</Route>
-      <Route path="/skip/:worldId">{() => <KidRoute component={SkipTest} />}</Route>
-      <Route path="/review">{() => <KidRoute component={Review} />}</Route>
-      <Route path="/shop/:tab?">{() => <KidRoute component={Shop} />}</Route>
-      <Route path="/other">{() => <KidRoute component={Other} />}</Route>
-      <Route path="/missions">{() => <KidRoute component={Missions} />}</Route>
-      <Route path="/badges">{() => <KidRoute component={Badges} />}</Route>
-      <Route path="/profile">{() => <KidRoute component={Profile} />}</Route>
-      <Route path="/leaderboard">{() => <KidRoute component={Leaderboard} />}</Route>
-      <Route path="/parent">{() => <ParentRoute component={Parent} />}</Route>
-      <Route path="/teacher/*?" component={Teacher} />
-      <Route path="/join/:code?">{({ code }) => <Join key={code ?? ""} code={code} />}</Route>
-      {/* For trying out the treasure chests. No page links to it, and it saves nothing to a player. */}
-      <Route path="/chests" component={ChestTest} />
-      <Route path="/404" component={NotFound} />
-      <Route component={NotFound} />
-    </Switch>
+    <>
+      <Switch>
+        <Route path="/" component={Loading} />
+        <Route path="/login">{() => <Login />}</Route>
+        <Route path="/grownups">{() => <Login />}</Route>
+        <Route path="/privacy" component={Privacy} />
+        <Route path="/home">{() => <KidRoute component={Home} />}</Route>
+        <Route path="/learn">{() => <KidRoute component={Learn} />}</Route>
+        <Route path="/learn/:worldId">{() => <KidRoute component={Learn} />}</Route>
+        <Route path="/lesson/:worldId/:lessonId">{() => <KidRoute component={Lesson} />}</Route>
+        <Route path="/quiz/:worldId/:lessonId">{() => <KidRoute component={Quiz} />}</Route>
+        <Route path="/skip/:worldId">{() => <KidRoute component={SkipTest} />}</Route>
+        <Route path="/review">{() => <KidRoute component={Review} />}</Route>
+        <Route path="/practice/:topic?">{() => <KidRoute component={Practice} />}</Route>
+        <Route path="/streak">{() => <KidRoute component={Streak} />}</Route>
+        <Route path="/stats">{() => <KidRoute component={Stats} />}</Route>
+        <Route path="/society">{() => <KidRoute component={Society} />}</Route>
+        <Route path="/shop/:tab?">{() => <KidRoute component={Shop} />}</Route>
+        <Route path="/other">{() => <KidRoute component={Other} />}</Route>
+        <Route path="/missions">{() => <KidRoute component={Missions} />}</Route>
+        <Route path="/badges">{() => <KidRoute component={Badges} />}</Route>
+        <Route path="/profile">{() => <KidRoute component={Profile} />}</Route>
+        <Route path="/leaderboard">{() => <KidRoute component={Leaderboard} />}</Route>
+        <Route path="/parent">{() => <ParentRoute component={Parent} />}</Route>
+        <Route path="/teacher/*?" component={Teacher} />
+        <Route path="/join/:code?">{({ code }) => <Join key={code ?? ""} code={code} />}</Route>
+        {/* For trying out the treasure chests. No page links to it, and it saves nothing to a player. */}
+        <Route path="/chests" component={ChestTest} />
+        {/* The same for the day streak. */}
+        <Route path="/streaks" component={StreakTest} />
+        <Route path="/404" component={NotFound} />
+        <Route component={NotFound} />
+      </Switch>
+      {kid && <StreakMoment />}
+    </>
   );
 }
 

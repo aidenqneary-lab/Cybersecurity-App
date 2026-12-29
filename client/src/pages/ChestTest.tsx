@@ -21,7 +21,7 @@ import {
   type ChestTier,
   type OpenedChest,
 } from "@/lib/chests";
-import { CHARACTERS, RARITY } from "@/lib/gameData";
+import { CHARACTERS, RARITY, inMainShop } from "@/lib/gameData";
 import { newProgress } from "@/lib/gameRules";
 import { cn } from "@/lib/utils";
 
@@ -133,8 +133,7 @@ export default function ChestTest() {
 
   const agents = CHARACTERS.filter(
     (c) =>
-      !c.kit &&
-      !c.limited &&
+      inMainShop(c) &&
       (colour === "rare" ? ["rare", "epic"] : colour === "legendary" ? ["legendary", "mythical", "angelic"] : []).includes(c.rarity),
   );
 

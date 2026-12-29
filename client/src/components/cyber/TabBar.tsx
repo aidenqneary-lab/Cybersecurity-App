@@ -11,7 +11,7 @@ const TABS = [
   { to: "/shop", label: "Shop", icon: ShoppingBag },
   { to: "/badges", label: "Badges", icon: Award },
   { to: "/profile", label: "Profile", icon: User },
-  { to: "/other", label: "Other", icon: LayoutGrid, also: ["/missions"] },
+  { to: "/other", label: "Other", icon: LayoutGrid, also: ["/missions", "/streak", "/stats", "/society"] },
 ];
 
 export function TabBar() {

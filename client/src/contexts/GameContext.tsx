@@ -13,6 +13,8 @@ import * as rules from "@/lib/gameRules";
 import * as chests from "@/lib/chests";
 import { accessFor, classFor, forgetStudent, newClassroom, openTasks, recordTaskRun, type Classroom, type ModuleModes } from "@/lib/classroom";
 import { api } from "@/lib/online";
+import { applyPractice, type PracticeOutcome } from "@/lib/smartPractice";
+import { VIP_HERO, VIP_XP, isVip, setMember, withVip, type VipPlan } from "@/lib/vip";
 import { useOnlineClass, type OnlineActions } from "./useOnlineClass";
 import type { AnswerResult, FeedbackRating, KidProgress, LessonOutcome, SkipOutcome } from "@/lib/gameRules";
 import {
@@ -63,6 +65,8 @@ interface GameState {
   lockParent: () => void;
   changePin: (pin: string) => Promise<void>;
   deleteAllData: () => void;
+  /** Start, change or stop the V.I.P plan. Until payments exist, only the dev switch starts one. */
+  setVip: (vip: VipPlan | undefined) => void;
 
   /** Class codes: the teacher's online class, or the class a student joined. */
   online: OnlineActions;
@@ -71,6 +75,7 @@ interface GameState {
   /** `won` decides boss battles; other lessons use the pass mark. */
   finishLesson: (lesson: Lesson, answers: AnswerResult[], seconds: number, won?: boolean) => LessonOutcome;
   finishReview: (answers: AnswerResult[], seconds: number) => { xp: number; fixed: number; boosted: boolean };
+  finishPractice: (answers: AnswerResult[], seconds: number) => PracticeOutcome;
   finishSkip: (world: World, answers: AnswerResult[], total: number, seconds: number) => SkipOutcome;
   claimMission: (id: string) => boolean;
   /** Opens a chest and saves its reward straight away. Null if it isn't ready. */
@@ -81,6 +86,8 @@ interface GameState {
   unlockCharacter: (id: string) => { ok: boolean; reason?: string };
   selectCharacter: (id: string) => void;
   buyFreeze: () => { ok: boolean; reason?: string };
+  /** The player has seen today's streak screen. */
+  seeStreak: () => void;
   featuredId: string;
   rotateFeatured: () => void;
 }
@@ -120,6 +127,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const kid = family?.kids.find((k) => k.id === kidId) ?? null;
+  /** Extra XP the active kid gets for each right answer. */
+  const perRight = kidId && isVip(family, kidId) ? VIP_XP : 0;
 
   const { queueStudent, ...onlineClass } = useOnlineClass({
     family,
@@ -291,6 +300,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       commit({
         ...fam,
         kids: fam.kids.filter((k) => k.id !== id),
+        vip: fam.vip && setMember(fam.vip, id, false),
         classroom: fam.classroom && forgetStudent(fam.classroom, id, true),
       });
       if (kidId === id) {
@@ -363,12 +373,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setParentUnlocked(false);
   }, [commit]);
 
+  const setVip = useCallback(
+    (vip: VipPlan | undefined) => {
+      const fam = familyRef.current;
+      if (fam) commit(withVip(fam, vip));
+    },
+    [commit],
+  );
+
   /* ----- gameplay ----- */
 
   const finishLesson = useCallback(
     (lesson: Lesson, answers: AnswerResult[], seconds: number, won?: boolean) => {
       const r = updateKid((p, day) =>
-        rules.applyLessonResult(p, { lesson, answers, seconds, today: day, won, boosted: chests.boostedRun(p, seconds, Date.now()) }),
+        rules.applyLessonResult(p, { lesson, answers, seconds, today: day, won, perRight, boosted: chests.boostedRun(p, seconds, Date.now()) }),
       );
       if (!r) throw new Error("No active profile");
       announce(r.outcome.newBadges, r.outcome.collectible);
@@ -389,19 +407,31 @@ export function GameProvider({ children }: { children: ReactNode }) {
       }
       return r.outcome;
     },
-    [updateKid, commit, kidId],
+    [updateKid, commit, kidId, perRight],
   );
 
   const finishReview = useCallback(
     (answers: AnswerResult[], seconds: number) => {
       const r = updateKid((p, day) => {
         const boosted = chests.boostedRun(p, seconds, Date.now());
-        return { ...rules.applyReviewResult(p, { answers, seconds, today: day, boosted }), boosted };
+        return { ...rules.applyReviewResult(p, { answers, seconds, today: day, boosted, perRight }), boosted };
       });
       if (r) announce(r.newBadges);
       return { xp: r?.xp ?? 0, fixed: r?.fixed ?? 0, boosted: r?.boosted ?? false };
     },
-    [updateKid],
+    [updateKid, perRight],
+  );
+
+  const finishPractice = useCallback(
+    (answers: AnswerResult[], seconds: number) => {
+      const r = updateKid((p, day) =>
+        applyPractice(p, { answers, seconds, today: day, perRight, boosted: chests.boostedRun(p, seconds, Date.now()) }),
+      );
+      if (!r) throw new Error("No active profile");
+      announce(r.outcome.newBadges);
+      return r.outcome;
+    },
+    [updateKid, perRight],
   );
 
   const finishSkip = useCallback(
@@ -456,14 +486,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const selectCharacter = useCallback(
     (id: string) => {
-      updateKid((p) => ({ progress: p.ownedCharacters.includes(id) ? { ...p, selectedCharacter: id } : p }));
+      const allowed = (p: KidProgress) => p.ownedCharacters.includes(id) || (id === VIP_HERO.id && perRight > 0);
+      updateKid((p) => ({ progress: allowed(p) ? { ...p, selectedCharacter: id } : p }));
     },
-    [updateKid],
+    [updateKid, perRight],
   );
 
   const buyFreeze = useCallback(() => {
     const r = updateKid((p) => rules.buyFreeze(p));
     return r ? { ok: r.ok, reason: r.reason } : { ok: false, reason: "No active profile" };
+  }, [updateKid]);
+
+  const seeStreak = useCallback(() => {
+    updateKid((p) => ({ progress: { ...p, streak: { ...p.streak, celebrated: p.streak.lastDate ?? undefined } } }));
   }, [updateKid]);
 
   // Featured agent rotates through the premium roster (every few hours, and when
@@ -500,9 +535,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
         lockParent,
         changePin,
         deleteAllData,
+        setVip,
         online,
         finishLesson,
         finishReview,
+        finishPractice,
         finishSkip,
         claimMission,
         openChest,
@@ -511,6 +548,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         unlockCharacter,
         selectCharacter,
         buyFreeze,
+        seeStreak,
         featuredId,
         rotateFeatured,
       }}
@@ -543,6 +581,8 @@ export function usePlayer() {
     /** Unfinished tasks from the teacher, soonest due first. */
     tasks: room ? openTasks(room, kid.id, game.today) : [],
     name: kid.username,
+    /** This kid has a place on the V.I.P plan. */
+    vip: isVip(game.family, kid.id),
     xp: p.xp,
     keys: p.keys,
     badgeCount: p.badges.length,

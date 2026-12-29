@@ -17,7 +17,7 @@ A React + TypeScript cybersecurity learning app for children aged 7–13. It inc
 
 ### The hero shop
 
-`/shop` has four sections: Heroes (Shop, My Heroes, Kits and Limiteds), Subscriptions, Banners and Keys. Subscriptions and Banners are empty for now and show an "on the way" message, set in `EMPTY` in [`client/src/pages/Shop.tsx`](client/src/pages/Shop.tsx). Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
+`/shop` has four sections: Heroes (Shop, My Heroes, Kits and Limiteds), Subscriptions, Banners and Keys. Banners is empty for now and shows an "on the way" message, set in `EMPTY` in [`client/src/pages/Shop.tsx`](client/src/pages/Shop.tsx). Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
 
 - **Add a hero:** add an entry with a rarity and an `unlock`, which can mix Cyber Keys, a level, badges, a best streak and collectibles. No `unlock` means it's a free starter. Keys are spent; everything else only has to be reached.
 - **Tease a hero:** add a line to `COMING_SOON` in the same file, and delete it when the hero arrives.
@@ -26,12 +26,36 @@ A React + TypeScript cybersecurity learning app for children aged 7–13. It inc
 - **Key packs:** `KEY_PACKS` in the same file. **Nothing can be bought yet:** there is no checkout, the amounts and prices are placeholders, and tapping a pack only says so. Real sales need a payment provider and a check that a grown-up agrees.
 - **Animations:** the shop front, stages, chests and key packs are Rive artboards in `assets/animations/shop.riv`, listed at the top of [`client/src/components/shop/ShopArt.tsx`](client/src/components/shop/ShopArt.tsx).
 
+### V.I.P
+
+V.I.P is a subscription: **Just me** is $5 a month for one agent, and **Family** is $10 a month for you and up to 5 others. The prices, places, bonus and rules live in [`client/src/lib/vip.ts`](client/src/lib/vip.ts), covered by `vip.test.ts`. The sales page is Shop → Subscriptions ([`client/src/components/shop/Vip.tsx`](client/src/components/shop/Vip.tsx)).
+
+- **It can't be bought yet.** There is no checkout. Under `pnpm dev` only, a switch at the bottom of Shop → Subscriptions turns a plan on for testing. The plan is saved on the family in local storage, so it isn't proof that anyone paid. Real sales need a payment provider, a grown-up's approval and a server that checks who has paid.
+- **Family places** are agents on the same device, and a grown-up changes them in the Parent Dashboard. Sharing with other devices needs online accounts.
+- **Ace the V.I.P:** a hero only V.I.P agents can use. The player goes back to Bolt when V.I.P ends.
+- **XP boost:** +2 XP for every right answer in lessons, boss battles, Review and Smart Practice. XP boosters don't double it, and test-outs don't give it.
+- **Smart Practice** (`/practice`): 10 questions picked for the player: up to 4 they missed, 4 from their weakest topics and 2 to keep old topics fresh. Missed ones come back once at the end. The first practice of the day gives +20 XP. The picking rules are in [`client/src/lib/smartPractice.ts`](client/src/lib/smartPractice.ts).
+- **Live stats** (`/stats`): a score that moves during each quiz, plus today, trends over 7, 30 or 90 days, topics and trickiest questions, from [`client/src/lib/liveStats.ts`](client/src/lib/liveStats.ts).
+- **Shadow Shields Society** (`/society`): a teaser only, until its details are decided.
+- **No ads:** nobody sees ads today, V.I.P or not.
+
+### Day streak
+
+Playing every day grows a streak. A day counts once the player passes a lesson, wins a boss battle, passes a test-out, fixes a Review question or gets a Smart Practice question right. `updateStreak` and `finishRun` in [`gameRules.ts`](client/src/lib/gameRules.ts) change it, and [`client/src/lib/dayStreak.ts`](client/src/lib/dayStreak.ts) works out what the screens show, covered by `dayStreak.test.ts`.
+
+- **Streak screen:** shows once a day, when the player leaves the results of the first thing they pass (`StreakMoment.tsx`). The flame catches fire, the number goes up and today gets its tick.
+- **Streak heroes:** Kindle the Flamecape joins at 100 days and Phoenix the Everflame at 365. They have the `streak` rarity, so they are never sold, featured or found in chests. They join by themselves and stay when the streak ends. The days are `unlock.streak` in `CHARACTERS`.
+- **Freezes:** a held freeze covers a missed day by itself, and that day shows a snowflake.
+- **My streak** (`/streak`): the flame (grey until something is passed that day), the last 7 days, freezes and both heroes. Open it from Home, Profile or Other.
+- **Test page:** open `/#/streaks` to play the screen for any day, such as 100 or 365. Nothing there is saved to a player, and no page links to it.
+- **Animations:** `assets/animations/daystreak.riv`, listed at the top of [`client/src/components/streak/StreakArt.tsx`](client/src/components/streak/StreakArt.tsx).
+
 ### Treasure chests and XP boosters
 
 A chest waits on the Learn page after every 4th lesson of a world (19 in all). It opens once those 4 lessons are passed; lessons skipped with a test-out have to be practised first. The rules and every number live in [`client/src/lib/chests.ts`](client/src/lib/chests.ts), covered by `chests.test.ts`.
 
 - **Colours:** every chest looks blue until it's tapped. 75 in 100 stay blue (common), 20 turn orange (rare) and 5 turn red (legendary), set in `CHEST_SETTINGS`.
-- **Rewards:** a common chest holds 20 to 40 Cyber Keys or an XP booster. A rare one holds 60 to 100 keys or a Rare or Epic agent. A legendary one always holds a Legendary, Mythical or Angelic agent, or 250 to 300 keys if the player has them all. Kit and limited heroes never come from chests.
+- **Rewards:** a common chest holds 20 to 40 Cyber Keys or an XP booster. A rare one holds 60 to 100 keys or a Rare or Epic agent. A legendary one always holds a Legendary, Mythical or Angelic agent, or 250 to 300 keys if the player has them all. Kit, limited, streak and V.I.P heroes never come from chests.
 - **Saved on the first tap**, so closing a chest early loses nothing.
 - **XP booster:** doubles XP (not keys) from lessons and Review for 15 minutes of real time. It can be saved for later. Two in a row add up to 30 minutes.
 - **Test page:** open `/#/chests` to play any chest and prize, see the row in every state, and try other chances and amounts. Nothing there is saved to a player, and no page links to it. Changes only reach players once they are copied into `CHEST_SETTINGS`.
@@ -44,9 +68,9 @@ Use Node.js 22.13+ and pnpm 10. Install dependencies with `pnpm install --frozen
 
 ## Artwork is included in this repository
 
-The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **66 images**: **40 hero artworks**, **10 league emblems**, and **16 supporting UI images**, including mascots, backgrounds, the logo, collectibles, the XP booster, and badge icons. The hero collection includes the 39 selectable characters plus the existing, currently unused Inferno artwork.
+The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **69 images**: **43 hero artworks**, **10 league emblems**, and **16 supporting UI images**, including mascots, backgrounds, the logo, collectibles, the XP booster, and badge icons. The hero collection includes the 42 selectable characters plus the existing, currently unused Inferno artwork.
 
-[`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. Most images preserve the original file bytes. The exceptions are the heroes added for the shop (Trek, Trace, Combo, Vector, Halo the six kit heroes and the three limited heroes), whose backgrounds were cut out here, and Blaze, Starlight and Sage, whose cutouts were cleaned up.
+[`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. Most images preserve the original file bytes. The exceptions are the heroes added for the shop (Trek, Trace, Combo, Vector, Halo, the six kit heroes, the three limited heroes, Ace and the two streak heroes), whose backgrounds were cut out here, and Blaze, Starlight and Sage, whose cutouts were cleaned up.
 
 The app doesn't ship these full-size originals (about 70 MB). `pnpm images` ([`scripts/optimize-images.mjs`](scripts/optimize-images.mjs)) generates small WebP copies in `assets/web` (about 1 MB in total), and [`client/src/lib/imageAssets.ts`](client/src/lib/imageAssets.ts) points at those. Re-run `pnpm images` after adding or changing artwork. The UI no longer needs Manus storage credentials or the old storage proxy to load its artwork.
 

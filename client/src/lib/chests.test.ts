@@ -101,6 +101,7 @@ describe("what's inside", () => {
       expect(tier).not.toBe("common");
       expect(hero.kit).toBeUndefined();
       expect(hero.limited).toBeUndefined();
+      expect(hero.vip).toBeUndefined();
       expect(p.ownedCharacters).not.toContain(hero.id);
     }
     expect(count.common / 20000).toBeCloseTo(0.75, 1);

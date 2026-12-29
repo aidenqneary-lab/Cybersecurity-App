@@ -16,7 +16,7 @@ const SECTIONS: { heading: string; body: string[] }[] = [
   {
     heading: "What is stored, and where",
     body: [
-      "To save progress, the app stores the following in your browser's local storage on this device: each agent's generated name (like \"SwiftFalcon42\"), chosen hero, lesson scores, XP, rewards, and the dates and minutes of practice.",
+      "To save progress, the app stores the following in your browser's local storage on this device: each agent's generated name (like \"SwiftFalcon42\"), chosen hero, lesson scores, XP, rewards, V.I.P plan, and the dates and minutes of practice.",
       "If a teacher runs a class here, it also stores the student names the teacher types, the tasks they set and how each student did on them. Teachers can use first names, initials or nicknames.",
       "If a grown-up sets up access, it also stores a scrambled (hashed) copy of their PIN and the date they accepted this policy. The PIN itself is never stored.",
       "When you sign in with Google, the app also stores the Google account's name, email address and account ID on this device, so it can recognise you next time. It does not keep the Google sign-in token.",

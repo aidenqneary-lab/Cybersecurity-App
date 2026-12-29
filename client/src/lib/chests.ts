@@ -6,7 +6,7 @@
  * the first tap, and the chest may turn orange (rare) or red (legendary) on the way.
  * Pure functions, like gameRules.ts, and covered by chests.test.ts.
  */
-import { CHARACTERS, WORLDS, type Character, type Rarity, type World } from "./gameData";
+import { CHARACTERS, WORLDS, inMainShop, type Character, type Rarity, type World } from "./gameData";
 import { isPassed, type KidProgress } from "./gameRules";
 
 export type ChestTier = "common" | "rare" | "legendary";
@@ -97,7 +97,7 @@ function rollKeys(tier: ChestTier, rand: () => number, settings: ChestSettings):
 
 /** An agent this player doesn't have yet, or null if they have all that this chest can hold. */
 function rollHero(p: KidProgress, tier: ChestTier, rand: () => number): Character | null {
-  const left = CHARACTERS.filter((c) => !c.kit && !c.limited && !p.ownedCharacters.includes(c.id));
+  const left = CHARACTERS.filter((c) => inMainShop(c) && !p.ownedCharacters.includes(c.id));
   const weights = (Object.entries(HERO_WEIGHTS[tier]) as [Rarity, number][]).filter(([r]) => left.some((c) => c.rarity === r));
   if (!weights.length) return null;
   const rarity = pickWeighted(weights, rand);

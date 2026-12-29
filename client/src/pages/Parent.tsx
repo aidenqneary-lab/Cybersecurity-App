@@ -1,13 +1,14 @@
 /**
  * Parent Dashboard (behind the grown-up PIN).
  * Real progress for each agent profile on this device, conversation starters,
- * profile management, and privacy controls. Paid plans are only ever shown here.
+ * profile management, and privacy controls. A grown-up picks who has V.I.P here.
  */
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 import { PhoneShell, ChunkyButton, PinField } from "@/components/cyber/UI";
 import { KidSetup } from "@/components/cyber/KidSetup";
+import { VipSettings } from "@/components/vip/VipSettings";
 import { ClassOverview } from "@/components/cyber/ClassOverview";
 import { useGame } from "@/contexts/GameContext";
 import { ASSETS, CHARACTERS, WORLDS, levelFromXp } from "@/lib/gameData";
@@ -27,7 +28,6 @@ import {
   CheckCircle2,
   Circle,
   Clock,
-  Crown,
   Flame,
   Lock,
   MessageCircle,
@@ -336,18 +336,7 @@ function FamilySettings() {
 
   return (
     <>
-      {/* Agent Plus: parents only, nothing to buy yet */}
-      <div className="rounded-3xl p-5 relative overflow-hidden" style={{ background: "linear-gradient(135deg,#6a3ad6,#4521a6)" }}>
-        <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wider text-[#ffd86b]">
-          <Crown size={13} className="fill-[#ffd86b] text-[#ffd86b]" /> Agent Plus · Coming soon
-        </span>
-        <p className="font-display font-extrabold text-white text-lg mt-1 leading-tight">
-          Extra worlds, detailed reports and family leagues
-        </p>
-        <p className="text-[13px] font-bold text-white/80 mt-1">
-          Paid plans will only ever be offered here, to grown-ups. Kids never see purchase buttons.
-        </p>
-      </div>
+      <VipSettings />
 
       <div className="card-chunky p-4 space-y-3">
         <h2 className="font-display font-extrabold text-[#15294d] flex items-center gap-2">

@@ -3,15 +3,16 @@
  * Formats: multiple choice, two-bin sorting, spot the red flags, put in order,
  * match pairs, and type the answer. Any question can show a chat message or a
  * picture (Visual). Shared by lessons, Recharge Stations, Review and skip
- * tests; boss battles use the same QuestionBody and AnswerBar. With `lives`, the run ends early once that many answers are wrong.
+ * tests; boss battles use the same QuestionBody and AnswerBar. With `lives`, the run ends early
+ * once that many answers are wrong. V.I.P agents (`perRight`) see their score live above the question.
  */
 import { useState } from "react";
 import { ASSETS } from "@/lib/gameData";
-import { normalizeAnswer, streakLevel, type AnswerResult, type PreparedQuestion } from "@/lib/gameRules";
+import { normalizeAnswer, prepareQuestion, streakLevel, type AnswerResult, type PreparedQuestion } from "@/lib/gameRules";
 import { ChatBubble, ChunkyButton } from "@/components/cyber/UI";
 import { StreakBar } from "@/components/cyber/StreakBar";
 import { VisualView } from "@/components/cyber/Visuals";
-import { Check, Flag, Shield, X, XCircle } from "lucide-react";
+import { Check, Crown, Flag, Shield, X, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Q<T extends PreparedQuestion["type"]> = Extract<PreparedQuestion, { type: T }>;
@@ -76,20 +77,32 @@ export function QuizRunner({
   onExit,
   onFinish,
   lives,
+  perRight = 0,
+  rematch = false,
+  notes,
 }: {
   questions: PreparedQuestion[];
   onExit: () => void;
   onFinish: (answers: AnswerResult[]) => void;
   /** Optional shields: the run stops after this many wrong answers. */
   lives?: number;
+  /** V.I.P XP for each right answer. */
+  perRight?: number;
+  /** A missed question comes back once at the end. */
+  rematch?: boolean;
+  /** Why each question was picked, by key (Smart Practice). */
+  notes?: Record<string, string>;
 }) {
+  const [queue, setQueue] = useState(questions);
   const [qi, setQi] = useState(0);
   const [response, setResponse] = useState<Response>(() => initialResponse(questions[0]));
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<AnswerResult[]>([]);
 
-  const q = questions[qi];
-  const total = questions.length;
+  const q = queue[qi];
+  const total = queue.length;
+  const again = answers.slice(0, qi).some((a) => a.key === q.key);
+  const note = again ? "Second try. You've got this!" : notes?.[q.key];
   const ready = isReady(q, response);
   const correct = isCorrectAnswer(q, response);
   const mistakes = answers.filter((a) => !a.correct).length;
@@ -101,12 +114,15 @@ export function QuizRunner({
     if (!ready) return;
     setChecked(true);
     setAnswers((a) => [...a, { key: q.key, lessonId: q.lessonId, qIndex: q.qIndex, correct }]);
+    // Prepared again, so its answers are in a new order.
+    const back = rematch && !correct && !again && prepareQuestion(q.lessonId, q.qIndex);
+    if (back) setQueue((all) => [...all, back]);
   };
 
   const handleNext = () => {
     if (qi < total - 1 && !outOfLives) {
       setQi(qi + 1);
-      setResponse(initialResponse(questions[qi + 1]));
+      setResponse(initialResponse(queue[qi + 1]));
       setChecked(false);
     } else onFinish(answers);
   };
@@ -137,18 +153,49 @@ export function QuizRunner({
         )}
       </div>
 
-      <QuestionBody q={q} response={response} checked={checked} onChange={setResponse} onSubmit={handleCheck} className="pt-7" />
+      {perRight > 0 && <LiveScore answers={answers} perRight={perRight} />}
+      {note && (
+        <p className="px-5 pt-3 text-center text-[14px] font-extrabold text-[#6a3ad6]" aria-live="polite">
+          {note}
+        </p>
+      )}
+      <QuestionBody
+        key={qi}
+        q={q}
+        response={response}
+        checked={checked}
+        onChange={setResponse}
+        onSubmit={handleCheck}
+        className={note || perRight ? "pt-4" : "pt-7"}
+      />
       <AnswerBar
         q={q}
         checked={checked}
         correct={correct}
         ready={ready}
         note={outOfLives && "Out of shields! Let's see how you did."}
+        perRight={perRight}
         nextLabel={qi < total - 1 && !outOfLives ? "Continue" : "Finish"}
         onCheck={handleCheck}
         onNext={handleNext}
       />
     </div>
+  );
+}
+
+/** V.I.P: the score so far, updated with every answer. */
+function LiveScore({ answers, perRight }: { answers: AnswerResult[]; perRight: number }) {
+  const right = answers.filter((a) => a.correct).length;
+  return (
+    <p className="mx-5 mt-3 flex items-center justify-between rounded-full bg-[#15294d] px-4 py-1.5 text-[14px] font-extrabold tabular-nums text-white">
+      <span className="flex items-center gap-2">
+        <span className="live-dot" aria-hidden /> Live
+      </span>
+      <span>{answers.length ? `${Math.round((right / answers.length) * 100)}% right` : "Let's go!"}</span>
+      <span className="flex items-center gap-1 text-[#ffd45e]">
+        <Crown size={15} strokeWidth={2.8} aria-label="V.I.P" /> +{right * perRight} XP
+      </span>
+    </p>
   );
 }
 
@@ -225,6 +272,7 @@ export function AnswerBar({
   correct,
   ready,
   note,
+  perRight = 0,
   nextLabel,
   onCheck,
   onNext,
@@ -235,6 +283,8 @@ export function AnswerBar({
   ready: boolean;
   /** An extra line under the explanation. */
   note?: string | false;
+  /** V.I.P XP for a right answer. */
+  perRight?: number;
   nextLabel: string;
   onCheck: () => void;
   onNext: () => void;
@@ -251,7 +301,12 @@ export function AnswerBar({
       {checked && (
         <div className="flex items-start gap-2 mb-3 animate-rise-in" aria-live="polite">
           <img src={correct ? ASSETS.mascotCheer : ASSETS.mascotSad} alt="" className="w-12 h-12 shrink-0" />
-          <div>
+          <div className="min-w-0 flex-1">
+            {correct && perRight > 0 && (
+              <span className="vip-badge float-right ml-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-extrabold animate-pop-in">
+                <Crown size={14} strokeWidth={2.8} aria-label="V.I.P" /> +{perRight} XP
+              </span>
+            )}
             <p className={cn("font-display font-extrabold", correct ? "text-[#4a6d10]" : "text-[#c0262c]")}>
               {correct
                 ? "Correct! Nice work, Agent."

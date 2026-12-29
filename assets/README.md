@@ -41,9 +41,12 @@ These are the actual, original image binaries used by CyberShield Academy. Lefto
 | Beta the First Agent | Limited | [beta.png](images/heroes/beta.png) |
 | PixelPal | Limited | [pixelpal.png](images/heroes/pixelpal.png) |
 | Prism the Dazzler | Limited | [prism.png](images/heroes/prism.png) |
+| Ace the V.I.P | V.I.P | [ace.png](images/heroes/ace.png) |
+| Kindle the Flamecape | Streak | [kindle.png](images/heroes/kindle.png) |
+| Phoenix the Everflame | Streak | [phoenix.png](images/heroes/phoenix.png) |
 
 ## Leagues and supporting images
 
 The `images/leagues` folder contains all ten league emblems. The `images/ui` folder contains the app logo, mascots, backgrounds, collectible images, the XP booster potion, and badge icons.
 
-Read `manifest.json` for the complete 66-file mapping. The root README explains local development and access from Claude. If a connector cannot display binary images, use an authorized clone or the downloadable artwork archive instead of the original Manus URLs.
+Read `manifest.json` for the complete 69-file mapping. The root README explains local development and access from Claude. If a connector cannot display binary images, use an authorized clone or the downloadable artwork archive instead of the original Manus URLs.

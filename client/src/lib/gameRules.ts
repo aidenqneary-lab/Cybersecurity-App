@@ -19,6 +19,7 @@ import {
   LEAGUE_SIZE,
   PHISHING_LESSONS,
   PROMOTE_COUNT,
+  STREAK_HEROES,
   WORLDS,
   isAvailable,
   isStarter,
@@ -73,6 +74,10 @@ export interface StreakState {
   best: number;
   lastDate: string | null;
   freezes: number;
+  /** Latest days a freeze saved. */
+  frozen?: string[];
+  /** The day whose streak screen has been shown (dayStreak.ts). */
+  celebrated?: string;
 }
 
 export interface LeagueState {
@@ -95,7 +100,9 @@ export interface KidProgress {
   activity: ActivityEntry[];
   league: LeagueState;
   /** Right/wrong counts per question (`lessonId:qIndex`), for parent/teacher insights. */
-  questions?: Record<string, { right: number; wrong: number }>;
+  questions?: Record<string, { right: number; wrong: number; /** Day it was last answered. */ last?: string }>;
+  /** The last day a Smart Practice was finished (see smartPractice.ts). */
+  practisedOn?: string;
   /** Chests opened so far, by id (see chests.ts). */
   chests?: Record<string, OpenedChest>;
   /** XP boosters saved for later. */
@@ -450,10 +457,12 @@ export interface AnswerResult {
  * Streaks
  * ========================================================== */
 
+const FROZEN_KEPT = 14;
+
 /** Record activity on `today`. Freezes cover missed days automatically. */
 export function updateStreak(s: StreakState, today: string): StreakState {
   if (s.lastDate === today) return s;
-  let { count, freezes } = s;
+  let { count, freezes, frozen } = s;
   if (!s.lastDate) {
     count = 1;
   } else {
@@ -461,10 +470,18 @@ export function updateStreak(s: StreakState, today: string): StreakState {
     if (missed <= 0) count += 1;
     else if (freezes >= missed) {
       freezes -= missed;
+      const days = Array.from({ length: missed }, (_, i) => addDays(s.lastDate!, i + 1));
+      frozen = [...(frozen ?? []), ...days].slice(-FROZEN_KEPT);
       count += 1;
     } else count = 1;
   }
-  return { count, freezes, lastDate: today, best: Math.max(s.best, count) };
+  return { ...s, count, freezes, ...(frozen && { frozen }), lastDate: today, best: Math.max(s.best, count) };
+}
+
+/** Streak heroes join the team as soon as the best streak gets there, and stay for good. */
+function addStreakHeroes(p: KidProgress): KidProgress {
+  const earned = STREAK_HEROES.filter((c) => p.streak.best >= c.unlock!.streak! && !p.ownedCharacters.includes(c.id));
+  return earned.length ? { ...p, ownedCharacters: [...p.ownedCharacters, ...earned.map((c) => c.id)] } : p;
 }
 
 /** The streak to show right now (0 if it has already been broken). */
@@ -534,11 +551,11 @@ export function achievementProgress(p: KidProgress): Record<string, number> {
  * ========================================================== */
 
 /** Add one run's answers to the per-question right/wrong counts. */
-function tallyQuestions(p: KidProgress, answers: AnswerResult[]): KidProgress {
+function tallyQuestions(p: KidProgress, answers: AnswerResult[], today: string): KidProgress {
   const questions = { ...(p.questions ?? {}) };
   for (const a of answers) {
     const prev = questions[a.key] ?? { right: 0, wrong: 0 };
-    questions[a.key] = a.correct ? { ...prev, right: prev.right + 1 } : { ...prev, wrong: prev.wrong + 1 };
+    questions[a.key] = a.correct ? { ...prev, right: prev.right + 1, last: today } : { ...prev, wrong: prev.wrong + 1, last: today };
   }
   return { ...p, questions };
 }
@@ -552,6 +569,26 @@ export function recordFeedback(p: KidProgress, lessonId: string, rating: Feedbac
 function logActivity(p: KidProgress, entry: ActivityEntry): KidProgress {
   const cutoff = addDays(entry.date, -ACTIVITY_DAYS_KEPT);
   return { ...p, activity: [...p.activity.filter((a) => a.date >= cutoff), entry] };
+}
+
+/** The end of every run of questions: count each answer, log the run and hand out badges. */
+export function finishRun(
+  p: KidProgress,
+  answers: AnswerResult[],
+  run: Pick<ActivityEntry, "date" | "kind" | "lessonId" | "passed" | "xp" | "seconds">,
+): { progress: KidProgress; newBadges: string[] } {
+  const correct = answers.filter((a) => a.correct);
+  // Anything passed counts as playing today.
+  const played = run.passed ? addStreakHeroes({ ...p, streak: updateStreak(p.streak, run.date) }) : p;
+  return syncBadges(
+    logActivity(tallyQuestions(played, answers, run.date), {
+      ...run,
+      correct: correct.length,
+      total: answers.length,
+      perfect: run.passed && correct.length === answers.length,
+      phishCorrect: correct.filter((a) => PHISHING_LESSONS.includes(a.lessonId)).length,
+    }),
+  );
 }
 
 export function weeklyXp(p: KidProgress, wk: string) {
@@ -570,8 +607,10 @@ export interface LessonOutcome {
   perfect: boolean;
   firstPass: boolean;
   practice: boolean; // passed a lesson that was already passed before
-  /** Already doubled if `boosted`. */
+  /** Already doubled if `boosted`, and includes `vipXp`. */
   xp: number;
+  /** The V.I.P XP for right answers. */
+  vipXp: number;
   /** An XP booster was running. */
   boosted: boolean;
   keys: number;
@@ -581,10 +620,13 @@ export interface LessonOutcome {
 
 export function applyLessonResult(
   p: KidProgress,
-  /** `won` decides a boss battle; other lessons are passed by reaching the pass mark. */
-  input: { lesson: Lesson; answers: AnswerResult[]; seconds: number; today: string; won?: boolean; boosted?: boolean },
+  /**
+   * `won` decides a boss battle; other lessons are passed by reaching the pass mark.
+   * `perRight` is extra XP for each right answer (V.I.P), paid even if the lesson isn't passed.
+   */
+  input: { lesson: Lesson; answers: AnswerResult[]; seconds: number; today: string; won?: boolean; boosted?: boolean; perRight?: number },
 ): { progress: KidProgress; outcome: LessonOutcome } {
-  const { lesson, answers, seconds, today, won, boosted = false } = input;
+  const { lesson, answers, seconds, today, won, boosted = false, perRight = 0 } = input;
   const total = answers.length;
   const correct = answers.filter((a) => a.correct).length;
   const mark = passMark(total);
@@ -594,7 +636,8 @@ export function applyLessonResult(
   const prev = p.lessons[lesson.id];
   const firstPass = passed && !prev?.passed;
   const baseXp = firstPass ? lesson.xp : passed ? Math.max(2, Math.round(lesson.xp * PRACTICE_XP_SHARE)) : 0;
-  const xp = baseXp * (boosted ? BOOST_TIMES : 1);
+  const vipXp = correct * perRight;
+  const xp = baseXp * (boosted ? BOOST_TIMES : 1) + vipXp;
   const keys = (firstPass ? FIRST_PASS_KEYS : 0) + (perfect && !prev?.perfect ? PERFECT_BONUS_KEYS : 0);
 
   const bossPrize = BOSS_COLLECTIBLES[lesson.id];
@@ -614,13 +657,12 @@ export function applyLessonResult(
     .filter((a) => !a.correct && !keptKeys.has(a.key))
     .map((a) => ({ lessonId: a.lessonId, qIndex: a.qIndex, addedOn: today }));
 
-  let next: KidProgress = {
+  const next: KidProgress = {
     ...p,
     xp: p.xp + xp,
     keys: p.keys + keys,
     collectibles: collectible ? [...p.collectibles, collectible] : p.collectibles,
     mistakes: [...kept, ...added],
-    streak: passed ? updateStreak(p.streak, today) : p.streak,
     lessons: {
       ...p.lessons,
       [lesson.id]: {
@@ -632,20 +674,7 @@ export function applyLessonResult(
       },
     },
   };
-  next = tallyQuestions(next, answers);
-  next = logActivity(next, {
-    date: today,
-    kind: "lesson",
-    lessonId: lesson.id,
-    correct,
-    total,
-    passed,
-    perfect,
-    xp,
-    seconds,
-    phishCorrect: answers.filter((a) => a.correct && PHISHING_LESSONS.includes(a.lessonId)).length,
-  });
-  const synced = syncBadges(next);
+  const synced = finishRun(next, answers, { date: today, kind: "lesson", lessonId: lesson.id, passed, xp, seconds });
   return {
     progress: synced.progress,
     outcome: {
@@ -657,6 +686,7 @@ export function applyLessonResult(
       firstPass,
       practice: passed && !firstPass,
       xp,
+      vipXp,
       boosted: boosted && passed,
       keys,
       collectible,
@@ -678,31 +708,18 @@ export function reviewQuestions(p: KidProgress, rand: () => number = Math.random
 
 export function applyReviewResult(
   p: KidProgress,
-  input: { answers: AnswerResult[]; seconds: number; today: string; boosted?: boolean },
+  input: { answers: AnswerResult[]; seconds: number; today: string; boosted?: boolean; perRight?: number },
 ): { progress: KidProgress; xp: number; fixed: number; newBadges: string[] } {
-  const { answers, seconds, today, boosted } = input;
+  const { answers, seconds, today, boosted, perRight = 0 } = input;
   const fixedKeys = new Set(answers.filter((a) => a.correct).map((a) => a.key));
   const fixed = fixedKeys.size;
-  const xp = fixed * REVIEW_XP_PER_FIX * (boosted ? BOOST_TIMES : 1);
-  let next: KidProgress = {
+  const xp = fixed * (REVIEW_XP_PER_FIX * (boosted ? BOOST_TIMES : 1) + perRight);
+  const next: KidProgress = {
     ...p,
     xp: p.xp + xp,
     mistakes: p.mistakes.filter((m) => !fixedKeys.has(`${m.lessonId}:${m.qIndex}`)),
-    streak: fixed > 0 ? updateStreak(p.streak, today) : p.streak,
   };
-  next = tallyQuestions(next, answers);
-  next = logActivity(next, {
-    date: today,
-    kind: "review",
-    correct: fixed,
-    total: answers.length,
-    passed: fixed > 0,
-    perfect: fixed === answers.length,
-    xp,
-    seconds,
-    phishCorrect: answers.filter((a) => a.correct && PHISHING_LESSONS.includes(a.lessonId)).length,
-  });
-  const synced = syncBadges(next);
+  const synced = finishRun(next, answers, { date: today, kind: "review", passed: fixed > 0, xp, seconds });
   return { progress: synced.progress, xp, fixed, newBadges: synced.newBadges };
 }
 
@@ -772,28 +789,15 @@ export function applySkipResult(
   const xp = passed ? credited * SKIP_XP_PER_LESSON : 0;
   const keys = passed && credited ? SKIP_KEYS : 0;
 
-  let next: KidProgress = {
+  const next: KidProgress = {
     ...p,
     xp: p.xp + xp,
     keys: p.keys + keys,
     lessons,
     collectibles: [...p.collectibles, ...collectibles],
     mistakes: [...kept, ...added],
-    streak: passed ? updateStreak(p.streak, today) : p.streak,
   };
-  next = tallyQuestions(next, answers);
-  next = logActivity(next, {
-    date: today,
-    kind: "skip",
-    correct,
-    total,
-    passed,
-    perfect: passed && mistakes === 0,
-    xp,
-    seconds,
-    phishCorrect: answers.filter((a) => a.correct && PHISHING_LESSONS.includes(a.lessonId)).length,
-  });
-  const synced = syncBadges(next);
+  const synced = finishRun(next, answers, { date: today, kind: "skip", passed, xp, seconds });
   return {
     progress: synced.progress,
     outcome: { passed, correct, total, mistakes, credited, xp, keys, collectibles, newBadges: synced.newBadges },
@@ -981,6 +985,7 @@ export function unlockCharacter(
   const char = CHARACTERS.find((c) => c.id === id);
   if (!char) return { ok: false, reason: "Not found", progress: p };
   if (p.ownedCharacters.includes(id)) return { ok: true, progress: { ...p, selectedCharacter: id } };
+  if (char.vip) return { ok: false, reason: `${char.name} comes with V.I.P.`, progress: p };
   if (char.kit) return { ok: false, reason: `${char.name} comes in the ${KITS.find((k) => k.id === char.kit)?.name}.`, progress: p };
   if (!isAvailable(char, now)) return { ok: false, reason: `${char.name} isn't in the shop right now.`, progress: p };
   const missing = heroRequirements(p, char).find((r) => !r.met);

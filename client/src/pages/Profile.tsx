@@ -1,6 +1,7 @@
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton } from "@/components/cyber/UI";
+import { VipBadge } from "@/components/vip/VipBadge";
 import { MyClass } from "@/components/cyber/MyClass";
 import { usePlayer } from "@/contexts/GameContext";
 import { ASSETS, BADGES, COLLECTIBLES } from "@/lib/gameData";
@@ -8,7 +9,7 @@ import { Flame, Star, Trophy, Lock, LogOut, BookOpenCheck, Pencil } from "lucide
 
 export default function Profile() {
   const [, navigate] = useLocation();
-  const { name, xp, keys, streak, level, levelInto, levelNeed, progress, signOutKid, characterImg } = usePlayer();
+  const { name, xp, keys, streak, level, levelInto, levelNeed, progress, vip, signOutKid, characterImg } = usePlayer();
   const earnedBadges = BADGES.filter((b) => progress.badges.includes(b.id));
   const owned = COLLECTIBLES.filter((c) => progress.collectibles.includes(c.id));
   const passedCount = Object.values(progress.lessons).filter((l) => l.passed).length;
@@ -51,7 +52,9 @@ export default function Profile() {
 
       <div className="px-5 pt-12 text-center">
         <h1 className="font-display font-extrabold text-2xl text-[#15294d]">{name}</h1>
-        <p className="text-sm font-bold text-[#5b6b85]">Cyber Agent • Level {level}</p>
+        <p className="flex items-center justify-center gap-2 text-sm font-bold text-[#5b6b85]">
+          Cyber Agent • Level {level} {vip && <VipBadge />}
+        </p>
         <button
           onClick={() => navigate("/shop/mine")}
           className="mt-1 text-[13px] font-extrabold text-[#0e8a98] inline-flex items-center gap-1"
@@ -77,14 +80,15 @@ export default function Profile() {
         <div className="mt-3 grid grid-cols-4 gap-2">
           {[
             { icon: <Star className="text-[#ffc93c] fill-[#ffc93c]" size={18} />, v: xp, l: "XP" },
-            { icon: <Flame className="text-[#ff7a59]" size={18} />, v: streak, l: "Streak" },
+            { icon: <Flame className="text-[#ff7a59]" size={18} />, v: streak, l: "Streak", to: "/streak" },
             { icon: <img src={ASSETS.colKey} alt="" className="w-[18px] h-[18px]" />, v: keys, l: "Keys" },
             { icon: <BookOpenCheck className="text-[#9bd42b]" size={18} />, v: passedCount, l: "Lessons" },
           ].map((s, i) => (
-            <div key={i} className="card-chunky py-3 flex flex-col items-center">
+            <div key={i} className="card-chunky relative py-3 flex flex-col items-center">
               {s.icon}
               <p className="font-display font-extrabold text-[#15294d] mt-1 leading-none">{s.v}</p>
               <p className="text-[12px] font-bold text-[#5b6b85]">{s.l}</p>
+              {s.to && <Link href={s.to} aria-label="See your streak" className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]/50" />}
             </div>
           ))}
         </div>

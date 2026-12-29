@@ -361,8 +361,8 @@ describe("finishing a lesson", () => {
   it("counts right and wrong answers per question", () => {
     let p = play(newProgress("bolt", TODAY), "t1", 1).progress;
     p = play(p, "t1", 3).progress;
-    expect(p.questions?.["t1:0"]).toEqual({ right: 2, wrong: 0 });
-    expect(p.questions?.["t1:1"]).toEqual({ right: 1, wrong: 1 });
+    expect(p.questions?.["t1:0"]).toEqual({ right: 2, wrong: 0, last: TODAY });
+    expect(p.questions?.["t1:1"]).toEqual({ right: 1, wrong: 1, last: TODAY });
   });
 
   it("keeps one feedback rating per lesson", () => {
@@ -494,7 +494,8 @@ describe("character shop", () => {
       collectibles: COLLECTIBLES.map((c) => c.id),
       streak: { count: 14, best: 14, lastDate: TODAY, freezes: 0 },
     };
-    for (const c of CHARACTERS) {
+    // Streak heroes ask for far longer streaks on purpose (dayStreak.test.ts).
+    for (const c of CHARACTERS.filter((c) => c.rarity !== "streak")) {
       expect(heroRequirements(top, c).filter((r) => !r.met), c.id).toEqual([]);
       expect(heroRequirements(top, c).filter((r) => r.kind === "collectible"), c.id).toHaveLength(c.unlock?.collectibles?.length ?? 0);
     }
