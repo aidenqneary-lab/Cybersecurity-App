@@ -141,6 +141,8 @@ export interface KidProgress {
   };
   /** The banner on show in the leagues (see banners.ts). */
   banner?: string;
+  /** Banners bought in the shop or won in the top league, by id. The others come with their society. */
+  banners?: string[];
   /** How the kid rated each lesson when testing ("fun", "ok", "confusing"). */
   feedback?: LessonFeedback[];
 }
@@ -1137,26 +1139,33 @@ export function buildLeagueBoard(opts: {
     .map((e, i) => ({ ...e, rank: i + 1 }));
 }
 
+/** The league a player was in during a week. Another player's app may have moved them on from it already. */
+const leagueDuring = ({ league }: KidProgress, wk: string) => (league.lastChange && league.lastChange.weekKey > wk && league.weekKey > wk ? league.lastChange.from : league.index);
+
+/** Where a player finished a week, on the same board the Leagues page shows. */
+function finalRank(p: KidProgress, wk: string, others: KidProgress[]) {
+  const family = others.filter((o) => leagueDuring(o, wk) === p.league.index).map((o) => ({ name: "family", avatar: "", xp: weeklyXp(o, wk) }));
+  const board = buildLeagueBoard({ leagueIndex: p.league.index, weekKey: wk, fraction: 1, me: { name: "me", avatar: "", xp: weeklyXp(p, wk) }, family });
+  return board.find((e) => e.isMe)!.rank;
+}
+
 /**
  * At the start of a new week, settle last week's league: top 5 promote, bottom 5 demote
  * (never below Bronze). Missing a whole week counts as 0 XP for that week.
+ * `others` are the other players on this device. `won` means first place in the top league,
+ * in the last week they played there, even if they missed some weeks since.
  */
-export function settleLeague(p: KidProgress, today: string): { progress: KidProgress; changed: boolean } {
+export function settleLeague(p: KidProgress, today: string, others: KidProgress[] = []): { progress: KidProgress; changed: boolean; won: boolean } {
   const current = weekKey(today);
-  if (p.league.weekKey >= current) return { progress: p, changed: false };
-  const lastWeek = addDays(current, -7);
-  const board = buildLeagueBoard({
-    leagueIndex: p.league.index,
-    weekKey: lastWeek,
-    fraction: 1,
-    me: { name: "me", avatar: "", xp: weeklyXp(p, lastWeek) },
-  });
-  const rank = board.find((e) => e.isMe)!.rank;
+  if (p.league.weekKey >= current) return { progress: p, changed: false, won: false };
+  const top = LEAGUES.length - 1;
+  const rank = finalRank(p, addDays(current, -7), others);
   let to = p.league.index;
-  if (rank <= PROMOTE_COUNT) to = Math.min(LEAGUES.length - 1, to + 1);
+  if (rank <= PROMOTE_COUNT) to = Math.min(top, to + 1);
   else if (rank > LEAGUE_SIZE - DEMOTE_COUNT) to = Math.max(0, to - 1);
   const lastChange = to !== p.league.index ? { weekKey: current, from: p.league.index, to } : p.league.lastChange;
-  return { progress: { ...p, league: { index: to, weekKey: current, lastChange } }, changed: true };
+  const won = p.league.index === top && finalRank(p, p.league.weekKey, others) === 1;
+  return { progress: { ...p, league: { index: to, weekKey: current, lastChange } }, changed: true, won };
 }
 
 /* ============================================================

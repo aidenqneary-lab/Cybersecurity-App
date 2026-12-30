@@ -22,7 +22,7 @@ describe("getting in", () => {
   it("gives the Skyline Banner straight away, and only to members", () => {
     expect(wornBanner(member(50), false)?.id).toBe("skyline");
     expect(wornBanner({ ...on(80), banner: "skyline" }, true)).toBeUndefined();
-    expect(BANNERS.filter((b) => b.society === "rank")).toHaveLength(1);
+    expect(BANNERS.filter((b) => b.source === "rank")).toHaveLength(1);
   });
   it("keeps the first joining day and banner choice", () => {
     const p = { ...member(50), banner: undefined };

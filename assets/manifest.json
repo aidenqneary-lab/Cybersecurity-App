@@ -1,6 +1,6 @@
 {
   "description": "PNG/WebP artwork used by the app. Entries marked \"edited\" had leftover background removed after export; the rest are the exact originals.",
-  "assetCount": 75,
+  "assetCount": 77,
   "assets": [
     {
       "key": "bgCyber",
@@ -677,6 +677,22 @@
       "name": "Skyline Banner",
       "bytes": 78080,
       "sha256": "6e4e3a4eb9f93da7f7124b1a55fb6dd07d589b8d9f91f276cb758ebaf2c35240"
+    },
+    {
+      "key": "bannerBinary",
+      "path": "assets/images/banners/binary.png",
+      "originalSource": "Supplied artwork; the sample name, hero and score were painted out on 2026-12-30",
+      "name": "Binary Banner",
+      "bytes": 104789,
+      "sha256": "efe465ff1f3b935265a890c050275b9f0bea6616130f2d6e6febf35fe4dba3de"
+    },
+    {
+      "key": "bannerUltimate",
+      "path": "assets/images/banners/ultimate.png",
+      "originalSource": "Supplied artwork; the sample name, hero and score were painted out on 2026-12-30",
+      "name": "Ultimate Banner",
+      "bytes": 83595,
+      "sha256": "dce9a7b1acecee222ec8e4cc806b9a3a929e4063f1b6a20cc155000fec18561d"
     }
   ]
 }

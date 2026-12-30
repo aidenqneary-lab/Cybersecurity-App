@@ -67,7 +67,7 @@ export function BannerFrame({ banner, className, style, children }: { banner: Ba
       <div className="banner-face">
         <span aria-hidden className="banner-art" style={{ backgroundImage: `url(${banner.img})` }} />
         <span aria-hidden className="banner-shine" />
-        {banner.society === "streak" &&
+        {banner.source === "streak" &&
           SPARKS.map(([x, y], i) => <span key={i} aria-hidden className="banner-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * -0.7}s` }} />)}
         <div className="relative flex min-h-[3.4rem] items-center gap-2.5 px-2.5 py-1.5">{children}</div>
       </div>

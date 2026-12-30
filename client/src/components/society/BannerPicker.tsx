@@ -6,6 +6,7 @@ import { VipBadge } from "@/components/vip/VipBadge";
 import { BANNERS, bannerProgress, ownsBanner, wornBanner, type Banner } from "@/lib/banners";
 import type { KidProgress } from "@/lib/gameRules";
 import { heroRing } from "@/lib/heroRing";
+import { ASSETS } from "@/lib/gameData";
 
 interface Props {
   progress: KidProgress;
@@ -13,26 +14,30 @@ interface Props {
   name: string;
   avatar: string;
   onWear: (id: string | null) => void;
+  /** Buy a banner that costs keys. Only the shop shows those. */
+  onBuy?: (banner: Banner) => void;
   /** Only this society's banners. Leave it out for every banner. */
-  society?: Banner["society"];
+  society?: Banner["source"];
 }
 
 /** What a banner still needs, in a few words. */
-function howToGet({ society, need }: Banner, reached: boolean, vip: boolean) {
-  if (society === "streak") return reached ? "Join the Streak Society to get it" : `${need}-day streak`;
-  if (society === "rank") return reached ? "Join the High Rankers Society to get it" : `Level ${need}`;
+function howToGet({ source, need }: Banner, reached: boolean, vip: boolean) {
+  if (source === "shop") return `${need} Cyber Keys`;
+  if (source === "league") return reached ? "Now finish a week in 1st place" : "Finish 1st in the Ultimate League";
+  if (source === "streak") return reached ? "Join the Streak Society to get it" : `${need}-day streak`;
+  if (source === "rank") return reached ? "Join the High Rankers Society to get it" : `Level ${need}`;
   if (!vip) return "V.I.P agents only";
   return reached ? "Unveil it in the Shadow Shield Society" : `Finish ${need} worlds`;
 }
 
-export function BannerPicker({ progress, vip, name, avatar, onWear, society }: Props) {
+export function BannerPicker({ progress, vip, name, avatar, onWear, onBuy, society }: Props) {
   const worn = wornBanner(progress, vip);
   return (
     <ul className="space-y-4">
-      {BANNERS.filter((b) => !society || b.society === society).map((b) => {
+      {BANNERS.filter((b) => !society || b.source === society).map((b) => {
         const have = bannerProgress(progress, b);
         const reached = have >= b.need;
-        const shadow = b.society === "shadow";
+        const shadow = b.source === "shadow";
         return (
           <li key={b.id} className="rounded-3xl border-2 border-[#f3dccb] bg-white p-2 pb-3 text-[#15294d]">
             <LeagueRow player={{ rank: 1, name, avatar, xp: 120, isMe: true, banner: b, ring: heroRing(progress, vip) }} />
@@ -53,15 +58,21 @@ export function BannerPicker({ progress, vip, name, avatar, onWear, society }: P
               <ChunkyButton color="lime" className="mt-3 w-full" onClick={() => onWear(b.id)}>
                 Wear it
               </ChunkyButton>
+            ) : b.source === "shop" && reached && onBuy ? (
+              <ChunkyButton color="lime" className="mt-3 w-full" onClick={() => onBuy(b)}>
+                Get it <img src={ASSETS.colKey} alt="for" className="size-6" /> {b.need}
+                <span className="sr-only">Cyber Keys</span>
+              </ChunkyButton>
             ) : (
               <>
                 <p className="mt-2 flex items-center justify-between gap-2 px-1 text-[15px] font-extrabold">
                   <span className="flex items-center gap-1.5">
-                    {reached && b.society === "streak" ? <Flame size={16} className="shrink-0 fill-[#ff8a00] text-[#ff8a00]" /> : <Lock size={15} strokeWidth={3} className="shrink-0 text-[#a85a00]" />}
+                    {reached && b.source === "streak" ? <Flame size={16} className="shrink-0 fill-[#ff8a00] text-[#ff8a00]" /> : <Lock size={15} strokeWidth={3} className="shrink-0 text-[#a85a00]" />}
                     {howToGet(b, reached, vip)}
                   </span>
                   {!reached && (
-                    <span className="tabular-nums text-[#5b6b85]">
+                    <span className="shrink-0 tabular-nums text-[#5b6b85]">
+                      {b.source === "league" && "League "}
                       {have}/{b.need}
                     </span>
                   )}

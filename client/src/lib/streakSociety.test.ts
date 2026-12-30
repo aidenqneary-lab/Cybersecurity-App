@@ -35,7 +35,7 @@ describe("getting in", () => {
 
 describe("banners", () => {
   it("needs 275 days for the second one", () => {
-    const [, inferno] = BANNERS;
+    const inferno = BANNERS.find((b) => b.id === "inferno")!;
     expect(inferno.need).toBe(275);
     expect(ownsBanner(member(274), inferno, false)).toBe(false);
     expect(wearBanner(member(274), "inferno", false).banner).toBe("ember");

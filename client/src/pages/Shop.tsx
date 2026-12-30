@@ -4,7 +4,7 @@
  *    My Heroes, Kits and Limiteds
  *  - Freezes: streak freezes, for keys
  *  - Subscriptions: V.I.P, for one or a family (vip.ts)
- *  - Banners: the ones in banners.ts. They are earned in the societies, not sold
+ *  - Banners: the ones in banners.ts. One costs keys. The rest are earned
  *  - Keys: KEY_PACKS from gameData.ts
  * Limited heroes are only in Limiteds, and only between their dates. The V.I.P hero is
  * under My Heroes while the subscription runs.
@@ -62,7 +62,7 @@ export default function Shop() {
   const params = useParams<{ tab?: string }>();
   const tab: TabId = [...HERO_TABS, ...SECTIONS].find((t) => t.id === params.tab)?.id ?? "store";
   const inHeroes = HERO_TABS.some((t) => t.id === tab);
-  const { keys, level, badgeCount, progress, vip, featuredId, name, characterImg, selectCharacter, unlockCharacter, wearBanner } = usePlayer();
+  const { keys, level, badgeCount, progress, vip, featuredId, name, characterImg, selectCharacter, unlockCharacter, wearBanner, buyBanner } = usePlayer();
   const [openId, setOpenId] = useState<string | null>(null);
   const [unlocked, setUnlocked] = useState<Character | null>(null);
   const front = useRef<ShopArtHandle>(null);
@@ -248,9 +248,23 @@ export default function Shop() {
         {tab === "banners" && (
           <div className="text-[#15294d]">
             <h2 className="font-display text-2xl font-extrabold leading-tight">Banners</h2>
-            <p className="mb-4 text-[15px] font-bold leading-snug text-[#5b6b85]">They light up your row in the Shield Leagues. Keys can't buy these. They come from the societies.</p>
-            <BannerPicker vip={vip} progress={progress} name={name} avatar={characterImg} onWear={wearBanner} />
-            <Link href="/societies/streak" className="society-night mt-4 flex items-center gap-2 rounded-2xl px-5 py-4 text-[16px] font-extrabold text-white">
+            <p className="mb-4 text-[15px] font-bold leading-snug text-[#5b6b85]">They light up your row in the Shield Leagues. Buy one with keys, then earn the rest!</p>
+            <BannerPicker
+              vip={vip}
+              progress={progress}
+              name={name}
+              avatar={characterImg}
+              onWear={wearBanner}
+              onBuy={(b) => {
+                const r = buyBanner(b.id);
+                if (r.ok) toast.success(`The ${b.name} is yours!`, { description: "You're already wearing it in the Shield Leagues." });
+                else toast.error("Not yet, Agent!", { description: r.reason });
+              }}
+            />
+            <Link href="/leaderboard" className="mt-4 flex items-center gap-2 rounded-2xl bg-[#17130e] px-5 py-4 text-[16px] font-extrabold text-[#ffdc50]">
+              <span className="flex-1">See the Shield Leagues</span> <ChevronRight size={20} strokeWidth={3} />
+            </Link>
+            <Link href="/societies/streak" className="society-night mt-3 flex items-center gap-2 rounded-2xl px-5 py-4 text-[16px] font-extrabold text-white">
               <span className="flex-1">See the Streak Society</span> <ChevronRight size={20} strokeWidth={3} />
             </Link>
             <Link href="/societies/shadow" className="shadow-panel mt-3 flex items-center gap-2 rounded-2xl px-5 py-4 text-[16px] font-extrabold text-white">

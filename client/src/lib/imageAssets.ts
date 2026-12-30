@@ -43,6 +43,8 @@ export const IMAGE_ASSETS = {
   bannerShadow: new URL("../../../assets/web/banners/shadow.webp", import.meta.url).href,
   shadowEmblem: new URL("../../../assets/web/banners/shadow-emblem.webp", import.meta.url).href,
   charZenith: new URL("../../../assets/web/heroes/zenith.webp", import.meta.url).href,
+  bannerBinary: new URL("../../../assets/web/banners/binary.webp", import.meta.url).href,
+  bannerUltimate: new URL("../../../assets/web/banners/ultimate.webp", import.meta.url).href,
   bannerSkyline: new URL("../../../assets/web/banners/skyline.webp", import.meta.url).href,
   charBeta: new URL("../../../assets/web/heroes/beta.webp", import.meta.url).href,
   charPixelPal: new URL("../../../assets/web/heroes/pixelpal.webp", import.meta.url).href,

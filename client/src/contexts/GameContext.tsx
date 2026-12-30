@@ -13,7 +13,7 @@ import * as rules from "@/lib/gameRules";
 import * as chests from "@/lib/chests";
 import { accessFor, classFor, forgetStudent, newClassroom, openTasks, recordTaskRun, type Classroom, type ModuleModes } from "@/lib/classroom";
 import { api } from "@/lib/online";
-import { wearBanner as putOnBanner } from "@/lib/banners";
+import { awardLeagueBanner, buyBanner as payForBanner, wearBanner as putOnBanner } from "@/lib/banners";
 import * as rank from "@/lib/rankSociety";
 import * as shadow from "@/lib/shadowSociety";
 import * as society from "@/lib/streakSociety";
@@ -105,6 +105,8 @@ interface GameState {
   pickTitle: (title: string | null) => void;
   /** Show a banner in the leagues, or none. */
   wearBanner: (id: string | null) => void;
+  /** Swap keys for a banner from the shop, and put it on. */
+  buyBanner: (id: string) => { ok: boolean; reason?: string };
   /** The player has seen today's streak screen. */
   seeStreak: () => void;
   featuredId: string;
@@ -188,7 +190,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   // Settle last week's league when a kid opens the app in a new week.
   useEffect(() => {
-    const result = updateKid((p, day) => rules.settleLeague(p, day));
+    // The others on this device are on the same board, so they count when it is settled too.
+    const others = (familyRef.current?.kids ?? []).filter((k) => k.id !== kidId).map((k) => k.progress);
+    const result = updateKid((p, day) => {
+      const settled = rules.settleLeague(p, day, others);
+      return settled.won ? { ...settled, ...awardLeagueBanner(settled.progress) } : { ...settled, banner: undefined };
+    });
+    if (result?.won)
+      toast.success("You won the Ultimate League! 🏆", {
+        description: result.banner ? `1st place! The ${result.banner.name} is yours, and you're already wearing it.` : "1st place again. Nobody can catch you!",
+        duration: 10_000,
+      });
     const change = result?.progress.league.lastChange;
     if (result?.changed && change?.weekKey === rules.weekKey(today)) {
       const name = LEAGUES[change.to].name;
@@ -540,6 +552,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const openShadowGift = useCallback((perkId: string) => updateKid((p, day) => shadow.openShadowGift(p, hasVip, perkId, day)) ?? { ok: false }, [updateKid, hasVip]);
   const crackMessage = useCallback((dial: number) => updateKid((p, day) => shadow.crackMessage(p, hasVip, dial, day))?.ok ?? false, [updateKid, hasVip]);
 
+  const buyBanner = useCallback((id: string) => updateKid((p) => payForBanner(p, id)) ?? { ok: false }, [updateKid]);
   const joinRankers = useCallback(() => {
     updateKid((p, day) => ({ progress: rank.joinRankers(p, day) }));
   }, [updateKid]);
@@ -607,6 +620,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         openGift,
         warmUp,
         wearBanner,
+        buyBanner,
         joinShadow,
         openShadowGift,
         crackMessage,

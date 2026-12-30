@@ -6,7 +6,7 @@
  *   league's logo, name, tagline and a 7-day reset countdown.
  * - Each league has its own cyber-themed ANIMATED BACKDROP (LeagueBackground).
  *   The leaderboard rows keep the STANDARD app design on a light card panel.
- *   A player from a society can put a banner behind their row (LeagueRow, banners.ts).
+ *   A player can put a banner behind their row (LeagueRow, banners.ts).
  * - PROMOTION ZONE (green, top 5) and DEMOTION ZONE (red, bottom 5) are marked
  *   with labelled dividers. The middle is the safe zone.
  * - Weekly reset: top players promote up a league, bottom players demote down,
@@ -21,7 +21,8 @@ import { useLocation } from "wouter";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { LeagueBackground } from "@/components/cyber/LeagueBackground";
 import { LeagueRow } from "@/components/cyber/LeagueRow";
-import { wornBanner } from "@/lib/banners";
+import { BannerFrame } from "@/components/cyber/LeagueRow";
+import { bannersOf, ownsBanner, wornBanner } from "@/lib/banners";
 import { heroRing } from "@/lib/heroRing";
 import { isVip } from "@/lib/vip";
 import { CHARACTERS, LEAGUES, PROMOTE_COUNT, DEMOTE_COUNT } from "@/lib/gameData";
@@ -29,6 +30,9 @@ import { buildLeagueBoard, msUntilWeeklyReset, weekFraction, weekKey, weeklyXp }
 import { usePlayer } from "@/contexts/GameContext";
 import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Clock, Bot } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/** The prize for finishing first in the top league. */
+const TOP_PRIZE = bannersOf("league")[0];
 
 function fmtCountdown(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -197,6 +201,14 @@ export default function Leaderboard() {
               {familyRows.length ? (family?.role === "teacher" ? " and your classmates" : " and your family") : ""}.
             </span>
           </div>
+          {!canNext && (
+            <BannerFrame banner={TOP_PRIZE} className="mb-3">
+              <p className="py-1 text-[15px] font-extrabold leading-snug text-white">
+                <span className="block font-display text-[18px] leading-tight text-[#ffdc50]">{ownsBanner(progress, TOP_PRIZE, vip) ? `You won the ${TOP_PRIZE.name}!` : `Win the ${TOP_PRIZE.name}`}</span>
+                {ownsBanner(progress, TOP_PRIZE, vip) ? "It's yours to keep." : "Finish a week here in 1st place."}
+              </p>
+            </BannerFrame>
+          )}
           {/* Promotion zone label */}
           <ZoneLabel
             kind="promote"
