@@ -17,7 +17,7 @@ A React + TypeScript cybersecurity learning app for children aged 7–13. It inc
 
 ### The hero shop
 
-`/shop` has four sections: Heroes (Shop, My Heroes, Kits and Limiteds), Subscriptions, Banners and Keys. Banners shows the banners from [`client/src/lib/banners.ts`](client/src/lib/banners.ts), which are earned in the Streak Society and not sold. Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
+`/shop` has four sections: Heroes (Shop, My Heroes, Kits and Limiteds), Subscriptions, Banners and Keys. Banners shows the banners from [`client/src/lib/banners.ts`](client/src/lib/banners.ts), which are earned in the societies and not sold. Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
 
 - **Add a hero:** add an entry with a rarity and an `unlock`, which can mix Cyber Keys, a level, badges, a best streak and collectibles. No `unlock` means it's a free starter. Keys are spent; everything else only has to be reached.
 - **Tease a hero:** add a line to `COMING_SOON` in the same file, and delete it when the hero arrives.
@@ -36,7 +36,7 @@ V.I.P is a subscription: **Just me** is $5 a month for one agent, and **Family**
 - **XP boost:** +2 XP for every right answer in lessons, boss battles, Review and Smart Practice. XP boosters don't double it, and test-outs don't give it.
 - **Smart Practice** (`/practice`): 10 questions picked for the player: up to 4 they missed, 4 from their weakest topics and 2 to keep old topics fresh. Missed ones come back once at the end. The first practice of the day gives +20 XP. The picking rules are in [`client/src/lib/smartPractice.ts`](client/src/lib/smartPractice.ts).
 - **V.I.P Stats Review** (`/stats`): a score that moves during each quiz, plus today, trends over 7, 30 or 90 days, topics and trickiest questions, from [`client/src/lib/liveStats.ts`](client/src/lib/liveStats.ts).
-- **Shadow Shield Society** (`/society`): a teaser only, until its details are decided.
+- **Shadow Shield Society** (`/societies/shadow`): a members-only vault. See [Societies](#societies).
 - **No ads:** nobody sees ads today, V.I.P or not.
 
 ### Day streak
@@ -58,7 +58,7 @@ The Other tab has no page. It opens a list of every page without a tab of its ow
 
 ### Societies
 
-`/societies` lists three clubs. Only the Streak Society is open; the Shadow Shield Society and the High Rankers Society say "Opening soon".
+`/societies` lists three clubs. The High Rankers Society says "Opening soon".
 
 **Streak Society** (`/societies/streak`). The rules and numbers are in [`client/src/lib/streakSociety.ts`](client/src/lib/streakSociety.ts), covered by `streakSociety.test.ts`.
 
@@ -66,6 +66,14 @@ The Other tab has no page. It opens a list of every page without a tab of its ow
 - **Path:** Ember Banner (10 days), a free streak freeze (25), the Ring of Fire around the hero (50), 2 XP boosters (75), Kindle (100), 300 keys (150), 400 keys and 2 XP boosters (200), Inferno Banner (275) and Phoenix (365). Change it in `PERKS`. Gifts wait until they are opened.
 - **Campfire:** 5 keys a day, after playing, while the current streak is 10 days or more.
 - **Banners:** shown behind the player's row in the Shield Leagues ([`LeagueRow.tsx`](client/src/components/cyber/LeagueRow.tsx)). Players change them in the society or in Shop → Banners.
+
+**Shadow Shield Society** (`/societies/shadow`). V.I.P agents only. The rules and numbers are in [`client/src/lib/shadowSociety.ts`](client/src/lib/shadowSociety.ts), covered by `shadowSociety.test.ts`.
+
+- **Getting in:** the player scans their V.I.P pass, the vault opens, and they get a member card with a codename made up by the app. When V.I.P ends the vault closes and the banner and ring go away. All of it is back if V.I.P is.
+- **Path:** perks come from finished worlds: 2 XP boosters (1 world), 150 keys (2), the Shadow Ring around the hero (3), the Shadow Banner (5), a freeze and 200 keys (7), 3 XP boosters and 300 keys (9), a gold card and 1,000 keys (12). Change it in `SHADOW_PERKS`. Worlds skipped with a test-out only count once their lessons are played (`finishedWorlds` in `gameRules.ts`).
+- **Shadow Banner:** needs 5 worlds, then waits in the vault to be unveiled.
+- **Secret message:** a new one every day, hidden with a Caesar cipher. Turning the dial to the right place gives 10 keys and a safety tip. The messages are in [`client/src/lib/secretMessages.ts`](client/src/lib/secretMessages.ts).
+- **Test page:** open `/#/shadow` to see the vault with or without V.I.P, or as a member with any of 8 numbers of worlds. Nothing there is saved to a player, and no page links to it.
 
 ### Treasure chests and XP boosters
 

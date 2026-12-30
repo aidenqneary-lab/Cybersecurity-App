@@ -28,11 +28,12 @@ import Join from "./pages/Join";
 import Practice from "./pages/Practice";
 import Stats from "./pages/Stats";
 import Societies from "./pages/Societies";
-import Society from "./pages/Society";
+import ShadowSociety from "./pages/ShadowSociety";
 import StreakSociety from "./pages/StreakSociety";
 import Streak from "./pages/Streak";
 import ChestTest from "./pages/ChestTest";
 import StreakTest from "./pages/StreakTest";
+import ShadowTest from "./pages/ShadowTest";
 import { StreakMoment } from "./components/streak/StreakMoment";
 
 /** Screens that need a kid profile picked; otherwise go to the profile picker. */
@@ -63,7 +64,7 @@ function Router() {
   useEffect(() => {
     if (joining) setReplay(false); // a join link goes straight to its class
   }, [joining]);
-  if (replay && !joining && location !== "/" && location !== "/privacy" && location !== "/chests" && location !== "/streaks") {
+  if (replay && !joining && !["/", "/privacy", "/chests", "/streaks", "/shadow"].includes(location)) {
     return <Login onReplayDone={() => setReplay(false)} />;
   }
 
@@ -86,7 +87,8 @@ function Router() {
         <Route path="/stats">{() => <KidRoute component={Stats} />}</Route>
         <Route path="/societies">{() => <KidRoute component={Societies} />}</Route>
         <Route path="/societies/streak">{() => <KidRoute component={StreakSociety} />}</Route>
-        <Route path="/society">{() => <KidRoute component={Society} />}</Route>
+        <Route path="/societies/shadow">{() => <KidRoute component={ShadowSociety} />}</Route>
+        <Route path="/society">{() => <Redirect to="/societies/shadow" />}</Route>
         <Route path="/shop/:tab?">{() => <KidRoute component={Shop} />}</Route>
         {/* Other is a list on the tab bar now. This was its page. */}
         <Route path="/other">{() => <Redirect to="/home" />}</Route>
@@ -101,6 +103,8 @@ function Router() {
         <Route path="/chests" component={ChestTest} />
         {/* The same for the day streak. */}
         <Route path="/streaks" component={StreakTest} />
+        {/* And the Shadow Shield Society. */}
+        <Route path="/shadow" component={ShadowTest} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>

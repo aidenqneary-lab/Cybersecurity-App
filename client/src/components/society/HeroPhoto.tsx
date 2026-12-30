@@ -1,4 +1,8 @@
-/** Fire around a hero's round picture (the Streak Society's 50-day perk), and the round picture itself. */
+/**
+ * A hero's round picture, and the ring a society can put around it: fire (Streak Society)
+ * or turning golden hexagons (Shadow Shield Society).
+ */
+import type { HeroRing } from "@/lib/shadowSociety";
 import { cn } from "@/lib/utils";
 
 /** A circle whose edge is `n` flame tongues, all leaning the same way. */
@@ -17,19 +21,29 @@ function flames(n: number, inner: number, outer: number) {
 const BACK = flames(14, 40, 50);
 const FRONT = flames(10, 38, 46);
 
-/** `size` is the picture without the fire, in pixels. The fire hangs over the edge, so it takes no room. */
-export function HeroPhoto({ src, size, ring = "#cfdae2", fire = false, className }: { src: string; size: number; ring?: string; fire?: boolean; className?: string }) {
+/** A six-sided ring, the shape of the Shadow Shield seal. */
+const hexagon = (r: number) => Array.from({ length: 6 }, (_, i) => `${(50 + r * Math.sin((i * Math.PI) / 3)).toFixed(1)},${(50 - r * Math.cos((i * Math.PI) / 3)).toFixed(1)}`).join(" ");
+const EDGE: Record<HeroRing, string> = { fire: "#ff8a00", shadow: "#ffb20a" };
+
+/** `size` is the picture without the ring, in pixels. The ring hangs over the edge, so it takes no room. */
+export function HeroPhoto({ src, size, edge = "#cfdae2", ring, className }: { src: string; size: number; edge?: string; ring?: HeroRing; className?: string }) {
   return (
     <span className={cn("relative grid shrink-0 place-items-center", className)} style={{ width: size, height: size }}>
-      {fire && (
+      {ring === "fire" && (
         <svg viewBox="0 0 100 100" aria-hidden className="absolute -inset-[17%] size-[134%]">
           <path d={BACK} fill="#ff5a1f" className="fire-ring" />
           <path d={FRONT} fill="#ffc53a" className="fire-ring fire-ring-front" />
         </svg>
       )}
+      {ring === "shadow" && (
+        <svg viewBox="0 0 100 100" aria-hidden className="absolute -inset-[17%] size-[134%]">
+          <polygon points={hexagon(47)} fill="#0a1330" stroke="#a86400" strokeWidth="3" strokeLinejoin="round" className="fire-ring" />
+          <polygon points={hexagon(47)} fill="none" stroke="#ffd13d" strokeWidth="4.5" strokeLinejoin="round" className="fire-ring shadow-ring-front" />
+        </svg>
+      )}
       <span
         className="relative grid size-full place-items-center overflow-hidden rounded-full border-2 bg-white"
-        style={{ borderColor: fire ? "#ff8a00" : ring }}
+        style={{ borderColor: ring ? EDGE[ring] : edge }}
       >
         <img src={src} alt="" className="size-[120%] max-w-none object-contain" />
       </span>

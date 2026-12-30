@@ -8,7 +8,7 @@ import { CAMPFIRE_KEYS } from "@/lib/streakSociety";
 
 export default function StreakSociety() {
   const [, navigate] = useLocation();
-  const { progress, today, name, characterImg, joinSociety, openGift, warmUp, wearBanner } = usePlayer();
+  const { progress, today, name, characterImg, vip, joinSociety, openGift, warmUp, wearBanner } = usePlayer();
   return (
     <AppLayout bg="#fff6ec">
       <StreakSocietyView
@@ -16,6 +16,7 @@ export default function StreakSociety() {
         today={today}
         name={name}
         avatar={characterImg}
+        vip={vip}
         onBack={() => navigate("/societies")}
         onJoin={joinSociety}
         onGift={(perk) => {

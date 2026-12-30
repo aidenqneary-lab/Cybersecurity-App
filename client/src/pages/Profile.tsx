@@ -3,8 +3,8 @@ import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton } from "@/components/cyber/UI";
 import { VipBadge } from "@/components/vip/VipBadge";
 import { MyClass } from "@/components/cyber/MyClass";
-import { HeroPhoto } from "@/components/society/FireRing";
-import { hasFireRing } from "@/lib/streakSociety";
+import { HeroPhoto } from "@/components/society/HeroPhoto";
+import { heroRing } from "@/lib/shadowSociety";
 import { usePlayer } from "@/contexts/GameContext";
 import { ASSETS, BADGES, COLLECTIBLES } from "@/lib/gameData";
 import { Flame, Star, Trophy, Lock, LogOut, BookOpenCheck, Pencil } from "lucide-react";
@@ -14,7 +14,7 @@ export default function Profile() {
   const { name, xp, keys, streak, level, levelInto, levelNeed, progress, vip, signOutKid, characterImg } = usePlayer();
   const earnedBadges = BADGES.filter((b) => progress.badges.includes(b.id));
   const owned = COLLECTIBLES.filter((c) => progress.collectibles.includes(c.id));
-  const fireRing = hasFireRing(progress);
+  const ring = heroRing(progress, vip);
   const passedCount = Object.values(progress.lessons).filter((l) => l.passed).length;
 
   return (
@@ -45,8 +45,8 @@ export default function Profile() {
             aria-label="Change character"
             className="relative block rounded-full active:scale-95 transition-transform"
           >
-            {fireRing ? (
-              <HeroPhoto src={characterImg} size={96} fire />
+            {ring ? (
+              <HeroPhoto src={characterImg} size={96} ring={ring} />
             ) : (
               <span className="flex size-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-white shadow-[0_6px_0_#dce7ea]">
                 <img src={characterImg} alt="Your character" className="w-20 h-20 object-contain" />
@@ -59,7 +59,7 @@ export default function Profile() {
         </div>
       </div>
 
-      <div className={`px-5 text-center ${fireRing ? "pt-16" : "pt-12"}`}>
+      <div className={`px-5 text-center ${ring ? "pt-16" : "pt-12"}`}>
         <h1 className="font-display font-extrabold text-2xl text-[#15294d]">{name}</h1>
         <p className="flex items-center justify-center gap-2 text-sm font-bold text-[#5b6b85]">
           Cyber Agent • Level {level} {vip && <VipBadge />}

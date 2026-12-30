@@ -8,6 +8,7 @@ import { BarChart3, Crosshair, Flame, RotateCcw, Target, Trophy, Users } from "l
 import { VipBadge } from "@/components/vip/VipBadge";
 import { usePlayer } from "@/contexts/GameContext";
 import { MISSIONS, missionStatus } from "@/lib/gameRules";
+import { shadowWaiting } from "@/lib/shadowSociety";
 import { societyWaiting } from "@/lib/streakSociety";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +23,7 @@ export interface OtherRow {
 }
 
 export function useOtherRows(): OtherRow[] {
-  const { progress, today } = usePlayer();
+  const { progress, today, vip } = usePlayer();
   const missions = MISSIONS.map((m) => missionStatus(m, progress, today));
   return [
     {
@@ -30,7 +31,7 @@ export function useOtherRows(): OtherRow[] {
       title: "Societies",
       icon: <Users size={23} strokeWidth={2.8} className="fill-white text-white" />,
       bg: "#f2541b",
-      waiting: societyWaiting(progress, today),
+      waiting: societyWaiting(progress, today) + shadowWaiting(progress, vip, today),
     },
     {
       to: "/missions",

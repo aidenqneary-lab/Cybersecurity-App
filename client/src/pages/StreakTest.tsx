@@ -42,11 +42,12 @@ export default function StreakTest() {
           today={today}
           name="SwiftFalcon42"
           avatar={CHARACTERS[0].img}
+          vip={false}
           onBack={() => setGuest(null)}
           onJoin={() => setGuest(joinSociety(guest, today))}
           onGift={(perk) => setGuest(openGift(guest, perk.id, today).progress)}
           onWarmUp={() => setGuest(warmUp(guest, today).progress)}
-          onWear={(id) => setGuest(wearBanner(guest, id))}
+          onWear={(id) => setGuest(wearBanner(guest, id, false))}
         />
       </AppLayout>
     );

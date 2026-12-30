@@ -21,7 +21,7 @@ describe("getting in", () => {
   it("gives the first banner for free, and puts it on", () => {
     const p = member(10);
     expect(isMember(p)).toBe(true);
-    expect(wornBanner(p)?.id).toBe("ember");
+    expect(wornBanner(p, false)?.id).toBe("ember");
     expect(p.keys).toBe(0);
   });
 
@@ -29,22 +29,22 @@ describe("getting in", () => {
     const p = member(10);
     const ended = { ...p, streak: { ...p.streak, count: 1 } };
     expect(isMember(ended)).toBe(true);
-    expect(wornBanner(ended)?.id).toBe("ember");
+    expect(wornBanner(ended, false)?.id).toBe("ember");
   });
 });
 
 describe("banners", () => {
   it("needs 275 days for the second one", () => {
     const [, inferno] = BANNERS;
-    expect(inferno.streak).toBe(275);
-    expect(ownsBanner(member(274), inferno)).toBe(false);
-    expect(wearBanner(member(274), "inferno").banner).toBe("ember");
-    expect(wornBanner(wearBanner(member(275), "inferno"))?.id).toBe("inferno");
+    expect(inferno.need).toBe(275);
+    expect(ownsBanner(member(274), inferno, false)).toBe(false);
+    expect(wearBanner(member(274), "inferno", false).banner).toBe("ember");
+    expect(wornBanner(wearBanner(member(275), "inferno", false), false)?.id).toBe("inferno");
   });
 
   it("can't be worn without joining, and can be taken off", () => {
-    expect(wearBanner(on(300), "inferno").banner).toBeUndefined();
-    expect(wornBanner(wearBanner(member(10), null))).toBeUndefined();
+    expect(wearBanner(on(300), "inferno", false).banner).toBeUndefined();
+    expect(wornBanner(wearBanner(member(10), null, false), false)).toBeUndefined();
   });
 });
 

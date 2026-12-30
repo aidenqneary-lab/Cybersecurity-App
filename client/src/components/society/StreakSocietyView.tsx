@@ -8,17 +8,20 @@ import { Link } from "wouter";
 import { Check, ChevronLeft, Gift as GiftIcon, KeyRound, Lock, Snowflake, Zap } from "lucide-react";
 import { LeagueRow } from "@/components/cyber/LeagueRow";
 import { ChunkyButton } from "@/components/cyber/UI";
-import { BANNERS } from "@/lib/banners";
+import { bannersOf } from "@/lib/banners";
 import { CHARACTERS } from "@/lib/gameData";
 import { displayStreak, type KidProgress } from "@/lib/gameRules";
 import { prefersReducedMotion } from "@/lib/rive";
-import { CAMPFIRE_KEYS, JOIN_STREAK, PERKS, campfireState, doorsOpen, hasFireRing, isMember, perkState, type Perk, type PerkState } from "@/lib/streakSociety";
+import { CAMPFIRE_KEYS, JOIN_STREAK, PERKS, campfireState, doorsOpen, isMember, perkState, type Perk, type PerkState } from "@/lib/streakSociety";
+import { heroRing } from "@/lib/shadowSociety";
 import { cn } from "@/lib/utils";
 import { BannerPicker } from "./BannerPicker";
 import { Campfire } from "./Campfire";
 import { Embers } from "./Embers";
-import { HeroPhoto } from "./FireRing";
+import { HeroPhoto } from "./HeroPhoto";
 import { SocietyDoors } from "./SocietyDoors";
+
+const BANNERS = bannersOf("streak");
 
 /** How long the doors take to swing open (index.css, .society-doors). */
 const OPEN_MS = 2100;
@@ -28,6 +31,7 @@ export interface SocietyPlayer {
   today: string;
   name: string;
   avatar: string;
+  vip: boolean;
   onJoin: () => void;
   onGift: (perk: Perk) => void;
   onWarmUp: () => void;
@@ -119,7 +123,7 @@ function Outside({ progress, today, opening, onEnter, onBack }: SocietyPlayer & 
 
 /* ----- The first moment inside ----- */
 
-function Welcome({ name, avatar, progress, onDone }: SocietyPlayer & { onDone: () => void }) {
+function Welcome({ name, avatar, progress, vip, onDone }: SocietyPlayer & { onDone: () => void }) {
   return (
     <div className="society-welcome relative flex flex-1 flex-col items-center justify-center overflow-hidden px-5 py-8 text-center text-white">
       <span aria-hidden className="society-rays" />
@@ -128,7 +132,7 @@ function Welcome({ name, avatar, progress, onDone }: SocietyPlayer & { onDone: (
         <p className="streak-ink animate-pop-in font-display text-[38px] font-extrabold leading-none">You're in!</p>
         <p className="streak-ink mt-2 text-[18px] font-extrabold">Welcome to the Streak Society, {name}.</p>
         <div className="society-gift mt-9">
-          <LeagueRow player={{ rank: 1, name, avatar, xp: 120, isMe: true, banner: BANNERS[0], fireRing: hasFireRing(progress) }} />
+          <LeagueRow player={{ rank: 1, name, avatar, xp: 120, isMe: true, banner: BANNERS[0], ring: heroRing(progress, vip) }} />
         </div>
         <p className="streak-ink mt-7 font-display text-[24px] font-extrabold leading-tight">The {BANNERS[0].name} is yours</p>
         <p className="streak-ink mx-auto mt-1 max-w-[300px] text-[16px] font-extrabold leading-snug">You're already wearing it in the Shield Leagues.</p>
@@ -149,7 +153,7 @@ const FIRE_TEXT = {
   done: { title: "Nice and toasty!", text: `Play again tomorrow for ${CAMPFIRE_KEYS} more keys.` },
 };
 
-function Inside({ progress, today, name, avatar, onGift, onWarmUp, onWear, onBack }: SocietyPlayer & { onBack: () => void }) {
+function Inside({ progress, today, name, avatar, vip, onGift, onWarmUp, onWear, onBack }: SocietyPlayer & { onBack: () => void }) {
   const fire = campfireState(progress, today);
   const streak = displayStreak(progress.streak, today);
   return (
@@ -189,7 +193,7 @@ function Inside({ progress, today, name, avatar, onGift, onWarmUp, onWear, onBac
         <section>
           <h2 className="px-1 font-display text-[22px] font-extrabold">Your banners</h2>
           <p className="mb-3 px-1 text-[15px] font-bold leading-snug text-[#5b6b85]">They light up your row in the Shield Leagues.</p>
-          <BannerPicker progress={progress} name={name} avatar={avatar} onWear={onWear} />
+          <BannerPicker society="streak" vip={vip} progress={progress} name={name} avatar={avatar} onWear={onWear} />
         </section>
       </div>
     </>
@@ -212,7 +216,7 @@ function PerkArt({ perk, state, avatar }: { perk: Perk; state: PerkState; avatar
       </span>
     );
   }
-  if (perk.id === "ring") return <HeroPhoto src={avatar ?? CHARACTERS[0].img} size={44} fire className="m-1.5" />;
+  if (perk.id === "ring") return <HeroPhoto src={avatar ?? CHARACTERS[0].img} size={44} ring="fire" className="m-1.5" />;
   if (perk.gift?.freezes)
     return (
       <span className={cn(box, "freeze-cube")}>

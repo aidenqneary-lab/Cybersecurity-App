@@ -1,6 +1,6 @@
 {
   "description": "PNG/WebP artwork used by the app. Entries marked \"edited\" had leftover background removed after export; the rest are the exact originals.",
-  "assetCount": 71,
+  "assetCount": 73,
   "assets": [
     {
       "key": "bgCyber",
@@ -643,6 +643,22 @@
       "name": "Inferno Banner",
       "bytes": 323429,
       "sha256": "24bbd73053d58e89735ac5969035cc79743037cc38f9b0ab45cc1f66eb4fca98"
+    },
+    {
+      "key": "bannerShadow",
+      "path": "assets/images/banners/shadow.png",
+      "originalSource": "Supplied artwork; the sample name, hero, score and lock emblem were painted out on 2026-12-29",
+      "name": "Shadow Banner",
+      "bytes": 359466,
+      "sha256": "eb3a6ae68e4cb2c21dc50369ed371d7e73d3ef701e0d802b124ffa066b292d75"
+    },
+    {
+      "key": "shadowEmblem",
+      "path": "assets/images/banners/shadow-emblem.png",
+      "originalSource": "Cut out of the supplied Shadow Banner artwork on 2026-12-29",
+      "name": "Shadow Shield emblem",
+      "bytes": 138902,
+      "sha256": "b27a1536ec2afc5e48af76ab932fe4ccba05847dbd9b5bb1ab9af498ee1373b3"
     }
   ]
 }

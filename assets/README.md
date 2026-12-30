@@ -47,6 +47,6 @@ These are the actual, original image binaries used by CyberShield Academy. Lefto
 
 ## Leagues and supporting images
 
-The `images/leagues` folder contains all ten league emblems. The `images/banners` folder contains the two Streak Society banners. The `images/ui` folder contains the app logo, mascots, backgrounds, collectible images, the XP booster potion, and badge icons.
+The `images/leagues` folder contains all ten league emblems. The `images/banners` folder contains the two Streak Society banners, the Shadow Banner and its emblem. The `images/ui` folder contains the app logo, mascots, backgrounds, collectible images, the XP booster potion, and badge icons.
 
-Read `manifest.json` for the complete 71-file mapping. The root README explains local development and access from Claude. If a connector cannot display binary images, use an authorized clone or the downloadable artwork archive instead of the original Manus URLs.
+Read `manifest.json` for the complete 73-file mapping. The root README explains local development and access from Claude. If a connector cannot display binary images, use an authorized clone or the downloadable artwork archive instead of the original Manus URLs.

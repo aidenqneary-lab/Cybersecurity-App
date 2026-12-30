@@ -6,7 +6,7 @@
  * needs a streak that is still burning.
  * Pure functions, like gameRules.ts, and covered by streakSociety.test.ts.
  */
-import { BANNERS, wearBanner } from "./banners";
+import { bannersOf, wearBanner } from "./banners";
 import { STREAK_HEROES } from "./gameData";
 import { addFreeze, displayStreak, freezeStatus, MAX_FREEZES, type KidProgress } from "./gameRules";
 
@@ -37,7 +37,7 @@ export interface Perk {
 
 /** The path through the society, shortest streak first. */
 export const PERKS: Perk[] = [
-  ...BANNERS.map((b) => ({ id: b.id, days: b.streak, title: b.name, text: b.desc, bannerId: b.id })),
+  ...bannersOf("streak").map((b) => ({ id: b.id, days: b.need, title: b.name, text: b.desc, bannerId: b.id })),
   ...STREAK_HEROES.map((h) => ({ id: h.id, days: h.unlock!.streak!, title: h.name, text: h.desc, heroId: h.id })),
   { id: "freeze", days: 25, title: "Free streak freeze", text: "It saves your streak if you miss a day.", gift: { freezes: 1 } },
   { id: "ring", days: FIRE_RING_STREAK, title: "Ring of Fire", text: "Flames spin around your hero in the leagues and on your profile." },
@@ -54,7 +54,7 @@ export const doorsOpen = (p: KidProgress) => p.streak.best >= JOIN_STREAK;
 /** Walk in. The first banner goes on straight away. */
 export function joinSociety(p: KidProgress, today: string): KidProgress {
   if (isMember(p) || !doorsOpen(p)) return p;
-  return wearBanner({ ...p, streakSociety: { joined: today, opened: [] } }, BANNERS[0].id);
+  return wearBanner({ ...p, streakSociety: { joined: today, opened: [] } }, bannersOf("streak")[0].id, false);
 }
 
 export const hasFireRing = (p: KidProgress) => isMember(p) && p.streak.best >= FIRE_RING_STREAK;
@@ -72,17 +72,18 @@ export function perkState(p: KidProgress, perk: Perk): PerkState {
 export function openGift(p: KidProgress, perkId: string, today: string): { ok: boolean; reason?: string; progress: KidProgress } {
   const perk = PERKS.find((x) => x.id === perkId);
   if (!perk?.gift || perkState(p, perk) !== "waiting") return { ok: false, progress: p };
-  const { keys = 0, boosts = 0, freezes = 0 } = perk.gift;
-  if (freezeStatus(p.streak, today).ready + freezes > MAX_FREEZES)
+  const r = takeGift(p, perk.gift, today);
+  if (!r.ok) return r;
+  return { ok: true, progress: { ...r.progress, streakSociety: { ...p.streakSociety!, opened: [...p.streakSociety!.opened, perk.id] } } };
+}
+
+/** Put what's inside a gift in the player's bag, unless there is no room for a freeze. The Shadow Shield Society uses it too. */
+export function takeGift(p: KidProgress, { keys = 0, boosts = 0, freezes = 0 }: Gift, today: string): { ok: boolean; reason?: string; progress: KidProgress } {
+  if (freezes && freezeStatus(p.streak, today).ready + freezes > MAX_FREEZES)
     return { ok: false, reason: `You're already holding ${MAX_FREEZES} freezes. This one will wait for you.`, progress: p };
-  let next: KidProgress = {
-    ...p,
-    keys: p.keys + keys,
-    streakSociety: { ...p.streakSociety!, opened: [...p.streakSociety!.opened, perk.id] },
-  };
-  if (boosts) next.boosts = (p.boosts ?? 0) + boosts;
-  for (let i = 0; i < freezes; i++) next = { ...next, streak: addFreeze(next.streak, today) };
-  return { ok: true, progress: next };
+  let { streak } = p;
+  for (let i = 0; i < freezes; i++) streak = addFreeze(streak, today);
+  return { ok: true, progress: { ...p, streak, keys: p.keys + keys, ...(boosts && { boosts: (p.boosts ?? 0) + boosts }) } };
 }
 
 /* ----- The campfire: a few keys every day, while the streak is still burning ----- */

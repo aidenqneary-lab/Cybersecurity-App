@@ -703,3 +703,83 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
   .society-doors[data-opening="true"] .door-left { --ajar: -9deg; --wide: -100deg; animation: door-knock 1.5s ease-in-out both; }
   .society-doors[data-opening="true"] .door-right { --ajar: 9deg; --wide: 100deg; animation: door-knock 1.5s ease-in-out both; }
 }
+
+/* ============================================================
+ * SHADOW SHIELD SOCIETY
+ * ========================================================== */
+
+/* The Shadow Banner stays still, like a circuit board, while light runs along it. */
+.banner[data-banner="shadow"] { background: linear-gradient(100deg, #ffb20a, #fff0a0, #c97a00, #ffd13d, #ffb20a) 0 0 / 200% 100%; box-shadow: 0 3px 0 #7a4600, 0 0 16px rgb(255 178 10 / 0.5); }
+.banner[data-banner="shadow"] .banner-art { background-size: cover; background-position: 0 50%; }
+.banner[data-banner="shadow"] :is(.banner-name, .banner-you) { -webkit-text-stroke-color: #021129; }
+.banner[data-banner="shadow"] .banner-name { font-size: 15px; }
+.banner[data-banner="shadow"] .banner-rank { -webkit-text-stroke-color: #d63a06; }
+.banner-emblem { width: 45px; flex-shrink: 0; margin-inline: -8px -6px; filter: drop-shadow(0 0 6px #021129); }
+
+/* On the smallest phones the name needs the room more. */
+@media (max-width: 359px) { .banner-emblem { display: none; } }
+
+.shadow-ring-front { animation-direction: reverse !important; }
+.shadow-room { background: radial-gradient(120% 520px at 50% 170px, #1d2850, #0c1330 60%, #060b1c); }
+.shadow-panel { background: linear-gradient(160deg, #1d2850, #0c1330); box-shadow: inset 0 0 0 2px #b9780a; }
+
+/* The vault door. */
+.vault { filter: drop-shadow(0 10px 22px rgb(0 0 0 / 0.55)); }
+.vault-bolt { fill: #46527e; stroke: #060b1c; stroke-width: 2.5; }
+.vault:not([data-state="sealed"]) .vault-bolt { fill: #ffd13d; }
+.vault[data-state="sealed"] .vault-seal { filter: grayscale(0.85) brightness(0.72); }
+
+/* The scanner, and the pass that slides up into it. */
+.pass-slot { width: min(100%, 300px); }
+.pass-reader { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.9rem; background: linear-gradient(#34406a, #18213f); box-shadow: inset 0 0 0 2px #56628c, 0 5px 8px -2px rgb(0 0 0 / 0.6); padding: 0.55rem 1rem; font-weight: 800; font-size: 15px; }
+.pass-light { width: 12px; height: 12px; border-radius: 50%; background: #ff7a6b; box-shadow: 0 0 8px #ff7a6b; }
+.pass-light[data-on="true"] { background: #ffd13d; box-shadow: 0 0 8px #ffd13d; }
+[data-opening="true"] .pass-light { background: #9bd42b; box-shadow: 0 0 14px #9bd42b; }
+.vip-pass { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.4rem; border-radius: 0 0 1rem 1rem; background: linear-gradient(115deg, #ffe27a, #ffc93c 45%, #f0a30a); color: #3a2000; padding: 0.5rem 1rem; }
+
+/* The member card. */
+.member-card { position: relative; aspect-ratio: 1.62; overflow: hidden; border-radius: 1.35rem; background: linear-gradient(150deg, #1a2244, #070c1e 65%); color: #ffe7a3; box-shadow: inset 0 0 0 2.5px #ffb20a, 0 16px 34px -10px #000; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.25s ease-out; }
+.member-card-name { color: #ffd13d; }
+.member-card-art { position: absolute; inset: 2.5px; border-radius: 1.2rem; background-size: auto 100%; background-position: 12% 50%; opacity: 0.2; }
+.member-card-shine { position: absolute; inset: 0 auto 0 0; width: 32%; opacity: 0; background: linear-gradient(100deg, transparent, rgb(255 240 180 / 0.28), transparent); }
+.member-card[data-gold="true"], .member-card-gold { background: linear-gradient(125deg, #fff0a0, #ffc93c 30%, #f0a30a 55%, #ffe27a 75%, #e09000); color: #3a2000; }
+.member-card[data-gold="true"] { box-shadow: inset 0 0 0 2.5px #fff6cf, 0 16px 34px -10px rgb(255 178 10 / 0.6); }
+.member-card[data-gold="true"] .member-card-name { color: #3a2000; }
+.member-card[data-gold="true"] .member-card-art { opacity: 0; }
+
+/* The secret message. */
+.cipher-letter { display: grid; place-items: center; width: clamp(25px, 7.8vw, 31px); height: 38px; border-radius: 7px; background: #060b1c; box-shadow: inset 0 0 0 1.5px #46527e; color: #ffd13d; font-weight: 800; font-size: 19px; }
+.cipher-letter[data-cracked="true"] { background: #ffc93c; box-shadow: none; color: #3a2000; }
+.cipher-dial { appearance: none; height: 44px; background: transparent; cursor: grab; }
+.cipher-dial::-webkit-slider-runnable-track { height: 12px; border-radius: 99px; background: repeating-linear-gradient(90deg, #56628c 0 2px, #060b1c 2px 4%); box-shadow: 0 0 0 2px #46527e; }
+.cipher-dial::-moz-range-track { height: 12px; border-radius: 99px; background: #060b1c; box-shadow: 0 0 0 2px #46527e; }
+.cipher-dial::-webkit-slider-thumb { appearance: none; width: 36px; height: 36px; margin-top: -12px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(135deg, #ffe27a, #f0a30a); }
+.cipher-dial::-moz-range-thumb { width: 36px; height: 36px; border: 0; border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(135deg, #ffe27a, #f0a30a); }
+.cipher-dial:focus-visible { outline: 3px solid #ffd13d; outline-offset: 3px; border-radius: 12px; }
+
+/* The path, and the 5 worlds that earn the banner. */
+.shadow-node, .world-cell { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #26325f; }
+.shadow-node { position: relative; display: grid; flex-shrink: 0; place-items: center; width: 52px; height: 58px; color: #c3cce6; font-family: var(--font-display); font-size: 19px; font-weight: 800; }
+.shadow-node[data-reached="true"] { background: linear-gradient(135deg, #ffe27a, #f0a30a); color: #3a2000; }
+.world-cell { width: 34px; height: 38px; }
+.world-cell[data-on="true"] { background: linear-gradient(135deg, #ffe27a, #f0a30a); }
+
+@keyframes bolt-wait { 50% { opacity: 0.35; } }
+@keyframes pass-in { 25%, 100% { transform: translateY(-115%); } }
+@keyframes seal-turn { 0%, 30% { transform: none; opacity: 1; } 48% { transform: rotate(120deg) scale(1.06); opacity: 1; } 62%, 100% { transform: rotate(120deg) scale(0.4); opacity: 0; } }
+@keyframes shutter { 0%, 55% { transform: none; } 82%, 100% { transform: translate(var(--x), var(--y)); } }
+@keyframes vault-zoom { 0%, 70% { transform: none; } 100% { transform: scale(6); } }
+@keyframes emblem-glow { 50% { filter: drop-shadow(0 0 9px #ffb20a); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .banner[data-banner="shadow"] { animation: banner-edge 4s linear infinite; }
+  .banner[data-banner="shadow"] .banner-art { animation: none; }
+  .banner[data-banner="shadow"] .banner-shine { opacity: 0.55; animation: hero-shine 4.5s ease-in-out infinite; }
+  .banner-emblem { animation: emblem-glow 2.6s ease-in-out infinite; }
+  .member-card-shine { opacity: 1; animation: hero-shine 5s ease-in-out infinite; }
+  .vault[data-state="ready"] .vault-bolt { animation: bolt-wait 1.8s ease-in-out calc(var(--i) * 0.15s) infinite; }
+  .vault[data-state="opening"] { animation: vault-zoom 3s ease-in both; z-index: 2; }
+  .vault[data-state="opening"] .vault-seal { animation: seal-turn 3s ease-in-out both; }
+  .vault[data-state="opening"] .vault-shutter { animation: shutter 3s ease-in-out both; }
+  .pass-slot[data-opening="true"] .vip-pass { animation: pass-in 3s ease-in-out both; }
+}

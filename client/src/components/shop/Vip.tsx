@@ -47,10 +47,10 @@ const PERKS: { title: string; text: string; icon: ReactNode; bg: string; to?: st
   },
   {
     title: "Shadow Shield Society",
-    text: "A secret club for V.I.P agents. More about it soon!",
+    text: "A vault only V.I.P agents can open, with its own banner, gifts and secret messages.",
     icon: <VenetianMask size={24} strokeWidth={2.6} className="text-white" />,
     bg: "#0b1022",
-    to: "/society",
+    to: "/societies/shadow",
   },
   {
     title: "No ads",

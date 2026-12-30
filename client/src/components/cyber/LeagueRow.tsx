@@ -1,6 +1,6 @@
 /** One player's row in the Shield Leagues: plain, or on the banner they are wearing. */
 import { Bot, Home, Star } from "lucide-react";
-import { HeroPhoto } from "@/components/society/FireRing";
+import { HeroPhoto } from "@/components/society/HeroPhoto";
 import type { Banner } from "@/lib/banners";
 import type { LeagueRanker } from "@/lib/gameRules";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,7 @@ export function LeagueRow({ player: e, zone, delay = 0 }: { player: LeagueRanker
       >
         {e.rank}
       </span>
-      <HeroPhoto src={e.avatar} size={banner ? 40 : 36} ring={e.isMe && !banner ? "#9bd42b" : undefined} fire={e.fireRing} className={banner && e.fireRing ? "mx-0.5" : undefined} />
+      <HeroPhoto src={e.avatar} size={banner ? 40 : 36} edge={e.isMe && !banner ? "#9bd42b" : undefined} ring={e.ring} className={banner && e.ring ? "mx-0.5" : undefined} />
       {/* On a banner, the tag goes under the name, so there is room for both. */}
       <span className={cn("flex min-w-0 flex-1", banner && (e.isMe || e.isFamily) ? "flex-col items-start leading-tight" : "items-center gap-1.5")}>
         <span className={cn("min-w-0 max-w-full truncate font-extrabold", banner ? "banner-name" : "text-[#15294d]")}>{e.name}</span>
@@ -36,6 +36,7 @@ export function LeagueRow({ player: e, zone, delay = 0 }: { player: LeagueRanker
           </span>
         )}
       </span>
+      {banner?.emblem && <img src={banner.emblem} alt="" className="banner-emblem" />}
       <span className={cn("flex items-center gap-1 font-display font-extrabold tabular-nums", banner ? "banner-xp" : "text-[#17b8c9]")}>
         <Star size={14} className="fill-[#ffc93c] text-[#ffc93c]" />
         {e.xp}
@@ -59,16 +60,15 @@ export function LeagueRow({ player: e, zone, delay = 0 }: { player: LeagueRanker
   );
 }
 
-/** The banner itself: its art, with flames that sway, sparks and a gold edge. */
+/** The banner itself: its art, with a gold edge. Fire banners sway and spark; the Shadow Banner glows. */
 export function BannerFrame({ banner, className, style, children }: { banner: Banner; className?: string; style?: React.CSSProperties; children?: React.ReactNode }) {
   return (
     <div className={cn("banner", className)} data-banner={banner.id} data-ink={banner.ink} style={style}>
       <div className="banner-face">
         <span aria-hidden className="banner-art" style={{ backgroundImage: `url(${banner.img})` }} />
         <span aria-hidden className="banner-shine" />
-        {SPARKS.map(([x, y], i) => (
-          <span key={i} aria-hidden className="banner-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * -0.7}s` }} />
-        ))}
+        {banner.society === "streak" &&
+          SPARKS.map(([x, y], i) => <span key={i} aria-hidden className="banner-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * -0.7}s` }} />)}
         <div className="relative flex min-h-[3.4rem] items-center gap-2.5 px-2.5 py-1.5">{children}</div>
       </div>
     </div>

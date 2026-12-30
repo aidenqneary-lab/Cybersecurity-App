@@ -14,6 +14,7 @@ import * as chests from "@/lib/chests";
 import { accessFor, classFor, forgetStudent, newClassroom, openTasks, recordTaskRun, type Classroom, type ModuleModes } from "@/lib/classroom";
 import { api } from "@/lib/online";
 import { wearBanner as putOnBanner } from "@/lib/banners";
+import * as shadow from "@/lib/shadowSociety";
 import * as society from "@/lib/streakSociety";
 import { applyPractice, type PracticeOutcome } from "@/lib/smartPractice";
 import { VIP_HERO, VIP_XP, isVip, setMember, withVip, type VipPlan } from "@/lib/vip";
@@ -92,6 +93,10 @@ interface GameState {
   joinSociety: () => void;
   openGift: (perkId: string) => { ok: boolean; reason?: string };
   warmUp: () => boolean;
+  /** The Shadow Shield Society (shadowSociety.ts): scan the V.I.P pass, open a gift, and try a dial setting on the secret message. */
+  joinShadow: () => void;
+  openShadowGift: (perkId: string) => { ok: boolean; reason?: string };
+  crackMessage: (dial: number) => boolean;
   /** Show a banner in the leagues, or none. */
   wearBanner: (id: string | null) => void;
   /** The player has seen today's streak screen. */
@@ -136,7 +141,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const kid = family?.kids.find((k) => k.id === kidId) ?? null;
   /** Extra XP the active kid gets for each right answer. */
-  const perRight = kidId && isVip(family, kidId) ? VIP_XP : 0;
+  const hasVip = !!kidId && isVip(family, kidId);
+  const perRight = hasVip ? VIP_XP : 0;
 
   const { queueStudent, ...onlineClass } = useOnlineClass({
     family,
@@ -393,11 +399,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const finishLesson = useCallback(
     (lesson: Lesson, answers: AnswerResult[], seconds: number, won?: boolean) => {
-      const r = updateKid((p, day) =>
-        rules.applyLessonResult(p, { lesson, answers, seconds, today: day, won, perRight, boosted: chests.boostedRun(p, seconds, Date.now()) }),
-      );
+      let perk: shadow.ShadowPerk | undefined;
+      const r = updateKid((p, day) => {
+        const result = rules.applyLessonResult(p, { lesson, answers, seconds, today: day, won, perRight, boosted: chests.boostedRun(p, seconds, Date.now()) });
+        perk = shadow.newShadowPerk(p, result.progress, hasVip);
+        return result;
+      });
       if (!r) throw new Error("No active profile");
       announce(r.outcome.newBadges, r.outcome.collectible);
+      if (perk) toast.success(`Shadow Shield Society: ${perk.title}`, { description: perk.gift || perk.bannerId ? "It's waiting for you in the vault." : perk.text });
       // Count it towards any task the teacher set.
       const fam = familyRef.current;
       const player = fam?.kids.find((k) => k.id === kidId);
@@ -415,7 +425,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       }
       return r.outcome;
     },
-    [updateKid, commit, kidId, perRight],
+    [updateKid, commit, kidId, perRight, hasVip],
   );
 
   const finishReview = useCallback(
@@ -512,10 +522,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const warmUp = useCallback(() => updateKid((p, day) => society.warmUp(p, day))?.ok ?? false, [updateKid]);
   const wearBanner = useCallback(
     (id: string | null) => {
-      updateKid((p) => ({ progress: putOnBanner(p, id) }));
+      updateKid((p) => ({ progress: putOnBanner(p, id, hasVip) }));
     },
-    [updateKid],
+    [updateKid, hasVip],
   );
+  const joinShadow = useCallback(() => {
+    updateKid((p, day) => ({ progress: shadow.joinShadow(p, hasVip, day) }));
+  }, [updateKid, hasVip]);
+  const openShadowGift = useCallback((perkId: string) => updateKid((p, day) => shadow.openShadowGift(p, hasVip, perkId, day)) ?? { ok: false }, [updateKid, hasVip]);
+  const crackMessage = useCallback((dial: number) => updateKid((p, day) => shadow.crackMessage(p, hasVip, dial, day))?.ok ?? false, [updateKid, hasVip]);
 
   const seeStreak = useCallback(() => {
     updateKid((p) => ({ progress: { ...p, streak: { ...p.streak, celebrated: p.streak.lastDate ?? undefined } } }));
@@ -572,6 +587,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
         openGift,
         warmUp,
         wearBanner,
+        joinShadow,
+        openShadowGift,
+        crackMessage,
         seeStreak,
         featuredId,
         rotateFeatured,

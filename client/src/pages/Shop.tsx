@@ -4,7 +4,7 @@
  *    My Heroes, Kits and Limiteds
  *  - Freezes: streak freezes, for keys
  *  - Subscriptions: V.I.P, for one or a family (vip.ts)
- *  - Banners: the ones in banners.ts. They are earned in the Streak Society, not sold
+ *  - Banners: the ones in banners.ts. They are earned in the societies, not sold
  *  - Keys: KEY_PACKS from gameData.ts
  * Limited heroes are only in Limiteds, and only between their dates. The V.I.P hero is
  * under My Heroes while the subscription runs.
@@ -251,10 +251,13 @@ export default function Shop() {
         {tab === "banners" && (
           <div className="text-[#15294d]">
             <h2 className="font-display text-2xl font-extrabold leading-tight">Banners</h2>
-            <p className="mb-4 text-[15px] font-bold leading-snug text-[#5b6b85]">They light up your row in the Shield Leagues. Keys can't buy these two, only a long streak can!</p>
-            <BannerPicker progress={progress} name={name} avatar={characterImg} onWear={wearBanner} />
+            <p className="mb-4 text-[15px] font-bold leading-snug text-[#5b6b85]">They light up your row in the Shield Leagues. Keys can't buy these. They come from the societies.</p>
+            <BannerPicker vip={vip} progress={progress} name={name} avatar={characterImg} onWear={wearBanner} />
             <Link href="/societies/streak" className="society-night mt-4 flex items-center gap-2 rounded-2xl px-5 py-4 text-[16px] font-extrabold text-white">
               <span className="flex-1">See the Streak Society</span> <ChevronRight size={20} strokeWidth={3} />
+            </Link>
+            <Link href="/societies/shadow" className="shadow-panel mt-3 flex items-center gap-2 rounded-2xl px-5 py-4 text-[16px] font-extrabold text-white">
+              <span className="flex-1">See the Shadow Shield Society</span> <ChevronRight size={20} strokeWidth={3} />
             </Link>
           </div>
         )}

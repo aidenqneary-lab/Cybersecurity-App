@@ -6,7 +6,7 @@
  *   league's logo, name, tagline and a 7-day reset countdown.
  * - Each league has its own cyber-themed ANIMATED BACKDROP (LeagueBackground).
  *   The leaderboard rows keep the STANDARD app design on a light card panel.
- *   A player from the Streak Society can put a banner behind their row (LeagueRow, banners.ts).
+ *   A player from a society can put a banner behind their row (LeagueRow, banners.ts).
  * - PROMOTION ZONE (green, top 5) and DEMOTION ZONE (red, bottom 5) are marked
  *   with labelled dividers. The middle is the safe zone.
  * - Weekly reset: top players promote up a league, bottom players demote down,
@@ -22,7 +22,8 @@ import { AppLayout } from "@/components/cyber/AppLayout";
 import { LeagueBackground } from "@/components/cyber/LeagueBackground";
 import { LeagueRow } from "@/components/cyber/LeagueRow";
 import { wornBanner } from "@/lib/banners";
-import { hasFireRing } from "@/lib/streakSociety";
+import { heroRing } from "@/lib/shadowSociety";
+import { isVip } from "@/lib/vip";
 import { CHARACTERS, LEAGUES, PROMOTE_COUNT, DEMOTE_COUNT } from "@/lib/gameData";
 import { buildLeagueBoard, msUntilWeeklyReset, weekFraction, weekKey, weeklyXp } from "@/lib/gameRules";
 import { usePlayer } from "@/contexts/GameContext";
@@ -39,7 +40,7 @@ function fmtCountdown(ms: number) {
 
 export default function Leaderboard() {
   const [, navigate] = useLocation();
-  const { name, characterImg, progress, today, family, kid } = usePlayer();
+  const { name, characterImg, progress, today, family, kid, vip } = usePlayer();
   const myLeagueIndex = progress.league.index;
   const wk = weekKey(today);
   const myWeekXp = weeklyXp(progress, wk);
@@ -66,23 +67,23 @@ export default function Leaderboard() {
       name: k.username,
       avatar: (CHARACTERS.find((c) => c.id === k.progress.selectedCharacter) ?? CHARACTERS[0]).img,
       xp: weeklyXp(k.progress, wk),
-      banner: wornBanner(k.progress),
-      fireRing: hasFireRing(k.progress),
+      banner: wornBanner(k.progress, isVip(family, k.id)),
+      ring: heroRing(k.progress, isVip(family, k.id)),
     }));
 
-  const familyKey = familyRows.map((f) => `${f.name}:${f.xp}:${f.banner?.id}:${f.fireRing}`).join("|");
-  const myBanner = wornBanner(progress);
-  const myFireRing = hasFireRing(progress);
+  const familyKey = familyRows.map((f) => `${f.name}:${f.xp}:${f.banner?.id}:${f.ring}`).join("|");
+  const myBanner = wornBanner(progress, vip);
+  const myRing = heroRing(progress, vip);
   const board = useMemo(
     () =>
       buildLeagueBoard({
         leagueIndex: viewIndex,
         weekKey: wk,
         fraction: weekFraction(now),
-        me: { name, avatar: characterImg, xp: myWeekXp, banner: myBanner, fireRing: myFireRing },
+        me: { name, avatar: characterImg, xp: myWeekXp, banner: myBanner, ring: myRing },
         family: familyRows,
       }),
-    [viewIndex, wk, now, name, characterImg, myWeekXp, myBanner, myFireRing, familyKey],
+    [viewIndex, wk, now, name, characterImg, myWeekXp, myBanner, myRing, familyKey],
   );
 
   const total = board.length;

@@ -1,20 +1,24 @@
-/** Societies: the clubs a player can join. Only the Streak Society is open so far. */
+/** Societies: the clubs a player can join. The High Rankers Society isn't open yet. */
 import { Link } from "wouter";
-import { ChevronRight, Crown, VenetianMask } from "lucide-react";
+import { ChevronRight, Crown } from "lucide-react";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { Campfire } from "@/components/society/Campfire";
 import { Embers } from "@/components/society/Embers";
 import { SocietyDoors } from "@/components/society/SocietyDoors";
+import { VaultDoor } from "@/components/society/VaultDoor";
 import { VipBadge } from "@/components/vip/VipBadge";
 import { usePlayer } from "@/contexts/GameContext";
+import { isInside, shadowWaiting } from "@/lib/shadowSociety";
 import { JOIN_STREAK, doorsOpen, isMember, societyWaiting } from "@/lib/streakSociety";
 
 export default function Societies() {
-  const { progress, streak, today } = usePlayer();
+  const { progress, streak, today, vip } = usePlayer();
   const member = isMember(progress);
   const open = doorsOpen(progress);
   const waiting = member ? societyWaiting(progress, today) : 0;
   const burning = streak >= JOIN_STREAK;
+  const inside = isInside(progress, vip);
+  const shadowGifts = shadowWaiting(progress, vip, today);
   return (
     <AppLayout>
       <div className="px-5 pb-6 pt-6 text-[#15294d]">
@@ -47,18 +51,20 @@ export default function Societies() {
         </Link>
 
         <Link
-          href="/society"
-          className="mt-4 flex animate-rise-in items-center gap-4 rounded-3xl bg-[#0b1022] p-4 text-white outline-none transition-transform active:translate-y-[2px] focus-visible:ring-4 focus-visible:ring-[#ffd45e]"
+          href="/societies/shadow"
+          className="shadow-panel mt-4 flex animate-rise-in items-center gap-4 rounded-3xl p-5 text-white outline-none transition-transform active:translate-y-[2px] focus-visible:ring-4 focus-visible:ring-[#ffd45e]"
           style={{ animationDelay: "60ms" }}
         >
-          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/10 text-[#ffd45e]">
-            <VenetianMask size={30} strokeWidth={2.2} />
-          </span>
+          <VaultDoor state={vip ? "ready" : "sealed"} className="w-[34%] max-w-[130px] shrink-0" />
           <span className="min-w-0 flex-1">
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-[19px] font-extrabold leading-tight">
-              Shadow Shield Society <VipBadge />
+            <span className="block font-display text-[23px] font-extrabold leading-tight">Shadow Shield Society</span>
+            <VipBadge className="mt-1.5" />
+            <span className="mt-1.5 block text-[15px] font-bold leading-snug text-[#c3cce6]">
+              {inside ? `Welcome back, ${progress.shadowSociety!.codename}.` : vip ? "Your pass opens the vault." : "Members only. You need a V.I.P pass."}
             </span>
-            <span className="block text-[15px] font-bold text-white/80">Opening soon</span>
+            <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-[#ffc93c] py-1.5 pl-3.5 pr-2 text-[15px] font-extrabold text-[#3a1a00]">
+              {inside ? (shadowGifts ? `${shadowGifts} waiting for you` : "Go in") : vip ? "Scan your pass" : "Take a peek"} <ChevronRight size={18} strokeWidth={3.5} />
+            </span>
           </span>
         </Link>
 

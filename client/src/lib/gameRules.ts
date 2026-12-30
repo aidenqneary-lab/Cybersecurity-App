@@ -34,6 +34,7 @@ import {
   type World,
 } from "./gameData";
 import type { Banner } from "./banners";
+import type { HeroRing } from "./shadowSociety";
 import { BOOST_TIMES, type OpenedChest } from "./chests";
 
 /* ============================================================
@@ -117,6 +118,16 @@ export interface KidProgress {
     opened: string[];
     /** The last day the campfire gave its keys. */
     warmedOn?: string;
+  };
+  /** Set on joining the Shadow Shield Society (see shadowSociety.ts). It waits here if V.I.P ends. */
+  shadowSociety?: {
+    joined: string;
+    /** Made up by the app, never typed. */
+    codename: string;
+    /** Gifts opened so far, by perk id. */
+    opened: string[];
+    /** The last day the secret message was cracked. */
+    crackedOn?: string;
   };
   /** The banner on show in the leagues (see banners.ts). */
   banner?: string;
@@ -456,6 +467,12 @@ export function lessonPath(world: World, lesson: Lesson) {
 export function isWorldComplete(world: World, p: KidProgress) {
   return world.lessons.every((l) => isPassed(p, l.id));
 }
+
+/**
+ * Worlds really finished. Lessons skipped with a test-out only count once they're
+ * practised, the same as for chests.
+ */
+export const finishedWorlds = (p: KidProgress) => WORLDS.filter((w) => w.lessons.every((l) => isPassed(p, l.id) && !p.lessons[l.id].testedOut));
 
 export interface AnswerResult {
   key: string;
@@ -1055,12 +1072,12 @@ export interface LeagueRanker {
   isMe?: boolean;
   isBot?: boolean;
   isFamily?: boolean;
-  /** What the player shows off: their banner (banners.ts) and the society's ring of fire. */
+  /** What the player shows off: their banner (banners.ts) and the ring around their hero (shadowSociety.ts). */
   banner?: Banner;
-  fireRing?: boolean;
+  ring?: HeroRing;
 }
 
-type LeaguePlayer = Pick<LeagueRanker, "name" | "avatar" | "xp" | "banner" | "fireRing">;
+type LeaguePlayer = Pick<LeagueRanker, "name" | "avatar" | "xp" | "banner" | "ring">;
 
 function hashString(s: string) {
   let h = 2166136261;
