@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
-import { Check, ChevronLeft, Gift as GiftIcon, KeyRound, Lock, Snowflake, Zap } from "lucide-react";
+import { Check, Gift as GiftIcon, KeyRound, Lock, Snowflake, Zap } from "lucide-react";
 import { LeagueRow } from "@/components/cyber/LeagueRow";
 import { ChunkyButton } from "@/components/cyber/UI";
 import { bannersOf } from "@/lib/banners";
@@ -13,13 +13,14 @@ import { CHARACTERS } from "@/lib/gameData";
 import { displayStreak, type KidProgress } from "@/lib/gameRules";
 import { prefersReducedMotion } from "@/lib/rive";
 import { CAMPFIRE_KEYS, JOIN_STREAK, PERKS, campfireState, doorsOpen, isMember, perkState, type Perk, type PerkState } from "@/lib/streakSociety";
-import { heroRing } from "@/lib/shadowSociety";
+import { heroRing } from "@/lib/heroRing";
 import { cn } from "@/lib/utils";
 import { BannerPicker } from "./BannerPicker";
 import { Campfire } from "./Campfire";
 import { Embers } from "./Embers";
 import { HeroPhoto } from "./HeroPhoto";
 import { SocietyDoors } from "./SocietyDoors";
+import { TopBar } from "./TopBar";
 
 const BANNERS = bannersOf("streak");
 
@@ -65,14 +66,6 @@ export function StreakSocietyView({ onBack, ...player }: SocietyPlayer & { onBac
   );
 }
 
-function Back({ onBack }: { onBack: () => void }) {
-  return (
-    <button onClick={onBack} aria-label="Back to Societies" className="grid size-11 shrink-0 place-items-center rounded-full bg-white/15 text-white">
-      <ChevronLeft size={24} strokeWidth={3} />
-    </button>
-  );
-}
-
 /* ----- Before joining ----- */
 
 function Outside({ progress, today, opening, onEnter, onBack }: SocietyPlayer & { opening: boolean; onEnter: () => void; onBack: () => void }) {
@@ -81,9 +74,8 @@ function Outside({ progress, today, opening, onEnter, onBack }: SocietyPlayer & 
   const left = JOIN_STREAK - streak;
   return (
     <div className="society-night relative flex-1 overflow-hidden px-5 pb-8 pt-5 text-white">
-      <Back onBack={onBack} />
+      <TopBar title="Streak Society" onBack={onBack} />
       <div className="text-center">
-        <h1 className="-mt-9 px-12 font-display text-[28px] font-extrabold leading-none">Streak Society</h1>
         <SocietyDoors days={open ? JOIN_STREAK : streak} opening={opening} className="mx-auto mt-6 w-[min(78%,310px)]" />
         <div className={cn("transition-opacity duration-300", opening && "opacity-0")}>
           <h2 className="mt-6 font-display text-[26px] font-extrabold leading-tight">
@@ -161,10 +153,7 @@ function Inside({ progress, today, name, avatar, vip, onGift, onWarmUp, onWear, 
       <header className="society-night relative overflow-hidden px-5 pb-6 pt-5 text-center text-white">
         {fire !== "out" && <Embers />}
         <div className="relative">
-          <div className="text-left">
-            <Back onBack={onBack} />
-          </div>
-          <h1 className="-mt-9 px-12 font-display text-[28px] font-extrabold leading-none">Streak Society</h1>
+          <TopBar title="Streak Society" onBack={onBack} />
           <Campfire lit={fire !== "out"} className="mx-auto mt-5 w-[min(58%,215px)]" />
           <p className="mt-4 font-display text-[19px] font-extrabold leading-none text-[#ffc861]">{streak}-day streak</p>
           <h2 className="mt-1.5 font-display text-[25px] font-extrabold leading-tight">{FIRE_TEXT[fire].title}</h2>

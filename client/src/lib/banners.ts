@@ -2,6 +2,7 @@
  * Banners: the picture behind a player's row in the Shield Leagues.
  * To add one, put its art in assets/images/banners, run `pnpm images` and add it here.
  */
+import { levelFromXp } from "./gameData";
 import { finishedWorlds, type KidProgress } from "./gameRules";
 import { IMAGE_ASSETS } from "./imageAssets";
 
@@ -15,8 +16,8 @@ export interface Banner {
   /** "dark" words for pale art, "light" words with an outline for busy art. */
   ink: "dark" | "light";
   /** The society that gives it. Only its members can have it. */
-  society: "streak" | "shadow";
-  /** What it takes: a day streak for the Streak Society, finished worlds for the Shadow Shield Society. */
+  society: "streak" | "shadow" | "rank";
+  /** What it takes: a day streak for the Streak Society, finished worlds for the Shadow Shield Society, a level for the High Rankers. */
   need: number;
 }
 
@@ -33,19 +34,22 @@ export const BANNERS: Banner[] = [
     society: "shadow",
     need: 5,
   },
+  { id: "skyline", name: "Skyline Banner", desc: "Neon light climbing to the very top, just like you.", img: IMAGE_ASSETS.bannerSkyline, ink: "light", society: "rank", need: 50 },
 ];
 export const bannersOf = (society: Banner["society"]) => BANNERS.filter((b) => b.society === society);
 
-/** How far a player is towards a banner, in days or worlds. */
-export const bannerProgress = (p: KidProgress, b: Banner) => (b.society === "streak" ? p.streak.best : finishedWorlds(p).length);
+/** How far a player is towards a banner, in days, worlds or levels. */
+export const bannerProgress = (p: KidProgress, b: Banner) =>
+  ({ streak: () => p.streak.best, shadow: () => finishedWorlds(p).length, rank: () => levelFromXp(p.xp).level })[b.society]();
 
 /**
- * Streak banners are kept, even if the streak ends. The Shadow Banner has to be unveiled in the
+ * Streak and High Ranker banners are kept for good. The Shadow Banner has to be unveiled in the
  * vault first (shadowSociety.ts), goes away with V.I.P and comes back with it.
  */
 export function ownsBanner(p: KidProgress, b: Banner, vip: boolean) {
   if (bannerProgress(p, b) < b.need) return false;
-  return b.society === "streak" ? !!p.streakSociety : vip && !!p.shadowSociety?.opened.includes(b.id);
+  if (b.society === "shadow") return vip && !!p.shadowSociety?.opened.includes(b.id);
+  return b.society === "streak" ? !!p.streakSociety : !!p.rankSociety;
 }
 
 /** The banner this player is showing, if any. */

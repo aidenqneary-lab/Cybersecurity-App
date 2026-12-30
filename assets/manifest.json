@@ -1,6 +1,6 @@
 {
   "description": "PNG/WebP artwork used by the app. Entries marked \"edited\" had leftover background removed after export; the rest are the exact originals.",
-  "assetCount": 73,
+  "assetCount": 75,
   "assets": [
     {
       "key": "bgCyber",
@@ -659,6 +659,24 @@
       "name": "Shadow Shield emblem",
       "bytes": 138902,
       "sha256": "b27a1536ec2afc5e48af76ab932fe4ccba05847dbd9b5bb1ab9af498ee1373b3"
+    },
+    {
+      "key": "charZenith",
+      "path": "assets/images/heroes/zenith.png",
+      "originalSource": "Supplied artwork; the ground shadow was removed on 2026-12-29",
+      "id": "zenith",
+      "name": "Zenith the Top Agent",
+      "rarity": "ranker",
+      "bytes": 887943,
+      "sha256": "27f255854997685c49aeff8a033b057a18c9d1f9c62073a42cf4cae5c0876450"
+    },
+    {
+      "key": "bannerSkyline",
+      "path": "assets/images/banners/skyline.png",
+      "originalSource": "Supplied artwork; the sample name, hero and score were painted out on 2026-12-29",
+      "name": "Skyline Banner",
+      "bytes": 78080,
+      "sha256": "6e4e3a4eb9f93da7f7124b1a55fb6dd07d589b8d9f91f276cb758ebaf2c35240"
     }
   ]
 }

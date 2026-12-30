@@ -495,7 +495,8 @@ describe("character shop", () => {
       streak: { count: 14, best: 14, lastDate: TODAY, freezes: 0 },
     };
     // Streak heroes ask for far longer streaks on purpose (dayStreak.test.ts).
-    for (const c of CHARACTERS.filter((c) => c.rarity !== "streak")) {
+    // Zenith needs level 100 on purpose too (rankSociety.test.ts), well past the last lesson.
+    for (const c of CHARACTERS.filter((c) => c.rarity !== "streak" && c.rarity !== "ranker")) {
       expect(heroRequirements(top, c).filter((r) => !r.met), c.id).toEqual([]);
       expect(heroRequirements(top, c).filter((r) => r.kind === "collectible"), c.id).toHaveLength(c.unlock?.collectibles?.length ?? 0);
     }

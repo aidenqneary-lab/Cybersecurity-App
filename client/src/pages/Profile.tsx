@@ -4,7 +4,8 @@ import { ChunkyButton } from "@/components/cyber/UI";
 import { VipBadge } from "@/components/vip/VipBadge";
 import { MyClass } from "@/components/cyber/MyClass";
 import { HeroPhoto } from "@/components/society/HeroPhoto";
-import { heroRing } from "@/lib/shadowSociety";
+import { agentTitle } from "@/lib/rankSociety";
+import { heroRing } from "@/lib/heroRing";
 import { usePlayer } from "@/contexts/GameContext";
 import { ASSETS, BADGES, COLLECTIBLES } from "@/lib/gameData";
 import { Flame, Star, Trophy, Lock, LogOut, BookOpenCheck, Pencil } from "lucide-react";
@@ -62,7 +63,7 @@ export default function Profile() {
       <div className={`px-5 text-center ${ring ? "pt-16" : "pt-12"}`}>
         <h1 className="font-display font-extrabold text-2xl text-[#15294d]">{name}</h1>
         <p className="flex items-center justify-center gap-2 text-sm font-bold text-[#5b6b85]">
-          Cyber Agent • Level {level} {vip && <VipBadge />}
+          {agentTitle(progress)} • Level {level} {vip && <VipBadge />}
         </p>
         <button
           onClick={() => navigate("/shop/mine")}

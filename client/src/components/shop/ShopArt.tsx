@@ -9,7 +9,7 @@
  *  - StageCommon / Rare / Epic / Legendary / Mythical / Angelic / Exclusive /
  *    Limited / Vip (400x400): the pedestal and backdrop a hero stands on. The hero is a
  *    picture the page puts on top (see HeroOnStage).
- *  - Mystery (400x400): a locked chest, for heroes that aren't out yet
+ *  - Mystery (400x400): a locked chest, for a shelf with nothing on it
  *  - KeyOne, KeyPile (400x400) and KeyChest (760x440): the key packs
  *  - KitCosmic, KitWarrior (760x620): a kit's three heroes in their own scene
  *  - Capsule (600x600): the chest that bursts open when a hero is unlocked
@@ -42,6 +42,7 @@ export const RARITY_LOOK: Record<Rarity, { stage: string; tint: string }> = {
   exclusive: { stage: "StageExclusive", tint: "#ff5f7d" },
   limited: { stage: "StageLimited", tint: "#2fd672" },
   streak: { stage: "StageLegendary", tint: "#ff8a1f" },
+  ranker: { stage: "StageRare", tint: "#12dcf0" },
   vip: { stage: "StageVip", tint: "#ffc93c" },
 };
 

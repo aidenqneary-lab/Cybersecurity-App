@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
-import { ChevronLeft, Crown, ScanLine } from "lucide-react";
+import { Crown, ScanLine } from "lucide-react";
 import { LeagueRow } from "@/components/cyber/LeagueRow";
 import { ChunkyButton } from "@/components/cyber/UI";
 import { VipBadge } from "@/components/vip/VipBadge";
@@ -13,12 +13,14 @@ import { bannersOf, ownsBanner } from "@/lib/banners";
 import { WORLDS } from "@/lib/gameData";
 import { finishedWorlds, isPassed, type KidProgress } from "@/lib/gameRules";
 import { prefersReducedMotion } from "@/lib/rive";
-import { heroRing, isInside, messageCracked, shadowPerkState, SHADOW_PERKS, type ShadowPerk } from "@/lib/shadowSociety";
+import { heroRing } from "@/lib/heroRing";
+import { isInside, messageCracked, shadowPerkState, SHADOW_PERKS, type ShadowPerk } from "@/lib/shadowSociety";
 import { cn } from "@/lib/utils";
 import { BannerPicker } from "./BannerPicker";
 import { MemberCard } from "./MemberCard";
 import { SecretMessage } from "./SecretMessage";
 import { ShadowPath } from "./ShadowPath";
+import { TopBar } from "./TopBar";
 import { VaultDoor } from "./VaultDoor";
 
 const BANNER = bannersOf("shadow")[0];
@@ -71,24 +73,13 @@ export function ShadowSocietyView({ onBack, ...player }: ShadowPlayer & { onBack
   );
 }
 
-function TopBar({ onBack }: { onBack: () => void }) {
-  return (
-    <div className="flex items-center gap-2">
-      <button onClick={onBack} aria-label="Back to Societies" className="grid size-11 shrink-0 place-items-center rounded-full bg-white/12 text-white">
-        <ChevronLeft size={24} strokeWidth={3} />
-      </button>
-      <h1 className="min-w-0 flex-1 pr-11 text-center font-display text-[21px] font-extrabold leading-none">Shadow Shield Society</h1>
-    </div>
-  );
-}
-
 /* ----- Outside the vault ----- */
 
 function Outside({ progress, vip, name, avatar, opening, onScan, onBack }: ShadowPlayer & { opening: boolean; onScan: () => void; onBack: () => void }) {
   const wasMember = !!progress.shadowSociety && !opening;
   return (
     <div className="relative flex-1 overflow-hidden px-5 pb-8 pt-5">
-      <TopBar onBack={onBack} />
+      <TopBar title="Shadow Shield Society" onBack={onBack} />
       <VaultDoor state={opening ? "opening" : vip ? "ready" : "sealed"} className="mx-auto mt-5 w-[min(76%,290px)]" />
 
       <div className={cn("text-center transition-opacity duration-300", opening && "opacity-0")}>
@@ -212,7 +203,7 @@ function Inside({ progress, vip, today, name, avatar, onOpen, onCrack, onWear, o
   return (
     <div className="space-y-9 px-4 pb-8 pt-5">
       <div>
-        <TopBar onBack={onBack} />
+        <TopBar title="Shadow Shield Society" onBack={onBack} />
         <MemberCard progress={progress} name={name} avatar={avatar} className="mx-auto mt-5 max-w-[360px] animate-rise-in" />
       </div>
 

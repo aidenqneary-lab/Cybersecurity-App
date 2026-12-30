@@ -17,10 +17,9 @@ A React + TypeScript cybersecurity learning app for children aged 7–13. It inc
 
 ### The hero shop
 
-`/shop` has four sections: Heroes (Shop, My Heroes, Kits and Limiteds), Subscriptions, Banners and Keys. Banners shows the banners from [`client/src/lib/banners.ts`](client/src/lib/banners.ts), which are earned in the societies and not sold. Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
+`/shop` has five sections: Heroes (Shop, My Heroes, Kits and Limiteds), Freezes, Subscriptions, Banners and Keys. Banners shows the banners from [`client/src/lib/banners.ts`](client/src/lib/banners.ts), which are earned in the societies and not sold. Heroes live in `CHARACTERS` in [`client/src/lib/gameData.ts`](client/src/lib/gameData.ts).
 
 - **Add a hero:** add an entry with a rarity and an `unlock`, which can mix Cyber Keys, a level, badges, a best streak and collectibles. No `unlock` means it's a free starter. Keys are spent; everything else only has to be reached.
-- **Tease a hero:** add a line to `COMING_SOON` in the same file, and delete it when the hero arrives.
 - **Kits:** `KITS` in the same file are teams of three Exclusive heroes sold together for $4.99. A hero with `kit: "<id>"` belongs to that kit and isn't sold on its own. Each kit has its own scene in `shop.riv`. Like the key packs, **they can't be bought yet**.
 - **Limited heroes:** a hero with `limited: { from, until }` is only in the Limiteds tab, with a live countdown, and only between those two moments (the player's local time). Players keep it for good. Without an `unlock` it is free to pick up. Limited heroes never come from chests. They have their own green stage (`StageLimited`) and a shiny green status badge (`RarityBadge` in `HeroCard.tsx`, `.limited-badge` in `index.css`).
 - **Key packs:** `KEY_PACKS` in the same file. **Nothing can be bought yet:** there is no checkout, the amounts and prices are placeholders, and tapping a pack only says so. Real sales need a payment provider and a check that a grown-up agrees.
@@ -58,7 +57,7 @@ The Other tab has no page. It opens a list of every page without a tab of its ow
 
 ### Societies
 
-`/societies` lists three clubs. The High Rankers Society says "Opening soon".
+`/societies` lists three clubs.
 
 **Streak Society** (`/societies/streak`). The rules and numbers are in [`client/src/lib/streakSociety.ts`](client/src/lib/streakSociety.ts), covered by `streakSociety.test.ts`.
 
@@ -74,6 +73,18 @@ The Other tab has no page. It opens a list of every page without a tab of its ow
 - **Shadow Banner:** needs 5 worlds, then waits in the vault to be unveiled.
 - **Secret message:** a new one every day, hidden with a Caesar cipher. Turning the dial to the right place gives 10 keys and a safety tip. The messages are in [`client/src/lib/secretMessages.ts`](client/src/lib/secretMessages.ts).
 - **Test page:** open `/#/shadow` to see the vault with or without V.I.P, or as a member with any of 8 numbers of worlds. Nothing there is saved to a player, and no page links to it.
+
+**High Rankers Society** (`/societies/rank`). Level 50 and up. The rules and numbers are in [`client/src/lib/rankSociety.ts`](client/src/lib/rankSociety.ts), covered by `rankSociety.test.ts`.
+
+- **Getting in:** at level 50 a lift opens and takes the player up a tower where every level is a floor. They get the Skyline Banner on the way in. Levels never go down, so members stay members.
+- **Path:** 200 keys (level 55), the Neon Ring around the hero (60), a title for their profile (65), 3 XP boosters (70), a freeze and 300 keys (80), 750 keys and 3 XP boosters (90) and Zenith the Top Agent (100). Change it in `RANK_PERKS`.
+- **Zenith:** only needs level 100, so players who never joined can unlock Zenith in the shop too.
+- **Titles:** picked from `TITLES`, never typed, so nothing unsafe can end up on a profile.
+- **Weekly climb:** 50, 100 and 200 XP in a week give 10, 20 and 40 keys. It starts again on Monday.
+- **How long it takes:** a level is 100 XP. Every lesson passed once gets a player to about level 33, so 50 and 100 also take replays, reviews and missions.
+- **Test page:** open `/#/rank` to see the tower on any of 12 levels. Nothing there is saved to a player, and no page links to it.
+
+A player with rings from more than one society gets the one that matches their banner ([`heroRing.ts`](client/src/lib/heroRing.ts)).
 
 ### Treasure chests and XP boosters
 
@@ -93,9 +104,9 @@ Use Node.js 22.13+ and pnpm 10. Install dependencies with `pnpm install --frozen
 
 ## Artwork is included in this repository
 
-The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **71 images**: **43 hero artworks**, **10 league emblems**, **2 banners**, and **16 supporting UI images**, including mascots, backgrounds, the logo, collectibles, the XP booster, and badge icons. The hero collection includes the 42 selectable characters plus the existing, currently unused Inferno artwork.
+The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **75 images**: **44 hero artworks**, **10 league emblems**, **5 banner images**, and **16 supporting UI images**, including mascots, backgrounds, the logo, collectibles, the XP booster, and badge icons. The hero collection includes the 43 selectable characters plus the existing, currently unused Inferno artwork.
 
-[`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. Most images preserve the original file bytes. The exceptions are the heroes added for the shop (Trek, Trace, Combo, Vector, Halo, the six kit heroes, the three limited heroes, Ace and the two streak heroes), whose backgrounds were cut out here, and Blaze, Starlight and Sage, whose cutouts were cleaned up.
+[`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. Most images preserve the original file bytes. The exceptions are the heroes added for the shop (Trek, Trace, Combo, Vector, Halo, the six kit heroes, the three limited heroes, Ace, the two streak heroes and Zenith), whose backgrounds were cut out here, and Blaze, Starlight and Sage, whose cutouts were cleaned up.
 
 The app doesn't ship these full-size originals (about 70 MB). `pnpm images` ([`scripts/optimize-images.mjs`](scripts/optimize-images.mjs)) generates small WebP copies in `assets/web` (about 1 MB in total), and [`client/src/lib/imageAssets.ts`](client/src/lib/imageAssets.ts) points at those. Re-run `pnpm images` after adding or changing artwork. The UI no longer needs Manus storage credentials or the old storage proxy to load its artwork.
 

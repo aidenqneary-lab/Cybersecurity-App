@@ -7,10 +7,10 @@
  * Every function takes `vip`, whether the plan is running now.
  * Pure functions, like gameRules.ts, and covered by shadowSociety.test.ts.
  */
-import { bannersOf, wearBanner, wornBanner } from "./banners";
+import { bannersOf, wearBanner } from "./banners";
 import { finishedWorlds, type KidProgress } from "./gameRules";
 import { secretMessage } from "./secretMessages";
-import { hasFireRing, takeGift, type Gift } from "./streakSociety";
+import { takeGift, type Gift } from "./streakSociety";
 
 /* ----- Tunable numbers ----- */
 
@@ -85,17 +85,8 @@ export function newShadowPerk(before: KidProgress, after: KidProgress, vip: bool
   return isInside(after, vip) ? SHADOW_PERKS.findLast((perk) => perk.worlds > from && perk.worlds <= to) : undefined;
 }
 
-/* ----- The ring around the hero ----- */
-
-export type HeroRing = "fire" | "shadow";
-
-/** The fire ring comes from the Streak Society. With both, the Shadow Banner brings out the golden one. */
-export function heroRing(p: KidProgress, vip: boolean): HeroRing | undefined {
-  const fire = hasFireRing(p);
-  const shadow = isInside(p, vip) && finishedWorlds(p).length >= SHADOW_RING_WORLDS;
-  if (fire && shadow) return wornBanner(p, vip)?.society === "shadow" ? "shadow" : "fire";
-  return fire ? "fire" : shadow ? "shadow" : undefined;
-}
+/** The golden ring around the hero (heroRing.ts). */
+export const hasShadowRing = (p: KidProgress, vip: boolean) => isInside(p, vip) && finishedWorlds(p).length >= SHADOW_RING_WORLDS;
 
 /* ----- The secret message ----- */
 

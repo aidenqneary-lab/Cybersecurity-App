@@ -14,6 +14,7 @@ import * as chests from "@/lib/chests";
 import { accessFor, classFor, forgetStudent, newClassroom, openTasks, recordTaskRun, type Classroom, type ModuleModes } from "@/lib/classroom";
 import { api } from "@/lib/online";
 import { wearBanner as putOnBanner } from "@/lib/banners";
+import * as rank from "@/lib/rankSociety";
 import * as shadow from "@/lib/shadowSociety";
 import * as society from "@/lib/streakSociety";
 import { applyPractice, type PracticeOutcome } from "@/lib/smartPractice";
@@ -97,6 +98,11 @@ interface GameState {
   joinShadow: () => void;
   openShadowGift: (perkId: string) => { ok: boolean; reason?: string };
   crackMessage: (dial: number) => boolean;
+  /** The High Rankers Society (rankSociety.ts): ride up, open a gift, collect the weekly climb (returns the keys) and pick a title. */
+  joinRankers: () => void;
+  openRankGift: (perkId: string) => { ok: boolean; reason?: string };
+  claimClimb: () => number;
+  pickTitle: (title: string | null) => void;
   /** Show a banner in the leagues, or none. */
   wearBanner: (id: string | null) => void;
   /** The player has seen today's streak screen. */
@@ -166,6 +172,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
           ...fam,
           kids: fam.kids.map((k) => (k.id === current.id ? { ...k, progress: result.progress } : k)),
         });
+        const news = rank.rankNews(current.progress, result.progress);
+        if (news) toast.success(news.title, { description: news.text });
       }
       return result;
     },
@@ -532,6 +540,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const openShadowGift = useCallback((perkId: string) => updateKid((p, day) => shadow.openShadowGift(p, hasVip, perkId, day)) ?? { ok: false }, [updateKid, hasVip]);
   const crackMessage = useCallback((dial: number) => updateKid((p, day) => shadow.crackMessage(p, hasVip, dial, day))?.ok ?? false, [updateKid, hasVip]);
 
+  const joinRankers = useCallback(() => {
+    updateKid((p, day) => ({ progress: rank.joinRankers(p, day) }));
+  }, [updateKid]);
+  const openRankGift = useCallback((perkId: string) => updateKid((p, day) => rank.openRankGift(p, perkId, day)) ?? { ok: false }, [updateKid]);
+  const claimClimb = useCallback(() => updateKid((p, day) => rank.claimClimb(p, day))?.keys ?? 0, [updateKid]);
+  const pickTitle = useCallback(
+    (title: string | null) => {
+      updateKid((p) => ({ progress: rank.pickTitle(p, title) }));
+    },
+    [updateKid],
+  );
+
   const seeStreak = useCallback(() => {
     updateKid((p) => ({ progress: { ...p, streak: { ...p.streak, celebrated: p.streak.lastDate ?? undefined } } }));
   }, [updateKid]);
@@ -590,6 +610,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
         joinShadow,
         openShadowGift,
         crackMessage,
+        joinRankers,
+        openRankGift,
+        claimClimb,
+        pickTitle,
         seeStreak,
         featuredId,
         rotateFeatured,

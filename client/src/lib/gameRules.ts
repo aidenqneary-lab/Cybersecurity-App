@@ -34,7 +34,7 @@ import {
   type World,
 } from "./gameData";
 import type { Banner } from "./banners";
-import type { HeroRing } from "./shadowSociety";
+import type { HeroRing } from "./heroRing";
 import { BOOST_TIMES, type OpenedChest } from "./chests";
 
 /* ============================================================
@@ -128,6 +128,16 @@ export interface KidProgress {
     opened: string[];
     /** The last day the secret message was cracked. */
     crackedOn?: string;
+  };
+  /** Set on joining the High Rankers Society (see rankSociety.ts). */
+  rankSociety?: {
+    joined: string;
+    /** Gifts opened so far, by perk id. */
+    opened: string[];
+    /** The title on their profile, from TITLES. */
+    title?: string;
+    /** The steps of the weekly climb claimed in the week starting on `week`. */
+    climb?: { week: string; claimed: number };
   };
   /** The banner on show in the leagues (see banners.ts). */
   banner?: string;
@@ -1072,7 +1082,7 @@ export interface LeagueRanker {
   isMe?: boolean;
   isBot?: boolean;
   isFamily?: boolean;
-  /** What the player shows off: their banner (banners.ts) and the ring around their hero (shadowSociety.ts). */
+  /** What the player shows off: their banner (banners.ts) and the ring around their hero (heroRing.ts). */
   banner?: Banner;
   ring?: HeroRing;
 }

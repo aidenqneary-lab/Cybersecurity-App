@@ -25,17 +25,19 @@ export function TabBar() {
   };
   return (
     <>
-      {open && <button aria-label="Close the list" tabIndex={-1} onClick={close} className="absolute inset-0 z-30 bg-[#0b1730]/50 animate-shop-fade" />}
-      <div className="absolute inset-x-0 bottom-0 z-30">
-        {/* The list slides out from behind the bar. */}
-        <div className="overflow-hidden">{open && <OtherMenu id={menuId} rows={rows} onClose={close} />}</div>
-        <nav aria-label="Main" className="relative grid grid-cols-6 border-t-2 border-[#e4eef0] bg-white px-1 pb-3 pt-2">
+      <button aria-label="Close the list" tabIndex={-1} aria-hidden={!open} onClick={close} data-open={open} className="other-shade absolute inset-0 z-30 bg-[#0b1730]/50" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30">
+        {/* The list waits behind the bar and slides up. `clip`, not `hidden`: a box that can scroll jumps when the list gets the focus. */}
+        <div className="overflow-clip">
+          <OtherMenu id={menuId} open={open} rows={rows} onClose={close} />
+        </div>
+        <nav aria-label="Main" className="pointer-events-auto relative grid grid-cols-6 border-t-2 border-[#e4eef0] bg-white px-1 pb-3 pt-2">
           {TABS.map((t) => (
             <Link key={t.to} href={t.to} aria-current={at(t.to) ? "page" : undefined} onClick={() => setOpen(false)}>
               <Tab icon={t.icon} label={t.label} active={!open && at(t.to)} />
             </Link>
           ))}
-          <button ref={other} aria-expanded={open} aria-controls={open ? menuId : undefined} onClick={() => (open ? close() : setOpen(true))}>
+          <button ref={other} aria-expanded={open} aria-controls={menuId} onClick={() => (open ? close() : setOpen(true))}>
             {/* A reward waiting on a page in the list puts a dot on the tab. */}
             <Tab icon={LayoutGrid} label="Other" active={open || rows.some((r) => at(r.to))} dot={!open && rows.some((r) => r.waiting)} />
           </button>

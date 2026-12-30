@@ -8,6 +8,7 @@ import { BarChart3, Crosshair, Flame, RotateCcw, Target, Trophy, Users } from "l
 import { VipBadge } from "@/components/vip/VipBadge";
 import { usePlayer } from "@/contexts/GameContext";
 import { MISSIONS, missionStatus } from "@/lib/gameRules";
+import { rankWaiting } from "@/lib/rankSociety";
 import { shadowWaiting } from "@/lib/shadowSociety";
 import { societyWaiting } from "@/lib/streakSociety";
 import { cn } from "@/lib/utils";
@@ -31,7 +32,7 @@ export function useOtherRows(): OtherRow[] {
       title: "Societies",
       icon: <Users size={23} strokeWidth={2.8} className="fill-white text-white" />,
       bg: "#f2541b",
-      waiting: societyWaiting(progress, today) + shadowWaiting(progress, vip, today),
+      waiting: societyWaiting(progress, today) + shadowWaiting(progress, vip, today) + rankWaiting(progress, today),
     },
     {
       to: "/missions",
@@ -49,19 +50,21 @@ export function useOtherRows(): OtherRow[] {
   ];
 }
 
-export function OtherMenu({ id, rows, onClose }: { id: string; rows: OtherRow[]; onClose: () => void }) {
+export function OtherMenu({ id, open, rows, onClose }: { id: string; open: boolean; rows: OtherRow[]; onClose: () => void }) {
   const [location] = useLocation();
   const list = useRef<HTMLElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
-    list.current?.focus();
+    if (!open) return;
+    list.current!.scrollTop = 0;
+    list.current!.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [open]);
   return (
-    <nav ref={list} id={id} tabIndex={-1} aria-label="Other pages" className="other-menu app-scroll max-h-[calc(min(100dvh,860px)-150px)] overflow-y-auto bg-white outline-none">
+    <nav ref={list} id={id} tabIndex={-1} inert={!open} data-open={open} aria-label="Other pages" className="other-menu app-scroll max-h-[calc(min(100dvh,860px)-150px)] overflow-y-auto bg-white outline-none">
       <ul className="divide-y-2 divide-[#e9eff1]">
         {rows.map((r) => {
           const here = location === r.to || location.startsWith(`${r.to}/`);

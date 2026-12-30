@@ -4,7 +4,8 @@ import { WORLDS } from "@/lib/gameData";
 import { finishedWorlds, type KidProgress } from "@/lib/gameRules";
 import { IMAGE_ASSETS } from "@/lib/imageAssets";
 import { prefersReducedMotion } from "@/lib/rive";
-import { GOLD_CARD_WORLDS, heroRing, shadowRank } from "@/lib/shadowSociety";
+import { heroRing } from "@/lib/heroRing";
+import { GOLD_CARD_WORLDS, shadowRank } from "@/lib/shadowSociety";
 import { cn } from "@/lib/utils";
 import { HeroPhoto } from "./HeroPhoto";
 

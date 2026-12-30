@@ -22,7 +22,7 @@ import { AppLayout } from "@/components/cyber/AppLayout";
 import { LeagueBackground } from "@/components/cyber/LeagueBackground";
 import { LeagueRow } from "@/components/cyber/LeagueRow";
 import { wornBanner } from "@/lib/banners";
-import { heroRing } from "@/lib/shadowSociety";
+import { heroRing } from "@/lib/heroRing";
 import { isVip } from "@/lib/vip";
 import { CHARACTERS, LEAGUES, PROMOTE_COUNT, DEMOTE_COUNT } from "@/lib/gameData";
 import { buildLeagueBoard, msUntilWeeklyReset, weekFraction, weekKey, weeklyXp } from "@/lib/gameRules";

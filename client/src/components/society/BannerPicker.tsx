@@ -5,7 +5,7 @@ import { LeagueRow } from "@/components/cyber/LeagueRow";
 import { VipBadge } from "@/components/vip/VipBadge";
 import { BANNERS, bannerProgress, ownsBanner, wornBanner, type Banner } from "@/lib/banners";
 import type { KidProgress } from "@/lib/gameRules";
-import { heroRing } from "@/lib/shadowSociety";
+import { heroRing } from "@/lib/heroRing";
 
 interface Props {
   progress: KidProgress;
@@ -15,6 +15,14 @@ interface Props {
   onWear: (id: string | null) => void;
   /** Only this society's banners. Leave it out for every banner. */
   society?: Banner["society"];
+}
+
+/** What a banner still needs, in a few words. */
+function howToGet({ society, need }: Banner, reached: boolean, vip: boolean) {
+  if (society === "streak") return reached ? "Join the Streak Society to get it" : `${need}-day streak`;
+  if (society === "rank") return reached ? "Join the High Rankers Society to get it" : `Level ${need}`;
+  if (!vip) return "V.I.P agents only";
+  return reached ? "Unveil it in the Shadow Shield Society" : `Finish ${need} worlds`;
 }
 
 export function BannerPicker({ progress, vip, name, avatar, onWear, society }: Props) {
@@ -49,16 +57,8 @@ export function BannerPicker({ progress, vip, name, avatar, onWear, society }: P
               <>
                 <p className="mt-2 flex items-center justify-between gap-2 px-1 text-[15px] font-extrabold">
                   <span className="flex items-center gap-1.5">
-                    {reached && !shadow ? <Flame size={16} className="shrink-0 fill-[#ff8a00] text-[#ff8a00]" /> : <Lock size={15} strokeWidth={3} className="shrink-0 text-[#a85a00]" />}
-                    {shadow
-                      ? !vip
-                        ? "V.I.P agents only"
-                        : reached
-                          ? "Unveil it in the Shadow Shield Society"
-                          : `Finish ${b.need} worlds`
-                      : reached
-                        ? "Join the Streak Society to get it"
-                        : `${b.need}-day streak`}
+                    {reached && b.society === "streak" ? <Flame size={16} className="shrink-0 fill-[#ff8a00] text-[#ff8a00]" /> : <Lock size={15} strokeWidth={3} className="shrink-0 text-[#a85a00]" />}
+                    {howToGet(b, reached, vip)}
                   </span>
                   {!reached && (
                     <span className="tabular-nums text-[#5b6b85]">

@@ -93,13 +93,14 @@ export const ASSETS = {
   charAce: IMAGE_ASSETS.charAce,
   charKindle: IMAGE_ASSETS.charKindle,
   charPhoenix: IMAGE_ASSETS.charPhoenix,
+  charZenith: IMAGE_ASSETS.charZenith,
   charBeta: IMAGE_ASSETS.charBeta,
   charPixelPal: IMAGE_ASSETS.charPixelPal,
   charPrism: IMAGE_ASSETS.charPrism,
 };
 
 // ---- Hero Shop ----
-export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical" | "angelic" | "exclusive" | "limited" | "streak" | "vip";
+export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical" | "angelic" | "exclusive" | "limited" | "streak" | "ranker" | "vip";
 
 // Rarity order for grouping/sorting in the shop (low -> high)
 export const RARITY_ORDER: Rarity[] = [
@@ -112,6 +113,7 @@ export const RARITY_ORDER: Rarity[] = [
   "exclusive", // only in kits
   "limited", // only in the shop for a while
   "streak", // only from a long day streak
+  "ranker", // only from a very high level
   "vip", // only while you have V.I.P
 ];
 
@@ -160,7 +162,7 @@ export interface Character {
 export const isStarter = (c: Character) => !c.unlock && !c.kit && !c.limited && !c.vip;
 
 /** Sold on its own in the main shop (or free from the start), so a chest can hold it too. */
-export const inMainShop = (c: Character) => !c.kit && !c.limited && !c.vip && c.rarity !== "streak";
+export const inMainShop = (c: Character) => !c.kit && !c.limited && !c.vip && c.rarity !== "streak" && c.rarity !== "ranker";
 
 /** False only for a limited hero that hasn't arrived yet or has already left. */
 export const isAvailable = (c: Character, now = Date.now()) =>
@@ -179,6 +181,7 @@ export const RARITY: Record<
   exclusive: { label: "Exclusive", color: "#c2143f", bg: "#ffe6ea", border: "#ff9aac" },
   limited: { label: "Limited", color: "#0a6b38", bg: "#dcf9e3", border: "#7ae69c" },
   streak: { label: "Streak", color: "#b84300", bg: "#ffeedd", border: "#ffb27a" },
+  ranker: { label: "High Ranker", color: "#00707f", bg: "#dafafd", border: "#6fe6f2" },
   vip: { label: "V.I.P", color: "#8a5a00", bg: "#fff3cf", border: "#ffd45e" },
 };
 
@@ -576,8 +579,20 @@ export const CHARACTERS: Character[] = [
     rarity: "streak",
     unlock: { streak: 365 },
   },
+  // Can't be bought either: it takes level 100 (see rankSociety.ts).
+  {
+    id: "zenith",
+    name: "Zenith the Top Agent",
+    img: ASSETS.charZenith,
+    desc: "Guards the roof of the High Rankers tower. Nothing gets past that visor!",
+    catchphrase: "Level 100! You can see the whole net from up here, Agent! 🔭",
+    rarity: "ranker",
+    unlock: { level: 100 },
+  },
 ];
 
+/** The heroes only a very high level earns. */
+export const RANK_HEROES = CHARACTERS.filter((c) => c.rarity === "ranker");
 /** The heroes a day streak earns, shortest streak first. */
 export const STREAK_HEROES = CHARACTERS.filter((c) => c.rarity === "streak").sort((a, b) => a.unlock!.streak! - b.unlock!.streak!);
 
@@ -621,24 +636,6 @@ export const KEY_PACKS: KeyPack[] = [
   { id: "keys-100", name: "Starter Keys", keys: 100, price: "$0.99", art: "KeyOne", look: "rare" },
   { id: "keys-500", name: "Key Pile", keys: 500, price: "$3.99", art: "KeyPile", look: "epic" },
   { id: "keys-1200", name: "Key Chest", keys: 1200, price: "$7.99", art: "KeyChest", look: "legendary" },
-];
-
-/**
- * Teasers at the end of the hero shop. When a hero is ready, delete its line
- * here and add the hero to CHARACTERS.
- */
-export interface ComingSoon {
-  id: string;
-  /** A clue, never the name. */
-  hint: string;
-  rarity: Rarity;
-}
-
-export const COMING_SOON: ComingSoon[] = [
-  { id: "soon-1", hint: "Something is glowing in the deep web...", rarity: "epic" },
-  { id: "soon-2", hint: "Hot, hot, HOT! Stand back, Agent.", rarity: "legendary" },
-  { id: "soon-3", hint: "It can't be hacked. It can't be found.", rarity: "mythical" },
-  { id: "soon-4", hint: "Top secret. Even Bolt doesn't know!", rarity: "rare" },
 ];
 
 export interface WorldTheme {
@@ -827,6 +824,11 @@ export const SHOP_THEMES: Record<Rarity, ShopTheme> = {
     card: "radial-gradient(120% 140% at 85% 30%, #b84300 0%, #6b1f04 55%, #2e0c02 100%)",
     glow: "rgba(255,138,31,0.55)",
     accent: "#ffc04d",
+  },
+  ranker: {
+    card: "radial-gradient(120% 140% at 85% 30%, #045a78 0%, #022b45 55%, #001326 100%)",
+    glow: "rgba(18,236,251,0.5)",
+    accent: "#78e3ff",
   },
   vip: {
     card: "radial-gradient(120% 140% at 85% 30%, #5a4322 0%, #241c33 50%, #0b1022 100%)",

@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { BANNERS, ownsBanner, wearBanner, wornBanner } from "./banners";
 import { WORLDS } from "./gameData";
 import { MAX_FREEZES, addDays, addFreeze, finishedWorlds, newProgress, type KidProgress } from "./gameRules";
+import { heroRing } from "./heroRing";
 import { ALL_MESSAGES, readWith, secretMessage } from "./secretMessages";
-import { MESSAGE_KEYS, SHADOW_PERKS, crackMessage, heroRing, isInside, joinShadow, newShadowPerk, openShadowGift, shadowPerkState, shadowRank, shadowWaiting } from "./shadowSociety";
+import { MESSAGE_KEYS, SHADOW_PERKS, crackMessage, isInside, joinShadow, newShadowPerk, openShadowGift, shadowPerkState, shadowRank, shadowWaiting } from "./shadowSociety";
 import { joinSociety } from "./streakSociety";
 
 const TODAY = "2026-12-29";

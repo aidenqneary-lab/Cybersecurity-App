@@ -1,6 +1,6 @@
 /**
  * The shop. Five sections, and Heroes has tabs of its own:
- *  - Heroes: Shop (heroes to unlock, by rarity, then COMING_SOON teasers),
+ *  - Heroes: Shop (heroes to unlock, by rarity),
  *    My Heroes, Kits and Limiteds
  *  - Freezes: streak freezes, for keys
  *  - Subscriptions: V.I.P, for one or a family (vip.ts)
@@ -9,7 +9,8 @@
  * Limited heroes are only in Limiteds, and only between their dates. The V.I.P hero is
  * under My Heroes while the subscription runs.
  * Limiteds shows its EMPTY message when no hero is visiting.
- * Streak heroes can't be bought either: the shop shows them, and a long day streak earns them.
+ * Streak heroes and the High Ranker hero can't be bought either: the shop shows them, and a
+ * long day streak or level 100 earns them.
  * To add a hero, add it to CHARACTERS in gameData.ts; it shows up here by itself.
  */
 import { useRef, useState } from "react";
@@ -29,7 +30,7 @@ import { BannerPicker } from "@/components/society/BannerPicker";
 import { Vip } from "@/components/shop/Vip";
 import { UnlockScene } from "@/components/shop/UnlockScene";
 import { usePlayer } from "@/contexts/GameContext";
-import { ASSETS, CHARACTERS, COMING_SOON, FEATURED_POOL, RARITY, RARITY_ORDER, STREAK_HEROES, inMainShop, isAvailable, type Character, type ComingSoon, type Rarity } from "@/lib/gameData";
+import { ASSETS, CHARACTERS, FEATURED_POOL, RANK_HEROES, RARITY, RARITY_ORDER, STREAK_HEROES, inMainShop, isAvailable, type Character, type Rarity } from "@/lib/gameData";
 import { heroRequirements } from "@/lib/gameRules";
 import { cn } from "@/lib/utils";
 
@@ -71,6 +72,7 @@ export default function Shop() {
   const mine = CHARACTERS.filter(isOwned);
   const forSale = CHARACTERS.filter((c) => inMainShop(c) && !isOwned(c));
   const toEarn = STREAK_HEROES.filter((c) => !isOwned(c));
+  const topHeroes = RANK_HEROES.filter((c) => !isOwned(c));
   const visiting = CHARACTERS.filter((c) => c.limited && isAvailable(c));
   const empty = tab === "limiteds" && visiting.length ? undefined : EMPTY[tab];
   // Limited heroes that can't be had any more don't count as missing, and nor does the V.I.P hero.
@@ -195,7 +197,6 @@ export default function Shop() {
               <div className="py-10 text-center text-[#15294d]">
                 <img src={ASSETS.mascotCheer} alt="" className="mx-auto size-32 animate-bob" />
                 <p className="mt-3 font-display text-2xl font-extrabold">You got every hero here!</p>
-                <p className="mt-1 text-[15px] font-bold text-[#5b6b85]">New ones are on the way.</p>
               </div>
             )}
             {byRarity(forSale).map((s) => (
@@ -208,15 +209,11 @@ export default function Shop() {
                 {toEarn.map(card)}
               </Section>
             )}
-            <section className="mt-8" aria-label="Coming soon">
-              <h2 className="font-display text-xl font-extrabold text-[#15294d]">Coming soon</h2>
-              <p className="mb-3 text-[15px] font-bold text-[#5b6b85]">Who's inside? New heroes are on their way!</p>
-              <div className="grid grid-cols-2 gap-3">
-                {COMING_SOON.map((c, i) => (
-                  <MysteryCard key={c.id} teaser={c} delay={i * 60} />
-                ))}
-              </div>
-            </section>
+            {topHeroes.length > 0 && (
+              <Section rarity="ranker" title="High Ranker hero" note="Keys can't buy this one. Climb to level 100!">
+                {topHeroes.map(card)}
+              </Section>
+            )}
           </>
         )}
 
@@ -258,6 +255,9 @@ export default function Shop() {
             </Link>
             <Link href="/societies/shadow" className="shadow-panel mt-3 flex items-center gap-2 rounded-2xl px-5 py-4 text-[16px] font-extrabold text-white">
               <span className="flex-1">See the Shadow Shield Society</span> <ChevronRight size={20} strokeWidth={3} />
+            </Link>
+            <Link href="/societies/rank" className="rank-panel mt-3 flex items-center gap-2 rounded-2xl px-5 py-4 text-[16px] font-extrabold text-white">
+              <span className="flex-1">See the High Rankers Society</span> <ChevronRight size={20} strokeWidth={3} />
             </Link>
           </div>
         )}
@@ -319,7 +319,7 @@ function Featured({ hero, onOpen }: { hero: Character; onOpen: () => void }) {
   );
 }
 
-/** A section with nothing on sale yet: a locked chest and a line about what's coming. */
+/** A section with nothing in it right now: a locked chest and a line about it. */
 function EmptyShelf({ title, text, look }: { title: string; text: string; look: Rarity }) {
   const art = useRef<ShopArtHandle>(null);
   return (
@@ -336,22 +336,5 @@ function EmptyShelf({ title, text, look }: { title: string; text: string; look: 
       <h2 className="mt-5 font-display text-2xl font-extrabold leading-tight">{title}</h2>
       <p className="mx-auto mt-1 max-w-[300px] text-[15px] font-bold leading-snug text-[#5b6b85]">{text}</p>
     </div>
-  );
-}
-
-function MysteryCard({ teaser, delay }: { teaser: ComingSoon; delay: number }) {
-  const [box, near] = useNearScreen<HTMLButtonElement>();
-  const art = useRef<ShopArtHandle>(null);
-  return (
-    <button
-      ref={box}
-      onClick={() => art.current?.fire("poke")}
-      style={{ ...lookVars(teaser.rarity), animationDelay: `${delay}ms` }}
-      className="mystery-card animate-rise-in rounded-3xl p-1.5 pb-4 text-center text-[#15294d] outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]"
-    >
-      <span className="block aspect-square overflow-hidden rounded-[1.15rem]">{near && <ShopArt ref={art} art="Mystery" tint={RARITY_LOOK[teaser.rarity].tint} />}</span>
-      <span className="mt-2 block text-[13px] font-extrabold text-[var(--ink)]">{RARITY[teaser.rarity].label}</span>
-      <span className="mt-0.5 block px-1 text-[14px] font-bold leading-snug">{teaser.hint}</span>
-    </button>
   );
 }

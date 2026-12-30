@@ -644,6 +644,12 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
  * OTHER MENU, BANNERS AND THE STREAK SOCIETY
  * ========================================================== */
 
+/* The Other list and the shade behind it are always there, so they can move both ways. */
+.other-menu { visibility: hidden; transform: translateY(100%); will-change: transform; }
+.other-shade { visibility: hidden; opacity: 0; }
+.other-menu[data-open="true"] { visibility: visible; transform: none; pointer-events: auto; }
+.other-shade[data-open="true"] { visibility: visible; opacity: 1; }
+
 /* Banners: the art behind a player's row in the leagues (LeagueRow.tsx). */
 .banner { position: relative; border-radius: 1.25rem; padding: 2.5px; background: linear-gradient(#ffb722, #ff7a00); box-shadow: 0 3px 0 #d95b00, 0 7px 14px -5px rgb(230 90 0 / 0.55); }
 .banner-face { position: relative; overflow: hidden; border-radius: calc(1.25rem - 2.5px); isolation: isolate; }
@@ -673,7 +679,6 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
 .torch { transform-box: fill-box; transform-origin: 50% 100%; }
 .ember { position: absolute; bottom: -8px; border-radius: 50%; background: #ffc53a; opacity: 0; }
 
-@keyframes menu-up { from { transform: translateY(100%); } }
 @keyframes banner-sway { from { transform: scaleX(1.05) skewX(-2.5deg); } to { transform: scaleX(1.05) skewX(2.5deg) translateX(0.6%); } }
 @keyframes banner-spark { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.35) rotate(45deg); } }
 @keyframes banner-edge { to { background-position: -200% 0; } }
@@ -685,7 +690,8 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
 @keyframes door-halo { 50% { opacity: 1; transform: scale(1.07); } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .other-menu { animation: menu-up 0.32s var(--ease-out); }
+  .other-menu, .other-shade { transition: transform 0.2s ease-in, opacity 0.2s linear, visibility 0s 0.2s; }
+  .other-menu[data-open="true"], .other-shade[data-open="true"] { transition: transform 0.34s var(--ease-out), opacity 0.2s linear, visibility 0s; }
   .banner-art { animation: banner-sway 2.6s ease-in-out infinite alternate; }
   .banner-spark { animation: banner-spark 2.4s ease-in-out infinite; }
   .banner[data-banner="inferno"] { animation: banner-edge 3s linear infinite; }
@@ -725,9 +731,12 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
 
 /* The vault door. */
 .vault { filter: drop-shadow(0 10px 22px rgb(0 0 0 / 0.55)); }
-.vault-bolt { fill: #46527e; stroke: #060b1c; stroke-width: 2.5; }
-.vault:not([data-state="sealed"]) .vault-bolt { fill: #ffd13d; }
-.vault[data-state="sealed"] .vault-seal { filter: grayscale(0.85) brightness(0.72); }
+.vault-lamp { fill: #46527e; }
+.vault-inlay { fill: none; stroke: #c97a00; stroke-width: 3; stroke-linecap: round; opacity: 0.5; }
+.vault:not([data-state="sealed"]) .vault-lamp { fill: #ffd13d; }
+.vault:not([data-state="sealed"]) .vault-inlay { stroke: #ffc33d; opacity: 1; }
+.vault-seal { filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.6)); }
+.vault[data-state="sealed"] .vault-seal { filter: grayscale(0.85) brightness(0.72) drop-shadow(0 4px 5px rgb(0 0 0 / 0.6)); }
 
 /* The scanner, and the pass that slides up into it. */
 .pass-slot { width: min(100%, 300px); }
@@ -767,6 +776,7 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
 @keyframes bolt-wait { 50% { opacity: 0.35; } }
 @keyframes pass-in { 25%, 100% { transform: translateY(-115%); } }
 @keyframes seal-turn { 0%, 30% { transform: none; opacity: 1; } 48% { transform: rotate(120deg) scale(1.06); opacity: 1; } 62%, 100% { transform: rotate(120deg) scale(0.4); opacity: 0; } }
+@keyframes vault-bar { 0%, 14% { transform: none; } 28%, 100% { transform: translateY(-17px); } }
 @keyframes shutter { 0%, 55% { transform: none; } 82%, 100% { transform: translate(var(--x), var(--y)); } }
 @keyframes vault-zoom { 0%, 70% { transform: none; } 100% { transform: scale(6); } }
 @keyframes emblem-glow { 50% { filter: drop-shadow(0 0 9px #ffb20a); } }
@@ -777,9 +787,85 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
   .banner[data-banner="shadow"] .banner-shine { opacity: 0.55; animation: hero-shine 4.5s ease-in-out infinite; }
   .banner-emblem { animation: emblem-glow 2.6s ease-in-out infinite; }
   .member-card-shine { opacity: 1; animation: hero-shine 5s ease-in-out infinite; }
-  .vault[data-state="ready"] .vault-bolt { animation: bolt-wait 1.8s ease-in-out calc(var(--i) * 0.15s) infinite; }
+  .vault[data-state="ready"] .vault-lamp { animation: bolt-wait 1.8s ease-in-out calc(var(--i) * 0.15s) infinite; }
   .vault[data-state="opening"] { animation: vault-zoom 3s ease-in both; z-index: 2; }
   .vault[data-state="opening"] .vault-seal { animation: seal-turn 3s ease-in-out both; }
+  .vault[data-state="opening"] .vault-bar { animation: vault-bar 3s ease-in-out both; }
   .vault[data-state="opening"] .vault-shutter { animation: shutter 3s ease-in-out both; }
   .pass-slot[data-opening="true"] .vip-pass { animation: pass-in 3s ease-in-out both; }
+}
+
+/* ============================================================
+ * HIGH RANKERS SOCIETY
+ * ========================================================== */
+
+/* The Skyline Banner: flat neon shapes, so it stays still like the Shadow Banner. */
+.banner[data-banner="skyline"] { background: linear-gradient(100deg, #12ecfb, #c9fbff, #12ecfb, #7f8dff, #12ecfb) 0 0 / 200% 100%; box-shadow: 0 3px 0 #00394f, 0 0 14px rgb(18 236 251 / 0.5); }
+.banner[data-banner="skyline"] .banner-art { background-size: cover; background-position: 40% 50%; }
+.banner[data-banner="skyline"] :is(.banner-name, .banner-you) { -webkit-text-stroke-color: #001326; }
+.banner[data-banner="skyline"] .banner-rank { -webkit-text-stroke-color: #001326; }
+.banner[data-banner="skyline"] .banner-xp { background: #001326; color: #fff; box-shadow: inset 0 0 0 2px #12ecfb; }
+
+.rank-room { background: linear-gradient(#04506f, #022b45 340px, #001326 760px); }
+.rank-panel { background: linear-gradient(160deg, #075a7a, #022b45); box-shadow: inset 0 0 0 2px #12b6cc; }
+.rank-rays { opacity: 0.35; background: repeating-conic-gradient(rgb(143 244 255 / 0.3) 0 9deg, transparent 9deg 20deg); }
+
+/* The deck the player's hero stands on. */
+.rank-deck { background: radial-gradient(75% 60% at 50% 78%, #12a9c4, transparent); }
+.rank-ledge { position: relative; display: block; height: 4px; margin: -23px -1rem 0; background: #12ecfb; box-shadow: 0 -6px 18px rgb(18 236 251 / 0.5); }
+
+/* The lift. */
+.lift { filter: drop-shadow(0 10px 20px rgb(0 0 0 / 0.45)); }
+.lift-floor { fill: #12ecfb; font-family: var(--font-display); font-weight: 800; font-size: 34px; font-variant-numeric: tabular-nums; }
+.lift-arrow { fill: #12ecfb; opacity: 0.3; transform-box: fill-box; }
+.lift-light { fill: #0f4a66; }
+.lift-light[data-on="true"] { fill: #12ecfb; }
+.lift-glow { opacity: 0.4; }
+.lift-seal { fill: #0b3a53; stroke: #4a7f98; }
+.lift-chevrons { stroke: #7fa9bc; }
+.lift:not([data-state="closed"]) :is(.lift-arrow, .lift-glow) { opacity: 1; }
+.lift:not([data-state="closed"]) .lift-seal { fill: #045a78; stroke: #12ecfb; }
+.lift:not([data-state="closed"]) .lift-chevrons { stroke: #fff; }
+
+/* The tower. */
+.tower-shaft { position: absolute; bottom: 0; left: 22px; top: 0; width: 8px; background: #0b4a68; }
+.tower-shaft[data-lit="true"] { background: #12ecfb; box-shadow: 0 0 10px rgb(18 236 251 / 0.7); }
+li:first-child > .tower-shaft { top: 24px; }
+.tower-floor { position: relative; display: grid; flex-shrink: 0; place-items: center; width: 52px; height: 44px; border-radius: 10px; background: #0b4a68; color: #b7dcec; font-family: var(--font-display); font-size: 19px; font-weight: 800; }
+.tower-floor[data-reached="true"] { background: #12ecfb; color: #00293a; }
+.tower-room { position: relative; display: flex; min-width: 0; flex: 1; align-items: flex-start; gap: 0.75rem; overflow: clip; border-radius: 1.1rem; background: #04293c; box-shadow: inset 0 0 0 2px #0b4a68; padding: 0.85rem; }
+.tower-room[data-state="waiting"] { box-shadow: inset 0 0 0 2.5px #ffc93c; }
+.tower-room[data-roof="true"] { min-height: 150px; align-items: center; background: linear-gradient(100deg, #04293c 45%, #0b7f9c); }
+.tower-hero { position: absolute; right: 0; bottom: 0; width: 40%; max-width: 128px; }
+.tower-me { min-width: 0; flex: 1; border-radius: 1.1rem; background: #12ecfb; color: #00293a; padding: 0.6rem 0.9rem; font-weight: 800; font-size: 17px; line-height: 1.25; }
+
+/* The weekly climb. */
+.climb-step { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; border-radius: 0.9rem 0.9rem 0.4rem 0.4rem; background: #001326; padding-bottom: 0.7rem; }
+.climb-fill { position: absolute; inset: auto 0 0; background: #0b7f9c; }
+.climb-step[data-state="ready"] { color: #3a2000; }
+.climb-step[data-state="ready"] .climb-fill { background: #ffc93c; }
+
+.title-chip { display: inline-flex; min-height: 44px; align-items: center; gap: 0.35rem; border-radius: 99px; background: #0b4a68; padding: 0 1rem; color: #fff; font-weight: 800; font-size: 15px; }
+.title-chip[aria-pressed="true"] { background: #12ecfb; color: #00293a; }
+.title-chip:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+[data-rarity="ranker"] .hero-card-frame { opacity: 1; background: conic-gradient(#12ecfb, #c9fbff, #12ecfb, #022b45, #12ecfb, #7f8dff, #12ecfb, #022b45, #12ecfb); }
+
+@keyframes lift-arrow { 0%, 100% { transform: translateY(8%); } 50% { transform: translateY(-8%); } }
+@keyframes lift-open { from { transform: none; } to { transform: translateX(var(--go)); } }
+@keyframes lift-in { 0%, 45% { transform: none; filter: none; } 100% { transform: scale(4.2); filter: brightness(1.7); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .banner[data-banner="skyline"] { animation: banner-edge 4s linear infinite; }
+  .banner[data-banner="skyline"] .banner-art { animation: none; }
+  .banner[data-banner="skyline"] .banner-shine { opacity: 0.45; animation: hero-shine 4s ease-in-out infinite; }
+  .lift-light { transition: fill 0.15s; }
+  .lift[data-state="ready"] .lift-chevrons { animation: lift-arrow 1.1s ease-in-out infinite; transform-box: fill-box; }
+  .lift:not([data-state="closed"]) .lift-arrow { animation: lift-arrow 0.8s ease-in-out infinite; }
+  /* The doors wait for the display to finish counting (COUNT_MS in RankSocietyView.tsx). */
+  .lift[data-state="opening"] { transform-origin: 50% 66%; z-index: 2; animation: lift-in 1.5s ease-in 1.7s both; }
+  .lift[data-state="opening"] .lift-left { --go: -88px; animation: lift-open 0.8s ease-in-out 1.7s both; }
+  .lift[data-state="opening"] .lift-right { --go: 88px; animation: lift-open 0.8s ease-in-out 1.7s both; }
+  [data-live="true"][data-rarity="ranker"] .hero-move { animation: hero-float 3s ease-in-out infinite; }
+  [data-live="true"][data-rarity="ranker"] .hero-card-shine { opacity: 1; animation: hero-shine 3s ease-in-out infinite; }
 }

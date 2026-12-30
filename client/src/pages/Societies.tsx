@@ -1,24 +1,29 @@
-/** Societies: the clubs a player can join. The High Rankers Society isn't open yet. */
+/** Societies: the clubs a player can join. */
 import { Link } from "wouter";
-import { ChevronRight, Crown } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { Campfire } from "@/components/society/Campfire";
 import { Embers } from "@/components/society/Embers";
 import { SocietyDoors } from "@/components/society/SocietyDoors";
+import { TowerLift } from "@/components/society/TowerLift";
 import { VaultDoor } from "@/components/society/VaultDoor";
 import { VipBadge } from "@/components/vip/VipBadge";
 import { usePlayer } from "@/contexts/GameContext";
+import { JOIN_LEVEL, isRanker, liftOpen, rankWaiting } from "@/lib/rankSociety";
 import { isInside, shadowWaiting } from "@/lib/shadowSociety";
 import { JOIN_STREAK, doorsOpen, isMember, societyWaiting } from "@/lib/streakSociety";
 
 export default function Societies() {
-  const { progress, streak, today, vip } = usePlayer();
+  const { progress, streak, today, vip, level } = usePlayer();
   const member = isMember(progress);
   const open = doorsOpen(progress);
   const waiting = member ? societyWaiting(progress, today) : 0;
   const burning = streak >= JOIN_STREAK;
   const inside = isInside(progress, vip);
   const shadowGifts = shadowWaiting(progress, vip, today);
+  const ranker = isRanker(progress);
+  const liftReady = liftOpen(progress);
+  const rankGifts = rankWaiting(progress, today);
   return (
     <AppLayout>
       <div className="px-5 pb-6 pt-6 text-[#15294d]">
@@ -68,15 +73,22 @@ export default function Societies() {
           </span>
         </Link>
 
-        <div className="mt-4 flex animate-rise-in items-center gap-4 rounded-3xl border-2 border-dashed border-[#c3ced8] p-4" style={{ animationDelay: "120ms" }}>
-          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#e4ebf0] text-[#5b6b85]">
-            <Crown size={30} strokeWidth={2.2} />
-          </span>
+        <Link
+          href="/societies/rank"
+          className="rank-panel mt-4 flex animate-rise-in items-center gap-4 rounded-3xl p-5 text-white outline-none transition-transform active:translate-y-[2px] focus-visible:ring-4 focus-visible:ring-[#12ecfb]"
+          style={{ animationDelay: "120ms" }}
+        >
+          <TowerLift floor={level} state={liftReady ? "ready" : "closed"} className="w-[34%] max-w-[130px] shrink-0" />
           <span className="min-w-0 flex-1">
-            <span className="block font-display text-[19px] font-extrabold leading-tight">High Rankers Society</span>
-            <span className="block text-[15px] font-bold text-[#5b6b85]">Opening soon</span>
+            <span className="block font-display text-[23px] font-extrabold leading-tight">High Rankers Society</span>
+            <span className="mt-1 block text-[15px] font-bold leading-snug text-[#b7dcec]">
+              {ranker ? `You're on floor ${level} of the tower.` : liftReady ? "Your lift is here!" : `Reach level ${JOIN_LEVEL} to get in. You're on level ${level}.`}
+            </span>
+            <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-[#ffc93c] py-1.5 pl-3.5 pr-2 text-[15px] font-extrabold text-[#3a1a00]">
+              {ranker ? (rankGifts ? `${rankGifts} waiting for you` : "Go in") : liftReady ? "Going up!" : "Take a peek"} <ChevronRight size={18} strokeWidth={3.5} />
+            </span>
           </span>
-        </div>
+        </Link>
       </div>
     </AppLayout>
   );

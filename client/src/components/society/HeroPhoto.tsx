@@ -1,8 +1,8 @@
 /**
  * A hero's round picture, and the ring a society can put around it: fire (Streak Society)
- * or turning golden hexagons (Shadow Shield Society).
+ * turning golden hexagons (Shadow Shield Society) or spinning neon (High Rankers Society).
  */
-import type { HeroRing } from "@/lib/shadowSociety";
+import type { HeroRing } from "@/lib/heroRing";
 import { cn } from "@/lib/utils";
 
 /** A circle whose edge is `n` flame tongues, all leaning the same way. */
@@ -23,7 +23,7 @@ const FRONT = flames(10, 38, 46);
 
 /** A six-sided ring, the shape of the Shadow Shield seal. */
 const hexagon = (r: number) => Array.from({ length: 6 }, (_, i) => `${(50 + r * Math.sin((i * Math.PI) / 3)).toFixed(1)},${(50 - r * Math.cos((i * Math.PI) / 3)).toFixed(1)}`).join(" ");
-const EDGE: Record<HeroRing, string> = { fire: "#ff8a00", shadow: "#ffb20a" };
+const EDGE: Record<HeroRing, string> = { fire: "#ff8a00", shadow: "#ffb20a", neon: "#78e3ff" };
 
 /** `size` is the picture without the ring, in pixels. The ring hangs over the edge, so it takes no room. */
 export function HeroPhoto({ src, size, edge = "#cfdae2", ring, className }: { src: string; size: number; edge?: string; ring?: HeroRing; className?: string }) {
@@ -33,6 +33,13 @@ export function HeroPhoto({ src, size, edge = "#cfdae2", ring, className }: { sr
         <svg viewBox="0 0 100 100" aria-hidden className="absolute -inset-[17%] size-[134%]">
           <path d={BACK} fill="#ff5a1f" className="fire-ring" />
           <path d={FRONT} fill="#ffc53a" className="fire-ring fire-ring-front" />
+        </svg>
+      )}
+      {ring === "neon" && (
+        <svg viewBox="0 0 100 100" aria-hidden className="absolute -inset-[17%] size-[134%]">
+          <circle cx="50" cy="50" r="43" fill="#001326" stroke="#0b4a68" strokeWidth="5" />
+          <circle cx="50" cy="50" r="43" fill="none" stroke="#12ecfb" strokeWidth="5" strokeLinecap="round" strokeDasharray="58 32.06" className="fire-ring" />
+          <circle cx="50" cy="50" r="48" fill="none" stroke="#7f8dff" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="22 78.53" className="fire-ring shadow-ring-front" />
         </svg>
       )}
       {ring === "shadow" && (
