@@ -14,6 +14,7 @@ A React + TypeScript cybersecurity learning app for children aged 7–13. It inc
 - **The PIN is a lock for a shared device, not real security.** It keeps students out of the grown-up pages: five wrong tries start a wait, and the portal locks after 10 idle minutes. The data itself sits unencrypted in the browser, and a forgotten PIN can only be cleared by erasing the device's data.
 - **Game rules in one place.** Rewards, pass marks, streaks and freezes, badges, missions, world unlocks and league promotion live in [`client/src/lib/gameRules.ts`](client/src/lib/gameRules.ts) as pure functions, covered by `gameRules.test.ts`.
 - **Leagues.** Each week, the top 5 move up a league and the bottom 5 move down. The other players are clearly labelled practice bots plus any other profiles on the same device. Finishing a week 1st in the Ultimate League wins the Ultimate Banner, which is kept for good. That usually takes about 700 XP in the week.
+- **Medals and passing players.** The top three places show a gold, silver or bronze medal. When a player opens the leagues with more XP than last time, their row climbs past everyone they beat, then lands with a glow in its medal's colour ([`LeagueBoard.tsx`](client/src/components/cyber/LeagueBoard.tsx), [`leagueClimb.ts`](client/src/lib/leagueClimb.ts)). Open `/#/leagues` to play any climb. Nothing there is saved to a player, and no page links to it.
 
 ### The hero shop
 
@@ -104,7 +105,7 @@ Use Node.js 22.13+ and pnpm 10. Install dependencies with `pnpm install --frozen
 
 ## Artwork is included in this repository
 
-The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **77 images**: **44 hero artworks**, **10 league emblems**, **7 banner images**, and **16 supporting UI images**, including mascots, backgrounds, the logo, collectibles, the XP booster, and badge icons. The hero collection includes the 43 selectable characters plus the existing, currently unused Inferno artwork.
+The actual PNG and WebP binaries are tracked under [`assets/images`](assets/images), not merely linked to a Manus computer. The export contains **80 images**: **44 hero artworks**, **10 league emblems**, **7 banner images**, **3 leaderboard medals**, and **16 supporting UI images**, including mascots, backgrounds, the logo, collectibles, the XP booster, and badge icons. The hero collection includes the 43 selectable characters plus the existing, currently unused Inferno artwork.
 
 [`assets/manifest.json`](assets/manifest.json) maps every image to its code key, local path, original source, byte size, and SHA-256 checksum. Selectable heroes also have character IDs, display names, and rarities. Most images preserve the original file bytes. The exceptions are the heroes added for the shop (Trek, Trace, Combo, Vector, Halo, the six kit heroes, the three limited heroes, Ace, the two streak heroes and Zenith), whose backgrounds were cut out here, and Blaze, Starlight and Sage, whose cutouts were cleaned up.
 

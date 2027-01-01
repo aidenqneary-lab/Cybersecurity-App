@@ -36,6 +36,7 @@ import ChestTest from "./pages/ChestTest";
 import StreakTest from "./pages/StreakTest";
 import ShadowTest from "./pages/ShadowTest";
 import RankTest from "./pages/RankTest";
+import LeagueTest from "./pages/LeagueTest";
 import { StreakMoment } from "./components/streak/StreakMoment";
 
 /** Screens that need a kid profile picked; otherwise go to the profile picker. */
@@ -66,7 +67,7 @@ function Router() {
   useEffect(() => {
     if (joining) setReplay(false); // a join link goes straight to its class
   }, [joining]);
-  if (replay && !joining && !["/", "/privacy", "/chests", "/streaks", "/shadow", "/rank"].includes(location)) {
+  if (replay && !joining && !["/", "/privacy", "/chests", "/streaks", "/shadow", "/rank", "/leagues"].includes(location)) {
     return <Login onReplayDone={() => setReplay(false)} />;
   }
 
@@ -109,6 +110,8 @@ function Router() {
         {/* And the other two societies. */}
         <Route path="/shadow" component={ShadowTest} />
         <Route path="/rank" component={RankTest} />
+        {/* And for passing players in the leagues. */}
+        <Route path="/leagues" component={LeagueTest} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>

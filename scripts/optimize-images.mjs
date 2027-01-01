@@ -17,6 +17,7 @@ const MAX_EDGE = {
   banners: 1280,
   heroes: 384,
   leagues: 336,
+  medals: 144,
   ui: 480,
 };
 const UI_OVERRIDES = {

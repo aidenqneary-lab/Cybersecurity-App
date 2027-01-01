@@ -1,24 +1,50 @@
 /** One player's row in the Shield Leagues: plain, or on the banner they are wearing. */
-import { Bot, Home, Star } from "lucide-react";
+import { Bot, Home, Star, Users } from "lucide-react";
 import { HeroPhoto } from "@/components/society/HeroPhoto";
 import type { Banner } from "@/lib/banners";
 import type { LeagueRanker } from "@/lib/gameRules";
+import { IMAGE_ASSETS } from "@/lib/imageAssets";
+import { ordinal } from "@/lib/leagueClimb";
 import { cn } from "@/lib/utils";
 
 /** The four-pointed sparks on the banner art, as [left %, top %]. */
 const SPARKS: [number, number][] = [[10, 17], [24, 82], [62, 82], [79, 20]];
 
-export function LeagueRow({ player: e, zone, delay = 0 }: { player: LeagueRanker; zone?: "promote" | "demote"; delay?: number }) {
+/**
+ * The top three places. The art is all one size (assets/images/medals), and is shown so the
+ * number on it is as tall as the other ranks and in line with them.
+ */
+export const MEDALS = [IMAGE_ASSETS.medalGold, IMAGE_ASSETS.medalSilver, IMAGE_ASSETS.medalBronze];
+
+export function LeagueRow({
+  player: e,
+  zone,
+  medal = true,
+  classmates,
+  enterDelay,
+}: {
+  player: LeagueRanker;
+  zone?: "promote" | "demote";
+  /** The top three get a medal in place of their rank. Off while a row is still climbing. */
+  medal?: boolean;
+  /** The other players on this device are a class, not a family. */
+  classmates?: boolean;
+  /** Slide in after this many milliseconds. */
+  enterDelay?: number;
+}) {
   const { banner } = e;
+  const prize = medal ? MEDALS[e.rank - 1] : undefined;
+  const enter = enterDelay !== undefined && "animate-row-in";
+  const style = enter ? { animationDelay: `${enterDelay}ms` } : undefined;
   const row = (
     <>
       <span
         className={cn(
-          "flex w-7 items-center justify-center font-display text-lg font-extrabold",
+          "flex h-9 w-[30px] shrink-0 items-center justify-center font-display text-lg font-extrabold",
           banner ? "banner-rank text-[22px]" : zone === "promote" ? "text-[#2e9e4c]" : zone === "demote" ? "text-[#d2403d]" : "text-[#5b6b85]",
         )}
       >
-        {e.rank}
+        {prize ? <img src={prize} alt={ordinal(e.rank)} className="league-medal h-[26px] w-[22px] translate-y-[1.3px]" /> : e.rank}
       </span>
       <HeroPhoto src={e.avatar} size={banner ? 40 : 36} edge={e.isMe && !banner ? "#9bd42b" : undefined} ring={e.ring} className={banner && e.ring ? "mx-0.5" : undefined} />
       {/* On a banner, the tag goes under the name, so there is room for both. */}
@@ -32,7 +58,7 @@ export function LeagueRow({ player: e, zone, delay = 0 }: { player: LeagueRanker
         )}
         {e.isFamily && (
           <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-[#dff6f9] px-1.5 py-0.5 text-[11px] font-extrabold text-[#0e6b78]">
-            <Home size={11} /> Family
+            {classmates ? <Users size={11} /> : <Home size={11} />} {classmates ? "Class" : "Family"}
           </span>
         )}
       </span>
@@ -45,14 +71,14 @@ export function LeagueRow({ player: e, zone, delay = 0 }: { player: LeagueRanker
   );
   if (banner)
     return (
-      <BannerFrame banner={banner} className="animate-row-in" style={{ animationDelay: `${delay}ms` }}>
+      <BannerFrame banner={banner} className={cn(enter)} style={style}>
         {row}
       </BannerFrame>
     );
   return (
     <div
-      className={cn("card-chunky relative flex animate-row-in items-center gap-3 overflow-hidden px-3 py-2.5", e.isMe && "border-[#9bd42b] ring-4 ring-[#9bd42b]")}
-      style={{ animationDelay: `${delay}ms` }}
+      className={cn("card-chunky relative flex items-center gap-3 overflow-hidden px-3 py-2.5", enter, e.isMe && "border-[#9bd42b] ring-4 ring-[#9bd42b]")}
+      style={style}
     >
       {zone && <span className="absolute bottom-0 left-0 top-0 w-1.5" style={{ background: zone === "promote" ? "#3fbf5f" : "#ef5350" }} />}
       {row}

@@ -1,6 +1,6 @@
 {
   "description": "PNG/WebP artwork used by the app. Entries marked \"edited\" had leftover background removed after export; the rest are the exact originals.",
-  "assetCount": 77,
+  "assetCount": 80,
   "assets": [
     {
       "key": "bgCyber",
@@ -693,6 +693,30 @@
       "name": "Ultimate Banner",
       "bytes": 83595,
       "sha256": "dce9a7b1acecee222ec8e4cc806b9a3a929e4063f1b6a20cc155000fec18561d"
+    },
+    {
+      "key": "medalGold",
+      "path": "assets/images/medals/gold.png",
+      "originalSource": "Supplied artwork; faint marks around the medal were removed and all three were fitted to the same size on 2026-12-31",
+      "name": "1st Place Medal",
+      "bytes": 236613,
+      "sha256": "2272203cd1ad01df41573a9079b8c39a66e71537014117791059ca71f9a7d96a"
+    },
+    {
+      "key": "medalSilver",
+      "path": "assets/images/medals/silver.png",
+      "originalSource": "Supplied artwork; faint marks around the medal were removed and all three were fitted to the same size on 2026-12-31",
+      "name": "2nd Place Medal",
+      "bytes": 192968,
+      "sha256": "13aabdc3d6951a3973df474e73c19af18fbaa3c055c332c561ae6694487741b7"
+    },
+    {
+      "key": "medalBronze",
+      "path": "assets/images/medals/bronze.png",
+      "originalSource": "Supplied artwork; faint marks around the medal were removed and all three were fitted to the same size on 2026-12-31",
+      "name": "3rd Place Medal",
+      "bytes": 233030,
+      "sha256": "e2e150cc5d63bdd4c51297860d8982b0eef64f8c6ff6046c725c1228624ad529"
     }
   ]
 }

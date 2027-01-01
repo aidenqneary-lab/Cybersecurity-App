@@ -86,6 +86,8 @@ export interface LeagueState {
   index: number;
   weekKey: string;
   lastChange?: { weekKey: string; from: number; to: number };
+  /** The player's XP this week when they last looked at the leagues (see leagueClimb.ts). */
+  seenXp?: number;
 }
 
 export interface KidProgress {
@@ -1116,11 +1118,13 @@ export function buildLeagueBoard(opts: {
   leagueIndex: number;
   weekKey: string;
   fraction: number; // how far through the week; bots earn their XP gradually
-  me: LeaguePlayer;
+  /** Left out when looking at a league the player isn't in. */
+  me?: LeaguePlayer;
   family?: LeaguePlayer[];
 }): LeagueRanker[] {
-  const family = (opts.family ?? []).slice(0, LEAGUE_SIZE - 6);
-  const botCount = LEAGUE_SIZE - 1 - family.length;
+  // A big class doesn't fit, so the ones in the lead are kept.
+  const family = [...(opts.family ?? [])].sort((a, b) => b.xp - a.xp).slice(0, LEAGUE_SIZE - 6);
+  const botCount = LEAGUE_SIZE - (opts.me ? 1 : 0) - family.length;
   const offset = hashString(opts.weekKey) % BOT_NAMES.length;
   const bots: LeagueRanker[] = botWeeklyXp(opts.leagueIndex, opts.weekKey, botCount).map((xp, i) => ({
     rank: 0,
@@ -1132,7 +1136,7 @@ export function buildLeagueBoard(opts: {
   const everyone: LeagueRanker[] = [
     ...bots,
     ...family.map((f) => ({ rank: 0, ...f, isFamily: true })),
-    { rank: 0, ...opts.me, isMe: true },
+    ...(opts.me ? [{ rank: 0, ...opts.me, isMe: true }] : []),
   ];
   return everyone
     .sort((a, b) => b.xp - a.xp || Number(!!b.isMe) - Number(!!a.isMe))

@@ -11,6 +11,8 @@
  *   with labelled dividers. The middle is the safe zone.
  * - Weekly reset: top players promote up a league, bottom players demote down,
  *   then the board resets (countdown shown).
+ * - The top three get medals. When the player has passed someone since they last
+ *   looked, their row climbs to its new place (LeagueBoard, leagueClimb.ts).
  * - PREVIEW: left/right arrows + dots let you browse every league, each with
  *   its own logo, backdrop and roster.
  * - Until online accounts exist, the other players are practice bots (labelled
@@ -20,15 +22,16 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { LeagueBackground } from "@/components/cyber/LeagueBackground";
-import { LeagueRow } from "@/components/cyber/LeagueRow";
+import { LeagueBoard, LeagueNews, type ClimbNews } from "@/components/cyber/LeagueBoard";
 import { BannerFrame } from "@/components/cyber/LeagueRow";
 import { bannersOf, ownsBanner, wornBanner } from "@/lib/banners";
+import { streakCelebration } from "@/lib/dayStreak";
 import { heroRing } from "@/lib/heroRing";
 import { isVip } from "@/lib/vip";
 import { CHARACTERS, LEAGUES, PROMOTE_COUNT, DEMOTE_COUNT } from "@/lib/gameData";
-import { buildLeagueBoard, msUntilWeeklyReset, weekFraction, weekKey, weeklyXp } from "@/lib/gameRules";
+import { buildLeagueBoard, dateKey, msUntilWeeklyReset, weekFraction, weekKey, weeklyXp } from "@/lib/gameRules";
 import { usePlayer } from "@/contexts/GameContext";
-import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Clock, Bot } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Bot } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** The prize for finishing first in the top league. */
@@ -44,10 +47,14 @@ function fmtCountdown(ms: number) {
 
 export default function Leaderboard() {
   const [, navigate] = useLocation();
-  const { name, characterImg, progress, today, family, kid, vip } = usePlayer();
+  const { name, characterImg, progress, today, family, kid, vip, seeLeague } = usePlayer();
   const myLeagueIndex = progress.league.index;
   const wk = weekKey(today);
   const myWeekXp = weeklyXp(progress, wk);
+  /** Last week's result is in, so this is the league they are in now. */
+  const settled = progress.league.weekKey === wk;
+  const classmates = family?.role === "teacher";
+  const [news, setNews] = useState<ClimbNews | null>(null);
 
   // The league currently being viewed (starts at the player's league).
   const [viewIndex, setViewIndex] = useState(myLeagueIndex);
@@ -63,6 +70,9 @@ export default function Leaderboard() {
     return () => clearInterval(t);
   }, []);
   const resetMs = msUntilWeeklyReset(now);
+  // `now` and `today` tick separately, so just after midnight on Monday they can be in different weeks.
+  const clockWeek = weekKey(dateKey(now));
+  const fraction = clockWeek === wk ? weekFraction(now) : clockWeek > wk ? 1 : 0;
 
   // Other agents on this device who are in the league being viewed.
   const familyRows = (family?.kids ?? [])
@@ -83,15 +93,12 @@ export default function Leaderboard() {
       buildLeagueBoard({
         leagueIndex: viewIndex,
         weekKey: wk,
-        fraction: weekFraction(now),
-        me: { name, avatar: characterImg, xp: myWeekXp, banner: myBanner, ring: myRing },
+        fraction,
+        me: isCurrent ? { name, avatar: characterImg, xp: myWeekXp, banner: myBanner, ring: myRing } : undefined,
         family: familyRows,
       }),
-    [viewIndex, wk, now, name, characterImg, myWeekXp, myBanner, myRing, familyKey],
+    [viewIndex, isCurrent, wk, fraction, name, characterImg, myWeekXp, myBanner, myRing, familyKey],
   );
-
-  const total = board.length;
-  const demoteStart = total - DEMOTE_COUNT + 1; // first rank in demotion zone
 
   const canPrev = viewIndex > 0;
   const canNext = viewIndex < LEAGUES.length - 1;
@@ -100,6 +107,7 @@ export default function Leaderboard() {
     <AppLayout bg={league.bgFrom}>
       {/* Themed animated backdrop (changes per league) */}
       <LeagueBackground league={league} />
+      <LeagueNews news={news} logo={LEAGUES[myLeagueIndex].logo} onDone={() => setNews(null)} />
 
       <div className="relative">
         {/* Top bar */}
@@ -197,8 +205,8 @@ export default function Leaderboard() {
           <div className="mb-2 flex items-start gap-2 rounded-2xl bg-[#eaf7f9] border-2 border-[#cdeef2] px-3 py-2 text-[13px] font-bold text-[#0e6b78]">
             <Bot size={18} className="shrink-0 mt-0.5" />
             <span>
-              Practice league: you're racing training bots (marked with a robot)
-              {familyRows.length ? (family?.role === "teacher" ? " and your classmates" : " and your family") : ""}.
+              {isCurrent ? "Practice league: you're racing training bots (marked with a robot)" : "Practice league: training bots (marked with a robot)"}
+              {familyRows.length ? (classmates ? " and your classmates" : " and your family") : ""}.
             </span>
           </div>
           {!canNext && (
@@ -209,31 +217,17 @@ export default function Leaderboard() {
               </p>
             </BannerFrame>
           )}
-          {/* Promotion zone label */}
-          <ZoneLabel
-            kind="promote"
-            text={`Promotion Zone · Top ${PROMOTE_COUNT} advance`}
+          <LeagueBoard
+            // A new board for each league, and for the player's own league each week.
+            key={`${viewIndex}:${progress.league.weekKey}`}
+            players={board}
+            leagueName={league.name}
+            seenXp={isCurrent && settled ? (progress.league.seenXp ?? 0) : undefined}
+            classmates={classmates}
+            hold={!!streakCelebration(progress.streak, today)}
+            onSeen={seeLeague}
+            onNews={setNews}
           />
-
-          <div className="space-y-2 mt-2">
-            {board.map((e, i) => {
-              const inPromote = e.rank <= PROMOTE_COUNT;
-              const inDemote = e.rank >= demoteStart;
-              const showDemoteLabel = e.rank === demoteStart;
-
-              return (
-                <div key={`${e.name}-${e.rank}`}>
-                  {showDemoteLabel && (
-                    <ZoneLabel
-                      kind="demote"
-                      text={`Demotion Zone · Bottom ${DEMOTE_COUNT} drop`}
-                    />
-                  )}
-                  <LeagueRow player={e} zone={inPromote ? "promote" : inDemote ? "demote" : undefined} delay={i * 45} />
-                </div>
-              );
-            })}
-          </div>
 
           {/* How it works */}
           <div className="mt-5 rounded-2xl bg-white border-2 border-[#e4edf2] px-4 py-3 text-[14px] text-[#46586f] leading-relaxed">
@@ -245,28 +239,5 @@ export default function Leaderboard() {
         </div>
       </div>
     </AppLayout>
-  );
-}
-
-function ZoneLabel({ kind, text }: { kind: "promote" | "demote"; text: string }) {
-  const promote = kind === "promote";
-  return (
-    <div className="flex items-center gap-2 px-1 py-1">
-      <span
-        className="text-[12px] font-extrabold px-2.5 py-1 rounded-full flex items-center gap-1"
-        style={{
-          color: promote ? "#1f7a3a" : "#a8302d",
-          background: promote ? "rgba(63,191,95,0.16)" : "rgba(239,83,80,0.14)",
-          border: `1.5px solid ${promote ? "#9be0ad" : "#f3b0ae"}`,
-        }}
-      >
-        {promote ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-        {text}
-      </span>
-      <span
-        className="flex-1 h-px"
-        style={{ background: promote ? "#bfe9cb" : "#f4c6c4" }}
-      />
-    </div>
   );
 }

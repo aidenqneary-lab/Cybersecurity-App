@@ -109,6 +109,8 @@ interface GameState {
   buyBanner: (id: string) => { ok: boolean; reason?: string };
   /** The player has seen today's streak screen. */
   seeStreak: () => void;
+  /** The player has seen the league with this much XP this week. */
+  seeLeague: (xp: number) => void;
   featuredId: string;
   rotateFeatured: () => void;
 }
@@ -569,6 +571,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     updateKid((p) => ({ progress: { ...p, streak: { ...p.streak, celebrated: p.streak.lastDate ?? undefined } } }));
   }, [updateKid]);
 
+  const seeLeague = useCallback(
+    (xp: number) => {
+      updateKid((p) => ({ progress: p.league.seenXp === xp ? p : { ...p, league: { ...p.league, seenXp: xp } } }));
+    },
+    [updateKid],
+  );
+
   // Featured agent rotates through the premium roster (every few hours, and when
   // the player leaves Home or opens the shop).
   const [featuredIdx, setFeaturedIdx] = useState(
@@ -629,6 +638,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         claimClimb,
         pickTitle,
         seeStreak,
+        seeLeague,
         featuredId,
         rotateFeatured,
       }}

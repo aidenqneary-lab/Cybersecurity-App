@@ -600,6 +600,34 @@ button.hero-card-cta:focus-visible { outline: 3px solid #15294d; outline-offset:
   .league-anim-scan { animation: none; }
 }
 
+/* A player's row climbing the league (LeagueBoard.tsx), and landing in the colour of its medal. */
+.league-item { position: relative; }
+.league-item .card-chunky { transition: background-color 0.5s, border-color 0.5s, box-shadow 0.5s; }
+.league-item[data-climb] { z-index: 10; }
+.league-item[data-climb="moving"] { will-change: transform; }
+.league-item[data-climb] .card-chunky { transition-duration: 0.12s; background: var(--glow-pale); border-color: var(--glow); --tw-ring-color: var(--glow); }
+.league-item[data-climb] { --glow: #9bd42b; --glow-pale: #e2ffb5; }
+.league-item[data-climb="gold"] { --glow: #ffb800; --glow-pale: #ffeb9c; }
+.league-item[data-climb="silver"] { --glow: #8aa9c9; --glow-pale: #dbe8f7; }
+.league-item[data-climb="bronze"] { --glow: #e08a55; --glow-pale: #fad9c1; }
+.climb-glow, .climb-shine { position: absolute; inset: 0; border-radius: 1.25rem; opacity: 0; }
+.climb-glow { box-shadow: 0 0 0 5px var(--glow), 0 0 26px 8px var(--glow); }
+.climb-shine { background: linear-gradient(110deg, transparent 38%, rgb(255 255 255 / 0.75) 42% 49%, transparent 49% 52%, rgb(255 255 255 / 0.75) 52% 55%, transparent 59%) 130% 0 / 260% 100% no-repeat; }
+.climb-dot { position: absolute; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--glow); opacity: 0; }
+.league-news { box-shadow: 0 5px 0 #d99a00, 0 14px 28px -6px rgb(0 0 0 / 0.45); }
+@media (prefers-reduced-motion: no-preference) {
+  .league-item[data-climb]:not([data-climb="moving"]) .league-medal { animation: medal-pop 0.55s var(--ease-out) both; }
+  .climb-glow { animation: climb-glow 1.3s ease-out both; }
+  .climb-dot { animation: climb-dot 1.1s var(--ease-out) both; }
+  .climb-shine { animation: climb-shine 0.6s ease-in-out 0.5s both; }
+  .league-news { animation: news-drop 5s var(--ease-out) both; }
+}
+@keyframes medal-pop { from { transform: scale(0) rotate(-35deg); } 45% { transform: scale(1.5) rotate(8deg); } to { transform: none; } }
+@keyframes climb-glow { from { opacity: 0; transform: scale(0.97); } 18% { opacity: 0.6; transform: scale(1.01); } 50% { opacity: 0.4; } to { opacity: 0; transform: none; } }
+@keyframes climb-dot { from { opacity: 0; transform: scale(0); } 25% { opacity: 1; } 60% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@keyframes climb-shine { from { opacity: 1; background-position: 130% 0; } to { opacity: 1; background-position: -30% 0; } }
+@keyframes news-drop { from { opacity: 0; transform: translateY(-120%); } 9%, 93% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-40%); } }
+
 /* V.I.P: midnight and gold, the colours of Ace's stage. */
 .vip-front { background: radial-gradient(90% 60% at 50% 30%, #6b4a24, #241c33 60%, #0b1022); box-shadow: inset 0 0 0 3px #ffc93c; }
 .vip-front canvas { mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) intersect, linear-gradient(#000 93%, transparent); }
