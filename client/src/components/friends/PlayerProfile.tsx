@@ -4,12 +4,14 @@
  */
 import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
-import { BarChart3, Building2, ChevronRight, Crosshair, Flame, Lock, Shield, Sparkle, Star } from "lucide-react";
+import { BarChart3, Building2, ChevronRight, Crosshair, Flame, Lock, Shield, Star } from "lucide-react";
 import { MEDALS } from "@/components/cyber/LeagueRow";
 import { HeroPhoto } from "@/components/society/HeroPhoto";
-import { ASSETS, BADGES, LEAGUES, WORLDS, WORLD_THEMES, levelFromXp } from "@/lib/gameData";
-import { SECRET_PAGES, cardBanner, cardHero, cardStreak, type PageId, type PlayerCard } from "@/lib/playerCard";
+import { ASSETS, BADGES, LEAGUES, WORLDS, WORLD_THEMES, levelFromXp, type League } from "@/lib/gameData";
+import { SECRET_PAGES, cardBanner, cardHero, cardStreak, cardTop3, specialStats, type PageId, type PlayerCard } from "@/lib/playerCard";
+import type { HeroRing } from "@/lib/heroRing";
 import { cn } from "@/lib/utils";
+import { StatScene, type SceneKind } from "./StatScene";
 
 const PAGE_LOOK: Record<PageId, { icon: ReactNode; bg: string }> = {
   streak: { icon: <Flame size={20} className="fill-[#ffe25a] text-[#ffe25a]" />, bg: "#f2541b" },
@@ -56,27 +58,34 @@ export function MoreRow({ to, onClick, icon, children }: { to?: string; onClick?
   return to ? <Link href={to} className={ROW}>{inner}</Link> : <button type="button" onClick={onClick} className={ROW}>{inner}</button>;
 }
 
-/** A gold tile in a row of four. `off` is for something not earned yet. */
-export function GoldTile({ name, off, children }: { name: string; off?: boolean; children: ReactNode }) {
+/** A badge or collectible in a row of four. `off` is for something not earned yet. */
+export function ItemTile({ name, off, children }: { name: string; off?: boolean; children: ReactNode }) {
   return (
-    <li className={cn("flex min-w-0 flex-col items-center rounded-xl px-1 pb-2 pt-2.5 text-center", off ? "bg-[#eef3f5]" : "gold-tile")}>
-      <span className="grid size-11 place-items-center text-[30px] leading-none">{children}</span>
-      <span className={cn("mt-1.5 flex min-h-[26px] items-center text-balance text-[11.5px] font-extrabold leading-[13px]", off ? "text-[#5b6b85]" : "text-[#5a3a00]")}>{name}</span>
+    <li className="flex min-w-0 flex-col items-center text-center">
+      <span className={cn("grid size-14 place-items-center text-[42px] leading-none", off && "rounded-full bg-[#eef3f5]")}>{children}</span>
+      <span className={cn("mt-1.5 flex min-h-[28px] items-center text-balance text-[12px] font-extrabold leading-[14px]", off ? "text-[#5b6b85]" : "text-[#15294d]")}>{name}</span>
     </li>
   );
 }
 
-function Stat({ icon, value, label, to, tag, className, style }: { icon: ReactNode; value: ReactNode; label: string; to?: string; tag?: ReactNode; className?: string; style?: React.CSSProperties }) {
+/** The picture at the top of a profile, and the hero hanging over its edge. */
+export const PROFILE_BAND = "h-40 bg-cover bg-center";
+export const ProfileHero = ({ src, ring }: { src: string; ring?: HeroRing }) => (
+  <HeroPhoto src={src} size={128} edge="#ffffff" ring={ring} whole className={cn("rounded-full", !ring && "shadow-[0_6px_0_#dce7ea]")} />
+);
+
+/** `scene` is an animated background. It also sets the colour of the words (index.css). */
+function Stat({ icon, value, label, to, scene, league }: { icon: ReactNode; value: ReactNode; label: string; to?: string; scene?: SceneKind | false; league?: League }) {
   return (
-    <div className={cn("stat-tile relative rounded-2xl border-2 border-[#dce7ea] bg-white", className)} style={style}>
-      <div className="flex items-start gap-2 px-3 py-3.5 @max-[145px]:gap-1.5 @max-[145px]:px-2">
+    <div data-scene={scene || undefined} className="stat-tile relative rounded-2xl border-2 border-[#dce7ea] bg-white">
+      {scene && <StatScene kind={scene} league={league} />}
+      <div className="relative flex items-start gap-2 px-3 py-3.5 @max-[145px]:gap-1.5 @max-[145px]:px-2">
         <span className="grid size-7 shrink-0 place-items-center">{icon}</span>
         <span className="min-w-0">
-          <span className="stat-value block font-display font-extrabold leading-7 tabular-nums text-[#15294d]">{value}</span>
+          <span className="stat-value block font-display font-extrabold leading-7 tabular-nums">{value}</span>
           <span className="stat-label block whitespace-nowrap font-bold leading-tight">{label}</span>
         </span>
       </div>
-      {tag}
       {to && <Link href={to} aria-label={`${label}: see more`} className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]/50" />}
     </div>
   );
@@ -90,7 +99,8 @@ export function ProfileBody({ card, today, mine, children }: { card: PlayerCard;
   const [allModules, setAllModules] = useState(false);
   const streak = cardStreak(card, today);
   const league = LEAGUES[card.league];
-  const top3 = card.podiums[0] + card.podiums[1] + card.podiums[2];
+  const top3 = cardTop3(card);
+  const special = specialStats(card);
   const badges = BADGES.filter((b) => card.badges.includes(b.id));
   const moreBadges = badges.length - BADGE_ROW;
   const started = WORLDS.filter((w) => card.modules[w.id]);
@@ -100,41 +110,35 @@ export function ProfileBody({ card, today, mine, children }: { card: PlayerCard;
   return (
     <div className="space-y-7 text-left">
       <Section title="Statistics">
-        <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+        <div className="grid grid-cols-2 gap-3">
           <Stat
-            icon={<Flame size={26} className={streak ? "fill-[#f2541b] text-[#f2541b]" : "text-[#8a98ab]"} />}
+            icon={<Flame size={26} className={streak ? "stat-flame fill-[#f2541b] text-[#f2541b]" : special.streak ? "text-[#8a5a00]" : "text-[#8a98ab]"} />}
             value={streak}
             label="Day streak"
             to={mine ? "/streak" : undefined}
-            className={streak ? "gold-tile border-transparent text-[#5a3a00]" : "text-[#5b6b85]"}
-            tag={!!streak && <Sparkle aria-hidden size={22} className="absolute right-3 top-2.5 fill-white text-white" />}
+            scene={special.streak && "streak"}
           />
-          <Stat icon={<Star size={25} className="fill-[#ffc93c] text-[#ffc93c]" />} value={card.xp.toLocaleString("en-US")} label="Total XP" className="text-[#5b6b85]" />
+          <Stat icon={<Star size={25} className="fill-[#ffc93c] text-[#ffc93c]" />} value={card.xp.toLocaleString("en-US")} label="Total XP" scene={special.xp && "xp"} />
           <Stat
-            icon={<img src={league.logo} alt="" className="size-7 object-contain mix-blend-multiply" />}
+            icon={<img src={league.logo} alt="" className="size-10 max-w-none -translate-x-2 object-contain @max-[145px]:size-8 @max-[145px]:-translate-x-0.5" />}
             value={league.name.replace(" League", "")}
             label="Current league"
             to={mine ? "/leaderboard" : undefined}
-            className="league-tile border-transparent text-[#15294d]"
-            style={{ "--league": league.color, "--league-glow": league.glow } as React.CSSProperties}
-            tag={
-              <span className="absolute -right-1.5 -top-3 rounded-lg border-2 border-[#f4fafb] px-2 py-0.5 text-[11.5px] font-extrabold tracking-wide text-white" style={{ background: league.bgTo }}>
-                WEEK {card.weeks}
-              </span>
-            }
+            scene="league"
+            league={league}
           />
-          <Stat icon={<img src={MEDALS[0]} alt="" className={cn("h-7", !top3 && "opacity-40 grayscale")} />} value={top3} label="Top 3 finishes" className="text-[#5b6b85]" />
+          <Stat icon={<img src={MEDALS[0]} alt="" className={cn("h-7", !top3 && "opacity-40 grayscale")} />} value={top3} label="Top 3 finishes" scene={special.top3 && "top3"} />
         </div>
       </Section>
 
       <Section title="Badges" note={`${badges.length} of ${BADGES.length}`}>
         <Panel>
           {badges.length ? (
-            <ul className="grid grid-cols-4 gap-2 p-3">
+            <ul className="grid grid-cols-4 gap-x-2 gap-y-3 px-3 pb-3 pt-4">
               {(allBadges ? badges : badges.slice(0, BADGE_ROW)).map((b) => (
-                <GoldTile key={b.id} name={b.name}>
-                  {b.img ? <img src={b.img} alt="" className="size-11 object-contain" /> : b.icon}
-                </GoldTile>
+                <ItemTile key={b.id} name={b.name}>
+                  {b.img ? <img src={b.img} alt="" className="size-14 object-contain" /> : b.icon}
+                </ItemTile>
               ))}
             </ul>
           ) : (
@@ -201,12 +205,14 @@ export function PlayerProfile({ agent, card, today, top, action }: { agent: stri
   return (
     <div className="pb-8">
       <div className="relative">
-        <div className="h-32 bg-cover bg-center" style={{ backgroundImage: `url(${banner?.img ?? ASSETS.bgTech})` }} />
-        {!banner && <div className="absolute inset-0 h-32 bg-gradient-to-b from-[#17b8c9]/30 to-[#f4fafb]" />}
+        <div className={PROFILE_BAND} style={{ backgroundImage: `url(${banner?.img ?? ASSETS.bgTech})` }} />
+        {!banner && <div className="absolute inset-0 bg-gradient-to-b from-[#17b8c9]/30 to-[#f4fafb]" />}
         {top}
-        <HeroPhoto src={cardHero(card).img} size={96} edge="#ffffff" ring={card.ring} className="!absolute -bottom-10 left-1/2 -translate-x-1/2" />
+        <div className="absolute -bottom-10 left-1/2 -translate-x-1/2">
+          <ProfileHero src={cardHero(card).img} ring={card.ring} />
+        </div>
       </div>
-      <div className={`px-5 text-center ${card.ring ? "pt-16" : "pt-12"}`}>
+      <div className={`px-5 text-center ${card.ring ? "pt-[70px]" : "pt-12"}`}>
         <h1 className="break-words font-display text-2xl font-extrabold text-[#15294d]">{agent}</h1>
         <p className="text-[15px] font-bold text-[#5b6b85]">
           {card.title} • Level {levelFromXp(card.xp).level}

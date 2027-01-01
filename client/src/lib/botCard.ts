@@ -22,7 +22,6 @@ export function botCard(bot: Pick<LeagueRanker, "name" | "avatar">, league: numb
     hero: CHARACTERS.find((c) => c.img === bot.avatar)?.id,
     xp: 150 + league * 700 + upTo(500),
     league,
-    weeks: 1 + upTo(5),
     streak: { count: streak, best, until: addDays(today, 1) },
     podiums: [upTo(league), upTo(league), upTo(league + 1)],
     badges: BADGES.slice(0, 2 + league + upTo(2)).map((b) => b.id),

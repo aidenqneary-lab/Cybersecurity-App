@@ -2,8 +2,7 @@ import { useLocation } from "wouter";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { VipBadge } from "@/components/vip/VipBadge";
 import { MyClass } from "@/components/cyber/MyClass";
-import { GoldTile, MoreRow, Panel, ProfileBody, Section } from "@/components/friends/PlayerProfile";
-import { HeroPhoto } from "@/components/society/HeroPhoto";
+import { ItemTile, MoreRow, PROFILE_BAND, Panel, ProfileBody, ProfileHero, Section } from "@/components/friends/PlayerProfile";
 import { agentTitle } from "@/lib/rankSociety";
 import { heroRing } from "@/lib/heroRing";
 import { cardOf } from "@/lib/playerCard";
@@ -21,10 +20,10 @@ export default function Profile() {
       {/* header band */}
       <div className="relative">
         <div
-          className="h-32 bg-cover bg-center"
+          className={PROFILE_BAND}
           style={{ backgroundImage: `url(${ASSETS.bgTech})` }}
         />
-        <div className="absolute inset-0 h-32 bg-gradient-to-b from-[#17b8c9]/30 to-[#f4fafb]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#17b8c9]/30 to-[#f4fafb]" />
         <div className="absolute top-4 right-4">
           <button
             onClick={() => {
@@ -44,21 +43,15 @@ export default function Profile() {
             aria-label="Change character"
             className="relative block rounded-full active:scale-95 transition-transform"
           >
-            {ring ? (
-              <HeroPhoto src={characterImg} size={96} ring={ring} />
-            ) : (
-              <span className="flex size-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-white shadow-[0_6px_0_#dce7ea]">
-                <img src={characterImg} alt="Your character" className="w-20 h-20 object-contain" />
-              </span>
-            )}
-            <span className="absolute -bottom-0.5 -right-0.5 bg-[#9bd42b] text-[#15294d] rounded-full p-1.5 border-2 border-white shadow">
+            <ProfileHero src={characterImg} ring={ring} />
+            <span className="absolute bottom-0.5 right-0.5 bg-[#9bd42b] text-[#15294d] rounded-full p-1.5 border-2 border-white shadow">
               <Pencil size={13} strokeWidth={3} />
             </span>
           </button>
         </div>
       </div>
 
-      <div className={`px-5 text-center ${ring ? "pt-16" : "pt-12"}`}>
+      <div className={`px-5 text-center ${ring ? "pt-[70px]" : "pt-12"}`}>
         <h1 className="font-display font-extrabold text-2xl text-[#15294d]">{name}</h1>
         <p className="flex items-center justify-center gap-2 text-sm font-bold text-[#5b6b85]">
           {agentTitle(progress)} • Level {level} {vip && <VipBadge />}
@@ -86,16 +79,16 @@ export default function Profile() {
       </div>
 
       <div className="mt-6 px-5 pb-6">
-        <ProfileBody card={cardOf(progress, vip, today)} today={today} mine>
+        <ProfileBody card={cardOf(progress, vip)} today={today} mine>
           <Section title="Collectibles" note={`${progress.collectibles.length} of ${COLLECTIBLES.length}`}>
             <Panel>
-              <ul className="grid grid-cols-4 gap-2 p-3">
+              <ul className="grid grid-cols-4 gap-x-2 gap-y-3 px-3 pb-3 pt-4">
                 {COLLECTIBLES.map((c) => {
                   const owned = progress.collectibles.includes(c.id);
                   return (
-                    <GoldTile key={c.id} name={c.name} off={!owned}>
-                      {owned ? <img src={c.img} alt="" className="size-11 object-contain" /> : <Lock size={20} className="text-[#8a98ab]" />}
-                    </GoldTile>
+                    <ItemTile key={c.id} name={c.name} off={!owned}>
+                      {owned ? <img src={c.img} alt="" className="size-12 object-contain" /> : <Lock size={20} className="text-[#8a98ab]" />}
+                    </ItemTile>
                   );
                 })}
               </ul>

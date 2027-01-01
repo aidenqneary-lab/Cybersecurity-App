@@ -240,7 +240,7 @@ export function useOnlineClass({
     if (!now || !j) return;
     const snapshot = j.approved ? snapshotOf(now) : undefined;
     // What classmates see.
-    const card = snapshot && cardOf(now.progress, isVip(familyRef.current, now.id), dateKey());
+    const card = snapshot && cardOf(now.progress, isVip(familyRef.current, now.id));
     const text = snapshot ? `${j.id}:${j.epoch}:${JSON.stringify([snapshot, card])}` : "";
     const patchKid = (fn: (k: KidProfile) => KidProfile) => {
       const fam = familyRef.current;

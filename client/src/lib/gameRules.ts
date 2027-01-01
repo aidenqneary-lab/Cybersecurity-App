@@ -1133,14 +1133,6 @@ export function buildLeagueBoard(opts: {
     .map((e, i) => ({ ...e, rank: i + 1 }));
 }
 
-/** Which week in a row this is in the player's league, counting from 1. */
-export function leagueWeeks(p: KidProgress, today: string) {
-  const { lastChange, weekKey: wk } = p.league;
-  // Someone who has never moved has been here since they started.
-  const started = [wk, ...p.activity.map((a) => a.date), ...Object.values(p.lessons).flatMap((l) => l.firstPassedOn ?? [])].reduce((a, b) => (b < a ? b : a));
-  return Math.max(0, Math.round(daysBetween(lastChange?.weekKey ?? weekKey(started), weekKey(today)) / 7)) + 1;
-}
-
 /** The league a player was in during a week. Another player's app may have moved them on from it already. */
 const leagueDuring = ({ league }: KidProgress, wk: string) => (league.lastChange && league.lastChange.weekKey > wk && league.weekKey > wk ? league.lastChange.from : league.index);
 

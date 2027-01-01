@@ -7,7 +7,7 @@
  */
 import { BANNERS, wornBanner, type Banner } from "./banners";
 import { BADGES, CHARACTERS, LEAGUES, WORLDS } from "./gameData";
-import { addDays, isPassed, leagueWeeks, type KidProgress, type Podiums } from "./gameRules";
+import { addDays, isPassed, type KidProgress, type Podiums } from "./gameRules";
 import { heroRing, type HeroRing } from "./heroRing";
 import { JOIN_LEVEL, TITLES, agentTitle, isRanker } from "./rankSociety";
 import { isInside } from "./shadowSociety";
@@ -21,8 +21,6 @@ export interface PlayerCard {
   xp: number;
   /** Which of LEAGUES they are in. */
   league: number;
-  /** Which week in a row this is in that league. */
-  weeks: number;
   /** `until` is the last day the streak holds if they don't play again. Null once they have none. */
   streak: { count: number; best: number; until: string | null };
   podiums: Podiums;
@@ -54,14 +52,13 @@ export const isStudent = (family: Family | null, kid: KidProfile) => family?.rol
 
 /* ----- Making and reading cards ----- */
 
-export function cardOf(p: KidProgress, vip: boolean, today: string): PlayerCard {
+export function cardOf(p: KidProgress, vip: boolean): PlayerCard {
   const { count, best, lastDate, freezes } = p.streak;
   return {
     hero: p.selectedCharacter,
     title: agentTitle(p),
     xp: p.xp,
     league: p.league.index,
-    weeks: leagueWeeks(p, today),
     streak: { count, best, until: lastDate && addDays(lastDate, 1 + freezes) },
     podiums: p.league.podiums ?? [0, 0, 0],
     badges: p.badges,
@@ -89,7 +86,6 @@ export function readCard(v: unknown): PlayerCard {
     title: TITLES.find((t) => t === c.title) ?? "Cyber Agent",
     xp: num(c.xp, 1e6),
     league: num(c.league, LEAGUES.length - 1),
-    weeks: Math.max(1, num(c.weeks, 9999)),
     streak: { count: num(streak.count, 9999), best: num(streak.best, 9999), until: isDay(streak.until) ? streak.until : null },
     podiums: [num(podiums[0], 9999), num(podiums[1], 9999), num(podiums[2], 9999)],
     badges: known(c.badges, BADGES.map((b) => b.id)),
@@ -105,7 +101,13 @@ export function readCard(v: unknown): PlayerCard {
 /** The streak today: a card may have been sent days ago. */
 export const cardStreak = (c: PlayerCard, today: string) => (c.streak.until && c.streak.until >= today ? c.streak.count : 0);
 export const cardHero = (c: PlayerCard) => CHARACTERS.find((x) => x.id === c.hero) ?? CHARACTERS[0];
+export const cardTop3 = (c: PlayerCard) => c.podiums[0] + c.podiums[1] + c.podiums[2];
 export const cardBanner = (c: PlayerCard): Banner | undefined => BANNERS.find((b) => b.id === c.banner);
+
+/** What earns each statistic its special background. The streak's is for Streak Society members. */
+export const STAR_XP = 5000;
+export const STAR_TOP3 = 10;
+export const specialStats = (c: PlayerCard) => ({ streak: c.pages.includes("streak"), xp: c.xp >= STAR_XP, top3: cardTop3(c) >= STAR_TOP3 });
 
 /* ----- Players from the server ----- */
 
@@ -118,13 +120,13 @@ export interface SeenPlayer {
 }
 
 /** Everyone else in a class that shares the teacher's device. Students on their own devices can't be followed from here. */
-export function localClassmates(family: Family | null, me: KidProfile, today: string): SeenPlayer[] {
+export function localClassmates(family: Family | null, me: KidProfile): SeenPlayer[] {
   if (family?.role !== "teacher") return [];
   return family.kids
     .filter((k) => k.id !== me.id && !k.remote)
     .map((k) => ({
       agent: k.username,
-      card: cardOf(k.progress, isVip(family, k.id), today),
+      card: cardOf(k.progress, isVip(family, k.id)),
       following: !!me.following?.includes(k.id),
       followsMe: !!k.following?.includes(me.id),
     }))

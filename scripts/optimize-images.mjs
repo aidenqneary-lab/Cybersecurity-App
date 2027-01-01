@@ -35,6 +35,19 @@ const UI_OVERRIDES = {
   "xp-potion.png": 256,
 };
 
+// The league emblems were cut out of a green screen, which left a faint green haze (up to 30%
+// solid) where the background should be clear. Drop anything that weak, and keep the edges soft.
+const HAZE = 90;
+const SOLID = 235;
+async function withoutHaze(src) {
+  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let i = 3; i < data.length; i += 4) {
+    data[i] = Math.round(Math.min(1, Math.max(0, (data[i] - HAZE) / (SOLID - HAZE))) * 255);
+    if (!data[i]) data.fill(0, i - 3, i);
+  }
+  return sharp(data, { raw: info });
+}
+
 let before = 0;
 let after = 0;
 for (const folder of Object.keys(MAX_EDGE)) {
@@ -44,7 +57,7 @@ for (const folder of Object.keys(MAX_EDGE)) {
     const src = path.join(srcRoot, folder, file);
     const out = path.join(outRoot, folder, file.replace(/\.(png|webp)$/i, ".webp"));
     const edge = (folder === "ui" && UI_OVERRIDES[file]) || MAX_EDGE[folder];
-    await sharp(src)
+    await (folder === "leagues" ? await withoutHaze(src) : sharp(src))
       .resize(edge, edge, { fit: "inside", withoutEnlargement: true })
       .webp({ quality: 82, alphaQuality: 90, effort: 6 })
       .toFile(out);

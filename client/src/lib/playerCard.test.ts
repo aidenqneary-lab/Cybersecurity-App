@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { botCard } from "./botCard";
 import { newClassroom } from "./classroom";
 import { BOT_AVATARS, BOT_NAMES, CHARACTERS, LEAGUES, WORLDS } from "./gameData";
-import { leagueWeeks, newProgress, settleLeague, type KidProgress } from "./gameRules";
-import { cardOf, cardStreak, isStudent, localClassmates, readCard, readPlayer } from "./playerCard";
+import { newProgress, settleLeague, type KidProgress } from "./gameRules";
+import { cardOf, cardStreak, isStudent, localClassmates, readCard, readPlayer, specialStats } from "./playerCard";
 import type { Family, KidProfile } from "./storage";
 
 const TODAY = "2026-11-04"; // a Wednesday
@@ -21,20 +21,20 @@ describe("a player's card", () => {
       league: { ...fresh().league, podiums: [2, 1, 0] },
       streakSociety: { joined: TODAY, opened: [] } as unknown as KidProgress["streakSociety"],
     };
-    expect(cardOf(p, false, TODAY)).toMatchObject({ xp: 340, badges: ["b1"], modules: { [world.id]: 1 }, podiums: [2, 1, 0], pages: ["streak"] });
-    expect(cardOf(p, true, TODAY).pages).toEqual(["streak", "practice", "stats"]);
+    expect(cardOf(p, false)).toMatchObject({ xp: 340, badges: ["b1"], modules: { [world.id]: 1 }, podiums: [2, 1, 0], pages: ["streak"] });
+    expect(cardOf(p, true).pages).toEqual(["streak", "practice", "stats"]);
   });
 
   it("survives the trip, and says nothing else about the player", () => {
-    const card = cardOf({ ...fresh(), xp: 340, badges: ["b1", "b4"] }, true, TODAY);
+    const card = cardOf({ ...fresh(), xp: 340, badges: ["b1", "b4"] }, true);
     expect(readCard(JSON.parse(JSON.stringify(card)))).toEqual(card);
-    expect(Object.keys(card).sort()).toEqual(["badges", "banner", "hero", "league", "modules", "pages", "podiums", "ring", "streak", "title", "weeks", "xp"]);
+    expect(Object.keys(card).sort()).toEqual(["badges", "banner", "hero", "league", "modules", "pages", "podiums", "ring", "streak", "title", "xp"]);
   });
 
   it("keeps a streak only until it would have ended", () => {
-    const card = cardOf({ ...fresh(), streak: { count: 6, best: 9, lastDate: TODAY, freezes: 1 } }, false, TODAY);
+    const card = cardOf({ ...fresh(), streak: { count: 6, best: 9, lastDate: TODAY, freezes: 1 } }, false);
     expect(["2026-11-04", "2026-11-06", "2026-11-07"].map((d) => cardStreak(card, d))).toEqual([6, 6, 0]);
-    expect(cardStreak(cardOf(fresh(), false, TODAY), TODAY)).toBe(0);
+    expect(cardStreak(cardOf(fresh(), false), TODAY)).toBe(0);
   });
 
   it("rebuilds junk from another device into something safe to show", () => {
@@ -92,25 +92,20 @@ describe("classmates on a teacher's device", () => {
   const kids = [me, kid("b", "FrostyFox20", { following: ["a"] }), kid("c", "BraveOtter10"), kid("d", "LuckyOwl33", { remote: "x" })];
   const family: Family = { version: 1, pinHash: null, pinSalt: null, consentAt: null, kids, role: "teacher" };
   it("are everyone else who plays on it, by agent name only", () => {
-    const mates = localClassmates(family, me, TODAY);
+    const mates = localClassmates(family, me);
     expect(mates.map((m) => [m.agent, m.following, m.followsMe])).toEqual([["BraveOtter10", false, false], ["FrostyFox20", true, true]]);
     expect(JSON.stringify(mates)).not.toContain("Sam");
   });
   it("don't exist in a family", () => {
-    expect(localClassmates({ ...family, role: "parent" }, me, TODAY)).toEqual([]);
+    expect(localClassmates({ ...family, role: "parent" }, me)).toEqual([]);
   });
 });
 
-describe("weeks in a league", () => {
-  const at = (league: Partial<KidProgress["league"]>, more: Partial<KidProgress> = {}): KidProgress => ({ ...fresh(), ...more, league: { index: 2, weekKey: "2026-11-02", ...league } });
-  it("count from the last move, this week included", () => {
-    expect(leagueWeeks(at({ lastChange: { weekKey: "2026-11-02", from: 1, to: 2 } }), TODAY)).toBe(1);
-    expect(leagueWeeks(at({ lastChange: { weekKey: "2026-10-12", from: 3, to: 2 } }), TODAY)).toBe(4);
-    expect(leagueWeeks(at({ lastChange: { weekKey: "2026-05-04", from: 1, to: 2 } }), TODAY)).toBe(27);
-  });
-  it("count from the start for someone who never moved", () => {
-    expect(leagueWeeks(fresh(), TODAY)).toBe(1);
-    expect(leagueWeeks(at({}, { lessons: { [world.lessons[0].id]: { ...passed, firstPassedOn: "2026-10-21" } } }), TODAY)).toBe(3);
+describe("special backgrounds", () => {
+  const special = (card: object) => specialStats(readCard(card));
+  it("are for society members, 5,000 XP and 10 top 3 finishes", () => {
+    expect(special({ streak: { count: 40, best: 40, until: TODAY }, xp: 4999, podiums: [3, 3, 3] })).toEqual({ streak: false, xp: false, top3: false });
+    expect(special({ pages: ["streak"], xp: 5000, podiums: [0, 4, 6] })).toEqual({ streak: true, xp: true, top3: true });
   });
 });
 

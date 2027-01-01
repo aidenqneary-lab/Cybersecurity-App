@@ -195,9 +195,55 @@
 }
 
 /* ---------- Profiles ---------- */
-.gold-tile { background: var(--stripes), #ffc93c; }
-.league-tile { background: var(--stripes), linear-gradient(115deg, color-mix(in oklab, var(--league-glow) 75%, white), color-mix(in oklab, var(--league) 70%, white)); }
-.gold-tile, .league-tile { --stripes: linear-gradient(118deg, transparent 22%, rgb(255 255 255 / 0.26) 22% 40%, transparent 40% 47%, rgb(255 255 255 / 0.26) 47% 54%, transparent 54%); background-origin: border-box; }
+/* Each special statistic has its own little scene (StatScene.tsx), and words to suit it. */
+.stat-tile { color: #5b6b85; }
+.stat-tile .stat-value { color: #15294d; }
+.stat-tile[data-scene] { border-color: transparent; }
+.stat-tile[data-scene="streak"] { color: #5a3a00; }
+.stat-tile[data-scene="streak"] .stat-value { color: #3a2500; }
+.stat-tile[data-scene="league"] { color: #15294d; }
+.stat-tile:is([data-scene="xp"], [data-scene="top3"]), .stat-tile:is([data-scene="xp"], [data-scene="top3"]) .stat-value { color: #fff; }
+.stat-scene { position: absolute; inset: -2px; overflow: hidden; border-radius: inherit; }
+.stat-scene > * { position: absolute; }
+.scene-bands { inset: 0 -60%; background: linear-gradient(118deg, transparent 34%, rgb(255 255 255 / 0.3) 34% 42%, transparent 42% 46%, rgb(255 255 255 / 0.3) 46% 49%, transparent 49%); }
+/* Streak: gold, with firelight along the bottom and sparks going up. */
+.scene-streak { background: linear-gradient(#ffd452, #ffb92e); }
+.scene-fire { inset: 45% -10% -30%; background: radial-gradient(closest-side, rgb(255 106 20 / 0.6), transparent); }
+.scene-spark { bottom: -6px; border-radius: 50%; background: #fff6cf; box-shadow: 0 0 5px 1px #fff; opacity: 0; }
+/* League: two pools of its own colours drifting past each other. */
+.scene-league { background: color-mix(in oklab, var(--league-glow) 70%, white); }
+.scene-pool { width: 95%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--league) 78%, white), transparent); }
+.scene-pool + .scene-pool { background: radial-gradient(closest-side, rgb(255 255 255 / 0.75), transparent); }
+/* Total XP: a night sky. */
+.scene-xp { background: radial-gradient(90% 120% at 100% 0, #7a3fd0, transparent 70%), radial-gradient(80% 110% at 0 100%, #1f5fc4, transparent 70%), #1b1650; }
+.scene-star { background: #fff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0.75; }
+.scene-comet { left: 100%; top: -12%; width: 46px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff, transparent); opacity: 0; }
+/* Top 3 finishes: rays turning behind the medal, and confetti in the medals' colours. */
+.scene-top3 { background: #0c6a4c; }
+.scene-rays { left: 28px; top: 28px; width: 420px; height: 420px; margin: -210px; background: repeating-conic-gradient(#0c6a4c 0 15deg, #11805c 15deg 30deg); border-radius: 50%; }
+.scene-confetti { top: -10px; border-radius: 1.5px; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene-bands { animation: scene-bands 5.5s ease-in-out infinite; }
+  .scene-fire { animation: scene-fire 1.7s ease-in-out infinite alternate; }
+  .scene-spark { animation: scene-spark 3s linear infinite; }
+  .scene-pool { animation: scene-pool 7s ease-in-out infinite alternate; }
+  .scene-pool + .scene-pool { animation: scene-pool-back 9s ease-in-out infinite alternate; }
+  .scene-star { animation: scene-star 2.8s ease-in-out infinite; }
+  .scene-comet { animation: scene-comet 6s ease-in infinite; }
+  .scene-rays { animation: scene-rays 26s linear infinite; }
+  .scene-confetti { animation: scene-confetti 4.5s linear infinite; }
+  .stat-flame { transform-origin: 50% 90%; animation: stat-flame 1.1s ease-in-out infinite alternate; }
+}
+@keyframes scene-bands { from { transform: translateX(-60%); } 55%, to { transform: translateX(60%); } }
+@keyframes scene-fire { from { opacity: 0.55; transform: scaleY(0.8); } to { opacity: 1; transform: scaleY(1.2); } }
+@keyframes scene-spark { from { opacity: 0; transform: none; } 15% { opacity: 1; } 75% { opacity: 0.7; } to { opacity: 0; transform: translate(var(--drift), -84px) scale(0.5); } }
+@keyframes scene-pool { from { transform: translate(-30%, -45%); } to { transform: translate(55%, 5%); } }
+@keyframes scene-pool-back { from { transform: translate(60%, -5%); } to { transform: translate(-35%, -50%); } }
+@keyframes scene-star { from, to { opacity: 0.25; transform: scale(0.6); } 50% { opacity: 1; transform: none; } }
+@keyframes scene-comet { from, 62% { opacity: 0; transform: rotate(-24deg); } 66% { opacity: 1; } 82%, to { opacity: 0; transform: translate(-230px, 102px) rotate(-24deg); } }
+@keyframes scene-rays { to { transform: rotate(360deg); } }
+@keyframes scene-confetti { from { opacity: 0; transform: none; } 8%, 80% { opacity: 1; } to { opacity: 0; transform: translate(var(--drift), 92px) rotate(540deg); } }
+@keyframes stat-flame { from { transform: scale(0.94, 1.05) rotate(-3deg); } to { transform: scale(1.06, 0.95) rotate(3deg); } }
 /* The words shrink with the tile, so the longest league name fits on a small phone. */
 .stat-tile { container-type: inline-size; }
 .stat-value { font-size: clamp(13px, 10.5cqi, 19px); }

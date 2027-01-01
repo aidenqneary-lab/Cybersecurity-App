@@ -43,7 +43,7 @@ function AgentPage({ name }: { name: string }) {
   }, [social, canLook, name]);
   useEffect(() => void load(), [load]);
 
-  const card = local ? cardOf(local.progress, isVip(family, local.id), today) : player?.card;
+  const card = local ? cardOf(local.progress, isVip(family, local.id)) : player?.card;
   const back = (
     <button
       onClick={() => (window.history.length > 1 ? window.history.back() : navigate("/friends"))}

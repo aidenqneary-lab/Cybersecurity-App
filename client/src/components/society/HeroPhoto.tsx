@@ -25,8 +25,8 @@ const FRONT = flames(10, 38, 46);
 const hexagon = (r: number) => Array.from({ length: 6 }, (_, i) => `${(50 + r * Math.sin((i * Math.PI) / 3)).toFixed(1)},${(50 - r * Math.cos((i * Math.PI) / 3)).toFixed(1)}`).join(" ");
 const EDGE: Record<HeroRing, string> = { fire: "#ff8a00", shadow: "#ffb20a", neon: "#78e3ff" };
 
-/** `size` is the picture without the ring, in pixels. The ring hangs over the edge, so it takes no room. */
-export function HeroPhoto({ src, size, edge = "#cfdae2", ring, className }: { src: string; size: number; edge?: string; ring?: HeroRing; className?: string }) {
+/** `size` is the picture without the ring, in pixels. The ring hangs over the edge, so it takes no room. `whole` shows all of the hero instead of a close-up. */
+export function HeroPhoto({ src, size, edge = "#cfdae2", ring, whole, className }: { src: string; size: number; edge?: string; ring?: HeroRing; whole?: boolean; className?: string }) {
   return (
     <span className={cn("relative grid shrink-0 place-items-center", className)} style={{ width: size, height: size }}>
       {ring === "fire" && (
@@ -52,7 +52,7 @@ export function HeroPhoto({ src, size, edge = "#cfdae2", ring, className }: { sr
         className="relative grid size-full place-items-center overflow-hidden rounded-full border-2 bg-white"
         style={{ borderColor: ring ? EDGE[ring] : edge }}
       >
-        <img src={src} alt="" className="size-[120%] max-w-none object-contain" />
+        <img src={src} alt="" className={cn("max-w-none object-contain", whole ? "size-[88%]" : "size-[120%]")} />
       </span>
     </span>
   );

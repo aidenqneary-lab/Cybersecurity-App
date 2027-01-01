@@ -34,7 +34,7 @@ export function useSocial(): Social {
 
   return useMemo((): Social => {
     if (kind === "shared") {
-      const mates = () => localClassmates(latest.current.family, latest.current.kid, latest.current.today);
+      const mates = () => localClassmates(latest.current.family, latest.current.kid);
       const look = async (agent: string) => {
         const p = mates().find((m) => m.agent === agent);
         if (!p) throw new OnlineError("no-classmate");
