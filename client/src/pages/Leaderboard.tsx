@@ -24,12 +24,11 @@ import { AppLayout } from "@/components/cyber/AppLayout";
 import { LeagueBackground } from "@/components/cyber/LeagueBackground";
 import { LeagueBoard, LeagueNews, type ClimbNews } from "@/components/cyber/LeagueBoard";
 import { BannerFrame } from "@/components/cyber/LeagueRow";
-import { bannersOf, ownsBanner, wornBanner } from "@/lib/banners";
+import { bannersOf, ownsBanner } from "@/lib/banners";
 import { streakCelebration } from "@/lib/dayStreak";
-import { heroRing } from "@/lib/heroRing";
-import { isVip } from "@/lib/vip";
-import { CHARACTERS, LEAGUES, PROMOTE_COUNT, DEMOTE_COUNT } from "@/lib/gameData";
-import { buildLeagueBoard, dateKey, msUntilWeeklyReset, weekFraction, weekKey, weeklyXp } from "@/lib/gameRules";
+import { LEAGUES, PROMOTE_COUNT, DEMOTE_COUNT } from "@/lib/gameData";
+import { msUntilWeeklyReset } from "@/lib/gameRules";
+import { leagueBoardNow, seenXpNow } from "@/lib/leagueBoard";
 import { usePlayer } from "@/contexts/GameContext";
 import { ChevronLeft, ChevronRight, Clock, Bot } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -47,12 +46,8 @@ function fmtCountdown(ms: number) {
 
 export default function Leaderboard() {
   const [, navigate] = useLocation();
-  const { name, characterImg, progress, today, family, kid, vip, seeLeague } = usePlayer();
+  const { progress, today, family, kid, vip, seeLeague } = usePlayer();
   const myLeagueIndex = progress.league.index;
-  const wk = weekKey(today);
-  const myWeekXp = weeklyXp(progress, wk);
-  /** Last week's result is in, so this is the league they are in now. */
-  const settled = progress.league.weekKey === wk;
   const classmates = family?.role === "teacher";
   const [news, setNews] = useState<ClimbNews | null>(null);
 
@@ -70,35 +65,8 @@ export default function Leaderboard() {
     return () => clearInterval(t);
   }, []);
   const resetMs = msUntilWeeklyReset(now);
-  // `now` and `today` tick separately, so just after midnight on Monday they can be in different weeks.
-  const clockWeek = weekKey(dateKey(now));
-  const fraction = clockWeek === wk ? weekFraction(now) : clockWeek > wk ? 1 : 0;
-
-  // Other agents on this device who are in the league being viewed.
-  const familyRows = (family?.kids ?? [])
-    .filter((k) => k.id !== kid.id && k.progress.league.index === viewIndex)
-    .map((k) => ({
-      name: k.username,
-      avatar: (CHARACTERS.find((c) => c.id === k.progress.selectedCharacter) ?? CHARACTERS[0]).img,
-      xp: weeklyXp(k.progress, wk),
-      banner: wornBanner(k.progress, isVip(family, k.id)),
-      ring: heroRing(k.progress, isVip(family, k.id)),
-    }));
-
-  const familyKey = familyRows.map((f) => `${f.name}:${f.xp}:${f.banner?.id}:${f.ring}`).join("|");
-  const myBanner = wornBanner(progress, vip);
-  const myRing = heroRing(progress, vip);
-  const board = useMemo(
-    () =>
-      buildLeagueBoard({
-        leagueIndex: viewIndex,
-        weekKey: wk,
-        fraction,
-        me: isCurrent ? { name, avatar: characterImg, xp: myWeekXp, banner: myBanner, ring: myRing } : undefined,
-        family: familyRows,
-      }),
-    [viewIndex, isCurrent, wk, fraction, name, characterImg, myWeekXp, myBanner, myRing, familyKey],
-  );
+  const board = useMemo(() => leagueBoardNow(family, kid, today, now, viewIndex), [family, kid, today, now, viewIndex]);
+  const withOthers = board.some((e) => e.isFamily);
 
   const canPrev = viewIndex > 0;
   const canNext = viewIndex < LEAGUES.length - 1;
@@ -206,7 +174,7 @@ export default function Leaderboard() {
             <Bot size={18} className="shrink-0 mt-0.5" />
             <span>
               {isCurrent ? "Practice league: you're racing training bots (marked with a robot)" : "Practice league: training bots (marked with a robot)"}
-              {familyRows.length ? (classmates ? " and your classmates" : " and your family") : ""}.
+              {withOthers ? (classmates ? " and your classmates" : " and your family") : ""}.
             </span>
           </div>
           {!canNext && (
@@ -222,7 +190,7 @@ export default function Leaderboard() {
             key={`${viewIndex}:${progress.league.weekKey}`}
             players={board}
             leagueName={league.name}
-            seenXp={isCurrent && settled ? (progress.league.seenXp ?? 0) : undefined}
+            seenXp={isCurrent ? seenXpNow(kid, today) : undefined}
             classmates={classmates}
             hold={!!streakCelebration(progress.streak, today)}
             onSeen={seeLeague}

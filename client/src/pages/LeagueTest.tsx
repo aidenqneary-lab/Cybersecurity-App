@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { LeagueBackground } from "@/components/cyber/LeagueBackground";
 import { LeagueBoard, LeagueNews, type ClimbNews } from "@/components/cyber/LeagueBoard";
+import { LeagueClimb } from "@/components/cyber/LeagueClimb";
 import { BANNERS } from "@/lib/banners";
 import { CHARACTERS, LEAGUES } from "@/lib/gameData";
 import { buildLeagueBoard, dateKey, weekKey } from "@/lib/gameRules";
@@ -35,12 +36,14 @@ export default function LeagueTest() {
   const [climb, setClimb] = useState([5, 3]);
   const [bannerId, setBannerId] = useState("");
   const [run, setRun] = useState(0);
+  const [afterLesson, setAfterLesson] = useState(false);
   const [news, setNews] = useState<ClimbNews | null>(null);
   const { players, seenXp } = useMemo(() => climbBoard(climb[0], climb[1], bannerId), [climb, bannerId]);
   const again = () => {
     setNews(null);
     setRun((n) => n + 1);
   };
+  if (afterLesson) return <LeagueClimb league={LEAGUE} players={players} seenXp={seenXp} onDone={() => setAfterLesson(false)} />;
   return (
     <AppLayout bg={LEAGUE.bgFrom} noTabs>
       <LeagueBackground league={LEAGUE} />
@@ -80,6 +83,9 @@ export default function LeagueTest() {
             ))}
           </select>
         </label>
+        <button className="mt-3 min-h-12 w-full rounded-xl bg-[#ffc93c] text-[16px] font-extrabold text-[#15294d]" onClick={() => setAfterLesson(true)}>
+          Play {climb[0]} → {climb[1]} as it looks after a lesson
+        </button>
         <div className="mt-4 rounded-3xl bg-[#f4fafb] px-3 pb-5 pt-3">
           <LeagueBoard key={run} players={players} leagueName={LEAGUE.name} seenXp={seenXp} onNews={setNews} />
         </div>

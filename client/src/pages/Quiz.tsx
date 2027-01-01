@@ -5,6 +5,7 @@ import { canOpenLesson } from "@/lib/classroom";
 import { prepareQuiz, type LessonOutcome } from "@/lib/gameRules";
 import { lessonSeconds } from "@/lib/lessonClock";
 import { PhoneShell, ChunkyButton } from "@/components/cyber/UI";
+import { useClimbOnLeave } from "@/components/cyber/LeagueClimb";
 import { LessonRewards } from "@/components/cyber/LessonRewards";
 import { CelebrateHero, SadHero } from "@/components/cyber/CelebrateHero";
 import { QuizRunner } from "@/components/cyber/QuizRunner";
@@ -30,6 +31,7 @@ export default function Quiz() {
 function QuizAttempt({ world, lesson, rematch, onRetry }: { world: World; lesson: Lesson; rematch: boolean; onRetry: () => void }) {
   const [, navigate] = useLocation();
   const { finishLesson, progress, vip } = usePlayer();
+  const { leave, climb } = useClimbOnLeave();
   const perRight = vip ? VIP_XP : 0;
   const [questions] = useState(() => prepareQuiz(world, lesson));
   const [startedAt] = useState(() => Date.now());
@@ -66,6 +68,8 @@ function QuizAttempt({ world, lesson, rematch, onRetry }: { world: World; lesson
       </PhoneShell>
     );
   }
+
+  if (climb) return climb;
 
   const { passed, perfect, practice, correct, total, xp, keys } = outcome;
   const collectible = COLLECTIBLES.find((c) => c.id === outcome.collectible);
@@ -148,12 +152,12 @@ function QuizAttempt({ world, lesson, rematch, onRetry }: { world: World; lesson
           <ChunkyButton
             color={passed ? "lime" : "white"}
             className="w-full py-4 text-lg"
-            onClick={() => navigate(`/learn/${world.id}`)}
+            onClick={() => leave(`/learn/${world.id}`)}
           >
             Back to Path
           </ChunkyButton>
           {passed && (
-            <ChunkyButton color="white" className="w-full py-3.5" onClick={() => navigate("/home")}>
+            <ChunkyButton color="white" className="w-full py-3.5" onClick={() => leave("/home")}>
               Home
             </ChunkyButton>
           )}

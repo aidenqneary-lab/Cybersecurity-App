@@ -18,6 +18,7 @@ import {
   type SkipOutcome,
 } from "@/lib/gameRules";
 import { PhoneShell, ChunkyButton } from "@/components/cyber/UI";
+import { useClimbOnLeave } from "@/components/cyber/LeagueClimb";
 import { LessonRewards } from "@/components/cyber/LessonRewards";
 import { RisingStarHero, SadHero, STAR_BURST_MS } from "@/components/cyber/CelebrateHero";
 import { QuizRunner } from "@/components/cyber/QuizRunner";
@@ -42,6 +43,7 @@ export default function SkipTest() {
 function SkipAttempt({ world, onRetry }: { world: World; onRetry: () => void }) {
   const [, navigate] = useLocation();
   const { finishSkip, progress, access } = usePlayer();
+  const { leave, climb } = useClimbOnLeave();
   const [stage, setStage] = useState<"intro" | "test">("intro");
   const [questions] = useState(() => prepareSkipTest(world));
   const [startedAt, setStartedAt] = useState(() => Date.now());
@@ -142,6 +144,8 @@ function SkipAttempt({ world, onRetry }: { world: World; onRetry: () => void }) 
     );
   }
 
+  if (climb) return climb;
+
   const { passed, correct, total, mistakes, credited, xp, keys } = outcome;
   const prizes = COLLECTIBLES.filter((c) => outcome.collectibles.includes(c.id));
   // A teacher may have closed the next world.
@@ -213,19 +217,19 @@ function SkipAttempt({ world, onRetry }: { world: World; onRetry: () => void }) 
             </ChunkyButton>
           )}
           {passed && next && (
-            <ChunkyButton color="lime" className="w-full py-4 text-lg" onClick={() => navigate(`/learn/${next.id}`)}>
+            <ChunkyButton color="lime" className="w-full py-4 text-lg" onClick={() => leave(`/learn/${next.id}`)}>
               On to {next.name}
             </ChunkyButton>
           )}
           <ChunkyButton
             color={passed && !next ? "lime" : "white"}
             className={`w-full ${passed && next ? "py-3.5" : "py-4 text-lg"}`}
-            onClick={() => navigate(passed ? `/learn/${world.id}` : "/learn")}
+            onClick={() => leave(passed ? `/learn/${world.id}` : "/learn")}
           >
             Back to Path
           </ChunkyButton>
           {passed && !next && (
-            <ChunkyButton color="white" className="w-full py-3.5" onClick={() => navigate("/home")}>
+            <ChunkyButton color="white" className="w-full py-3.5" onClick={() => leave("/home")}>
               Home
             </ChunkyButton>
           )}
