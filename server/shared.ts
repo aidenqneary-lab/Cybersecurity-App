@@ -14,6 +14,8 @@ export interface Db {
 
 export const MAX_DOC = 100_000;
 export const MAX_SNAPSHOT = 100_000;
+/** A profile (playerCard.ts). */
+export const MAX_CARD = 4_000;
 export const DAY = 86_400_000;
 /** Classes and player accounts nobody has used for this long are deleted. */
 export const KEEP_DAYS = 365;

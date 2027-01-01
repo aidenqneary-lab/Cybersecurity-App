@@ -1,23 +1,20 @@
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { AppLayout } from "@/components/cyber/AppLayout";
-import { ChunkyButton } from "@/components/cyber/UI";
 import { VipBadge } from "@/components/vip/VipBadge";
 import { MyClass } from "@/components/cyber/MyClass";
-import { Top3Card } from "@/components/friends/PlayerProfile";
+import { GoldTile, MoreRow, Panel, ProfileBody, Section } from "@/components/friends/PlayerProfile";
 import { HeroPhoto } from "@/components/society/HeroPhoto";
 import { agentTitle } from "@/lib/rankSociety";
 import { heroRing } from "@/lib/heroRing";
+import { cardOf } from "@/lib/playerCard";
 import { usePlayer } from "@/contexts/GameContext";
-import { ASSETS, BADGES, COLLECTIBLES } from "@/lib/gameData";
-import { Flame, Star, Trophy, UserPlus, Lock, LogOut, BookOpenCheck, Pencil } from "lucide-react";
+import { ASSETS, COLLECTIBLES } from "@/lib/gameData";
+import { Trophy, UserPlus, Lock, LogOut, Pencil } from "lucide-react";
 
 export default function Profile() {
   const [, navigate] = useLocation();
-  const { name, xp, keys, streak, level, levelInto, levelNeed, progress, vip, signOutKid, characterImg } = usePlayer();
-  const earnedBadges = BADGES.filter((b) => progress.badges.includes(b.id));
-  const owned = COLLECTIBLES.filter((c) => progress.collectibles.includes(c.id));
+  const { name, level, levelInto, levelNeed, progress, vip, today, signOutKid, characterImg } = usePlayer();
   const ring = heroRing(progress, vip);
-  const passedCount = Object.values(progress.lessons).filter((l) => l.passed).length;
 
   return (
     <AppLayout>
@@ -72,11 +69,6 @@ export default function Profile() {
         >
           <Pencil size={12} strokeWidth={3} /> Tap your avatar to change character
         </button>
-        <p>
-          <Link href={`/agent/${name}`} className="text-[13px] font-extrabold text-[#0e8a98] underline">
-            See your profile as others do
-          </Link>
-        </p>
 
         {/* level bar */}
         <div className="mt-3 card-chunky p-3">
@@ -91,80 +83,33 @@ export default function Profile() {
             />
           </div>
         </div>
-
-        {/* stats grid */}
-        <div className="mt-3 grid grid-cols-4 gap-2">
-          {[
-            { icon: <Star className="text-[#ffc93c] fill-[#ffc93c]" size={18} />, v: xp, l: "XP" },
-            { icon: <Flame className="text-[#ff7a59]" size={18} />, v: streak, l: "Streak", to: "/streak" },
-            { icon: <img src={ASSETS.colKey} alt="" className="w-[18px] h-[18px]" />, v: keys, l: "Keys" },
-            { icon: <BookOpenCheck className="text-[#9bd42b]" size={18} />, v: passedCount, l: "Lessons" },
-          ].map((s, i) => (
-            <div key={i} className="card-chunky relative py-3 flex flex-col items-center">
-              {s.icon}
-              <p className="font-display font-extrabold text-[#15294d] mt-1 leading-none">{s.v}</p>
-              <p className="text-[12px] font-bold text-[#5b6b85]">{s.l}</p>
-              {s.to && <Link href={s.to} aria-label="See your streak" className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]/50" />}
-            </div>
-          ))}
-        </div>
       </div>
 
-      <div className="px-5 mt-5 space-y-4 pb-4 text-left">
-        <Top3Card podiums={progress.league.podiums ?? [0, 0, 0]} />
+      <div className="mt-6 px-5 pb-6">
+        <ProfileBody card={cardOf(progress, vip, today)} today={today} mine>
+          <Section title="Collectibles" note={`${progress.collectibles.length} of ${COLLECTIBLES.length}`}>
+            <Panel>
+              <ul className="grid grid-cols-4 gap-2 p-3">
+                {COLLECTIBLES.map((c) => {
+                  const owned = progress.collectibles.includes(c.id);
+                  return (
+                    <GoldTile key={c.id} name={c.name} off={!owned}>
+                      {owned ? <img src={c.img} alt="" className="size-11 object-contain" /> : <Lock size={20} className="text-[#8a98ab]" />}
+                    </GoldTile>
+                  );
+                })}
+              </ul>
+            </Panel>
+          </Section>
 
-        {/* badges preview */}
-        <div>
-          <div className="flex items-center justify-between">
-            <h2 className="font-display font-extrabold text-[#15294d]">My Badges</h2>
-            <button onClick={() => navigate("/badges")} className="text-xs font-extrabold text-[#17b8c9]">
-              View all
-            </button>
-          </div>
-          <div className="mt-2 flex gap-2 overflow-x-auto app-scroll">
-            {!earnedBadges.length && (
-              <p className="text-[14px] font-bold text-[#5b6b85]">Pass your first lesson to earn a badge!</p>
-            )}
-            {earnedBadges.map((b) => (
-              <div key={b.id} className="shrink-0 w-14 h-14 rounded-2xl bg-[#fff4d6] flex items-center justify-center text-2xl border-2 border-[#ffe09e]">
-                {b.icon}
-              </div>
-            ))}
-          </div>
-        </div>
+          <MyClass />
 
-        {/* collectibles preview */}
-        <div>
-          <div className="flex items-center justify-between">
-            <h2 className="font-display font-extrabold text-[#15294d]">Collectibles</h2>
-            <button onClick={() => navigate("/badges")} className="text-xs font-extrabold text-[#17b8c9]">
-              View all
-            </button>
-          </div>
-          <div className="mt-2 flex gap-2">
-            {!owned.length && (
-              <p className="text-[14px] font-bold text-[#5b6b85]">Beat a boss to find your first collectible!</p>
-            )}
-            {owned.map((c) => (
-              <div key={c.id} className="card-chunky p-2 w-16 h-16 flex items-center justify-center">
-                <img src={c.img} alt={c.name} className="w-12 h-12" />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <MyClass />
-
-        {/* links */}
-        <ChunkyButton color="teal" className="w-full py-3.5" onClick={() => navigate("/friends")}>
-          <UserPlus size={18} strokeWidth={3} /> Friends
-        </ChunkyButton>
-        <ChunkyButton color="sun" className="w-full py-3.5" onClick={() => navigate("/leaderboard")}>
-          <Trophy size={18} /> View Leaderboard
-        </ChunkyButton>
-        <ChunkyButton color="navy" className="w-full py-3.5" onClick={() => navigate("/grownups")}>
-          <Lock size={18} /> Grown-ups
-        </ChunkyButton>
+          <Panel>
+            <MoreRow to="/friends" icon={<UserPlus size={22} strokeWidth={2.8} className="text-[#2f7de4]" />}>Friends</MoreRow>
+            <MoreRow to="/leaderboard" icon={<Trophy size={22} strokeWidth={2.8} className="text-[#b98200]" />}>Shield Leagues</MoreRow>
+            <MoreRow to="/grownups" icon={<Lock size={22} strokeWidth={2.8} className="text-[#5b6b85]" />}>Grown-ups</MoreRow>
+          </Panel>
+        </ProfileBody>
       </div>
     </AppLayout>
   );

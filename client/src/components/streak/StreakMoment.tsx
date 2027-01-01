@@ -6,7 +6,7 @@ import { newPerk, streakCelebration, streakMessage, streakWeek, thawMessage } fr
 import { StreakScene } from "./StreakScene";
 
 /** Not over a quiz or its results, nor on the grown-up pages. */
-const SHOW_ON = /^\/(home|learn|lesson|shop|missions|badges|profile|leaderboard|stats|societies|society|streak|friends|agent)(\/|$)/;
+const SHOW_ON = /^\/(home|learn|lesson|shop|missions|badges|profile|leaderboard|stats|societies|society|streak|friends|agent|bot)(\/|$)/;
 
 export function StreakMoment() {
   const [location, navigate] = useLocation();

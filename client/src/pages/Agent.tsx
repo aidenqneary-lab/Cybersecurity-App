@@ -1,46 +1,49 @@
 /**
  * Someone's profile, at /agent/SwiftFalcon42. Agents on this device (family, or classmates on a
- * teacher's device) are shown from here; anyone else comes from the server.
+ * teacher's device) are shown from here; anyone else comes from wherever this player can look
+ * (useSocial.ts).
  */
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation, useParams } from "wouter";
+import { Link, Redirect, useLocation, useParams } from "wouter";
 import { ChevronLeft } from "lucide-react";
 import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton } from "@/components/cyber/UI";
 import { FollowButton } from "@/components/friends/FollowButton";
 import { PlayerProfile } from "@/components/friends/PlayerProfile";
 import { usePlayer } from "@/contexts/GameContext";
-import { api } from "@/lib/online";
-import { cardOf, isStudent, readPlayer, type SeenPlayer } from "@/lib/playerCard";
+import { useSocial } from "@/contexts/useSocial";
+import { cardOf, isStudent, type SeenPlayer } from "@/lib/playerCard";
 import { isVip } from "@/lib/vip";
 
 export default function Agent() {
   const { name = "" } = useParams<{ name: string }>();
+  const { kid } = usePlayer();
+  if (name === kid.username) return <Redirect to="/profile" replace />;
   return <AgentPage key={name} name={name} />;
 }
 
 function AgentPage({ name }: { name: string }) {
   const [, navigate] = useLocation();
   const { kid, family, today } = usePlayer();
-  const local = name === kid.username ? kid : family?.kids.find((k) => k.username === name);
-  const isMe = local?.id === kid.id;
+  const local = family?.kids.find((k) => k.username === name);
   const student = isStudent(family, kid);
-  const token = student ? undefined : kid.account?.token;
+  const social = useSocial();
+  const canLook = social.kind !== "off" && social.kind !== "waiting";
   const [player, setPlayer] = useState<SeenPlayer | null>(null);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    if (!token || isMe) return;
+    if (!canLook) return;
     setError("");
     try {
-      setPlayer(readPlayer(await api("GET", `players/${encodeURIComponent(name)}`, { as: token })));
+      setPlayer(await social.look(name));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
     }
-  }, [token, isMe, name]);
+  }, [social, canLook, name]);
   useEffect(() => void load(), [load]);
 
-  const card = local ? cardOf(local.progress, isVip(family, local.id)) : player?.card;
+  const card = local ? cardOf(local.progress, isVip(family, local.id), today) : player?.card;
   const back = (
     <button
       onClick={() => (window.history.length > 1 ? window.history.back() : navigate("/friends"))}
@@ -57,9 +60,9 @@ function AgentPage({ name }: { name: string }) {
         {back}
         <div className="px-6 pt-28 text-center">
           <h1 className="break-words font-display text-2xl font-extrabold text-[#15294d]">{name}</h1>
-          {student ? (
-            <Note>Student accounts can't look up other agents.</Note>
-          ) : !token ? (
+          {social.kind === "waiting" ? (
+            <Note>You can see your classmates once your teacher lets you in.</Note>
+          ) : !canLook ? (
             <>
               <Note>Turn on Friends to see other agents' profiles.</Note>
               <ChunkyButton color="teal" className="mt-4 px-6 py-3" onClick={() => navigate("/friends")}>Go to Friends</ChunkyButton>
@@ -76,13 +79,15 @@ function AgentPage({ name }: { name: string }) {
       </AppLayout>
     );
 
-  const action = isMe ? (
-    <Note>{token ? "This is what other agents see." : "This is your agent profile."}</Note>
-  ) : student || (local && isStudent(family, local)) ? (
-    <Note>Student accounts can't follow or be followed.</Note>
-  ) : player ? (
+  const action = player ? (
     <FollowButton player={player} onChange={setPlayer} className="px-7 py-3" />
-  ) : !token ? (
+  ) : social.kind === "waiting" ? (
+    <Note>You can follow classmates once your teacher lets you in.</Note>
+  ) : student ? (
+    error && <Note>{local?.remote ? `${name} plays on their own device, so you can't follow them from this one.` : "You can only follow agents in your class."}</Note>
+  ) : local && isStudent(family, local) ? (
+    <Note>{name} is a student, so only classmates can follow them.</Note>
+  ) : !canLook ? (
     <Note><Link href="/friends" className="text-[#0b6f7b] underline">Turn on Friends</Link> to follow other agents.</Note>
   ) : local && !local.account ? (
     <Note>{name} hasn't turned on Friends yet.</Note>

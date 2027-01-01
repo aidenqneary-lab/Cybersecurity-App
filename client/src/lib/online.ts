@@ -90,6 +90,8 @@ const MESSAGES: Record<string, string> = {
   "name-taken": "Another player already has that agent name. Roll a new one.",
   "no-account": "Friends is switched off for this agent.",
   "no-player": "No agent has that name. They may have switched Friends off.",
+  "no-classmate": "Nobody in your class has that agent name.",
+  waiting: "Your teacher hasn't let you in yet.",
   "follow-limit": "You're following as many agents as you can. Unfollow someone first.",
 };
 

@@ -12,7 +12,9 @@ import {
   type ClassState, type OnlineClass, type StudentState,
 } from "@/lib/online";
 import { classroomOf, newClassroom } from "@/lib/classroom";
+import { cardOf } from "@/lib/playerCard";
 import type { Family, KidProfile } from "@/lib/storage";
+import { isVip } from "@/lib/vip";
 
 const TEACHER_EVERY = 10_000;
 const WAITING_EVERY = 5_000;
@@ -237,7 +239,9 @@ export function useOnlineClass({
     const j = now?.joined;
     if (!now || !j) return;
     const snapshot = j.approved ? snapshotOf(now) : undefined;
-    const text = snapshot ? `${j.id}:${j.epoch}:${JSON.stringify(snapshot)}` : "";
+    // What classmates see.
+    const card = snapshot && cardOf(now.progress, isVip(familyRef.current, now.id), dateKey());
+    const text = snapshot ? `${j.id}:${j.epoch}:${JSON.stringify([snapshot, card])}` : "";
     const patchKid = (fn: (k: KidProfile) => KidProfile) => {
       const fam = familyRef.current;
       const before = fam?.kids.find((k) => k.id === now.id);
@@ -246,7 +250,7 @@ export function useOnlineClass({
       if (after !== before) commit({ ...fam, kids: fam.kids.map((k) => (k === before ? after : k)) });
     };
     try {
-      const body = text !== lastSent.current && snapshot ? { epoch: j.epoch, snapshot } : {};
+      const body = text !== lastSent.current && snapshot ? { epoch: j.epoch, snapshot, card } : {};
       const state = await api<StudentState>("PUT", "me", { as: j.token, body });
       if (state.approved && state.epoch === j.epoch) lastSent.current = text;
       patchKid((k) => applyStudentState(k, state, dateKey()));

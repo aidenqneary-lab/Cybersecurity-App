@@ -7,12 +7,13 @@
  */
 import { BANNERS, wornBanner, type Banner } from "./banners";
 import { BADGES, CHARACTERS, LEAGUES, WORLDS } from "./gameData";
-import { addDays, isPassed, type KidProgress, type Podiums } from "./gameRules";
+import { addDays, isPassed, leagueWeeks, type KidProgress, type Podiums } from "./gameRules";
 import { heroRing, type HeroRing } from "./heroRing";
 import { JOIN_LEVEL, TITLES, agentTitle, isRanker } from "./rankSociety";
 import { isInside } from "./shadowSociety";
 import type { Family, KidProfile } from "./storage";
 import { JOIN_STREAK, isMember } from "./streakSociety";
+import { isVip } from "./vip";
 
 export interface PlayerCard {
   hero: string;
@@ -20,6 +21,8 @@ export interface PlayerCard {
   xp: number;
   /** Which of LEAGUES they are in. */
   league: number;
+  /** Which week in a row this is in that league. */
+  weeks: number;
   /** `until` is the last day the streak holds if they don't play again. Null once they have none. */
   streak: { count: number; best: number; until: string | null };
   podiums: Podiums;
@@ -46,18 +49,19 @@ export const SECRET_PAGES: { id: PageId; name: string; how: string; open: (p: Ki
 
 /* ----- Students ----- */
 
-/** Anyone in a class, whether they joined with a code or play on a teacher's device. They can't follow or be followed. */
+/** Anyone in a class, whether they joined with a code or play on a teacher's device. They only follow classmates, and only classmates follow them. */
 export const isStudent = (family: Family | null, kid: KidProfile) => family?.role === "teacher" || !!kid.joined;
 
 /* ----- Making and reading cards ----- */
 
-export function cardOf(p: KidProgress, vip: boolean): PlayerCard {
+export function cardOf(p: KidProgress, vip: boolean, today: string): PlayerCard {
   const { count, best, lastDate, freezes } = p.streak;
   return {
     hero: p.selectedCharacter,
     title: agentTitle(p),
     xp: p.xp,
     league: p.league.index,
+    weeks: leagueWeeks(p, today),
     streak: { count, best, until: lastDate && addDays(lastDate, 1 + freezes) },
     podiums: p.league.podiums ?? [0, 0, 0],
     badges: p.badges,
@@ -85,6 +89,7 @@ export function readCard(v: unknown): PlayerCard {
     title: TITLES.find((t) => t === c.title) ?? "Cyber Agent",
     xp: num(c.xp, 1e6),
     league: num(c.league, LEAGUES.length - 1),
+    weeks: Math.max(1, num(c.weeks, 9999)),
     streak: { count: num(streak.count, 9999), best: num(streak.best, 9999), until: isDay(streak.until) ? streak.until : null },
     podiums: [num(podiums[0], 9999), num(podiums[1], 9999), num(podiums[2], 9999)],
     badges: known(c.badges, BADGES.map((b) => b.id)),
@@ -110,6 +115,20 @@ export interface SeenPlayer {
   /** I follow them. */
   following: boolean;
   followsMe: boolean;
+}
+
+/** Everyone else in a class that shares the teacher's device. Students on their own devices can't be followed from here. */
+export function localClassmates(family: Family | null, me: KidProfile, today: string): SeenPlayer[] {
+  if (family?.role !== "teacher") return [];
+  return family.kids
+    .filter((k) => k.id !== me.id && !k.remote)
+    .map((k) => ({
+      agent: k.username,
+      card: cardOf(k.progress, isVip(family, k.id), today),
+      following: !!me.following?.includes(k.id),
+      followsMe: !!k.following?.includes(me.id),
+    }))
+    .sort((a, b) => a.agent.localeCompare(b.agent));
 }
 
 export function readPlayer(v: unknown): SeenPlayer {

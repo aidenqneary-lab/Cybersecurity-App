@@ -26,9 +26,9 @@ const SECTIONS: { heading: string; body: string[] }[] = [
   {
     heading: "Classes with a class code",
     body: [
-      "A teacher can put their class online to get a class code. Our class server then stores: the class name, the tasks and their notes, which modules are open, and for each student who joins, their agent name, chosen hero, lessons, scores, answers right and wrong, badges, streak, and the dates and minutes of practice.",
+      "A teacher can put their class online to get a class code. Our class server then stores: the class name, the tasks and their notes, which modules are open, and for each student who joins, their agent name, chosen hero, profile (see below), the classmates they follow, lessons, scores, answers right and wrong, badges, streak, and the dates and minutes of practice.",
       "It does not store student names, email addresses or locations. Names a teacher types stay on the teacher's device. Someone who uses a class code shares only their agent name until the teacher lets them in.",
-      "Only the teacher of a class can see its students' results. Students can't see each other's.",
+      "Only the teacher of a class can see its students' answers, scores and practice times. Students the teacher has let in can find each other by agent name, follow each other and see a profile: hero, title, banner, level and XP, league and top 3 finishes, streak, badges, how many lessons are done in each module, and which pages are unlocked, including V.I.P ones. Nobody outside the class can see these profiles, and students can't send messages.",
       "The information is kept while the class is in use. It is deleted when the teacher removes the student or takes the class offline, or when the student leaves the class. Classes nobody has opened for a year are also deleted.",
       "The class server runs on Cloudflare, which processes the information for us and handles technical details such as internet addresses to deliver and protect the service.",
       "Teachers and schools must have the permission their school or local law requires before students join with a code.",
@@ -40,7 +40,7 @@ const SECTIONS: { heading: string; body: string[] }[] = [
       "Friends is off until a parent or guardian turns it on for an agent. It lets other players who use Friends search for that agent, see their profile and follow them.",
       "Our server then stores, and those players can see: the agent name, chosen hero, title, banner, level and XP, league and top 3 finishes, current and best streak and the day the streak runs out, badges, how many lessons are done in each module, and which pages are unlocked, including V.I.P ones. It also stores who follows whom. Only you can see your list of who you follow and who follows you.",
       "There are no messages, comments or photos, so players can't write to each other. Agent names are made by the app, so nobody can be found by their real name.",
-      "Students in a class can't use Friends. They can't be found or followed, and joining a class turns Friends off and deletes that agent's Friends information.",
+      "Students in a class only find and follow their own classmates, as described above. Nobody outside the class can find or follow them. Joining a class turns Friends off and deletes that agent's Friends information.",
       "Turning Friends off deletes all of it from our server at once. So does removing the agent, as long as the device is online. Anything nobody has used for a year is also deleted.",
     ],
   },

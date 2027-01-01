@@ -1083,7 +1083,7 @@ export interface LeagueRanker {
 
 type LeaguePlayer = Pick<LeagueRanker, "name" | "avatar" | "xp" | "banner" | "ring">;
 
-function hashString(s: string) {
+export function hashString(s: string) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return h >>> 0;
@@ -1131,6 +1131,14 @@ export function buildLeagueBoard(opts: {
   return everyone
     .sort((a, b) => b.xp - a.xp || Number(!!b.isMe) - Number(!!a.isMe))
     .map((e, i) => ({ ...e, rank: i + 1 }));
+}
+
+/** Which week in a row this is in the player's league, counting from 1. */
+export function leagueWeeks(p: KidProgress, today: string) {
+  const { lastChange, weekKey: wk } = p.league;
+  // Someone who has never moved has been here since they started.
+  const started = [wk, ...p.activity.map((a) => a.date), ...Object.values(p.lessons).flatMap((l) => l.firstPassedOn ?? [])].reduce((a, b) => (b < a ? b : a));
+  return Math.max(0, Math.round(daysBetween(lastChange?.weekKey ?? weekKey(started), weekKey(today)) / 7)) + 1;
 }
 
 /** The league a player was in during a week. Another player's app may have moved them on from it already. */

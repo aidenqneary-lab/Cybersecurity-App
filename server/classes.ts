@@ -10,11 +10,14 @@
  *    random token. Both go in the Authorization header, and only hashes are stored.
  *  - A class code alone only lets someone ask to join. They see nothing but the class
  *    name, and send no results, until the teacher lets them in.
- *  - Friends is separate, in players.ts.
+ *  - Students the teacher has let in see classmates' profiles and follow them (classmates.ts).
+ *  - Friends, for everyone else, is separate (players.ts).
  */
+import { isAgentName } from "../client/src/lib/agentNames";
+import { classmatesApi, dropStudents } from "./classmates";
 import { playersApi } from "./players";
 import {
-  ApiError, DAY, KEEP_DAYS, MAX_DOC, MAX_SNAPSHOT, asText, checkLimit, count, hash, isObject, json, randomHex, readBody, secretHash, type Body, type Db,
+  ApiError, DAY, KEEP_DAYS, MAX_CARD, MAX_DOC, MAX_SNAPSHOT, asText, checkLimit, count, hash, isObject, json, randomHex, readBody, secretHash, type Body, type Db,
 } from "./shared";
 
 export { KEEP_DAYS, type Db, type Statement } from "./shared";
@@ -79,6 +82,7 @@ async function route(req: Request, env: ApiEnv, ip: string, now: number): Promis
   /* ----- friends ----- */
 
   if (area === "player" || area === "players") return playersApi(req, db, url, ip, now);
+  if (area === "classmates") return classmatesApi(req, db, url, now);
 
   /* ----- teacher ----- */
 
@@ -89,7 +93,7 @@ async function route(req: Request, env: ApiEnv, ip: string, now: number): Promis
     if (env.invite && body.invite !== env.invite) throw new ApiError(403, "invite");
     const old = now - KEEP_DAYS * DAY;
     await db.batch([
-      db.prepare("DELETE FROM students WHERE class_id IN (SELECT id FROM classes WHERE touched_at < ?)").bind(old),
+      ...dropStudents(db, "class_id IN (SELECT id FROM classes WHERE touched_at < ?)", old),
       db.prepare("DELETE FROM classes WHERE touched_at < ?").bind(old),
     ]);
     const made = { id: randomHex(12), code: await freeCode(db), key: randomCode(KEY_LENGTH) };
@@ -147,7 +151,7 @@ async function route(req: Request, env: ApiEnv, ip: string, now: number): Promis
 
     if (req.method === "DELETE" && !id) {
       await db.batch([
-        db.prepare("DELETE FROM students WHERE class_id = ?").bind(c.id),
+        ...dropStudents(db, "class_id = ?", c.id),
         db.prepare("DELETE FROM classes WHERE id = ?").bind(c.id),
       ]);
       return json({ ok: true });
@@ -155,7 +159,7 @@ async function route(req: Request, env: ApiEnv, ip: string, now: number): Promis
 
     if (id === "students" && sub) {
       if (req.method === "DELETE") {
-        await db.prepare("DELETE FROM students WHERE id = ? AND class_id = ?").bind(sub, c.id).run();
+        await db.batch(dropStudents(db, "id = ? AND class_id = ?", sub, c.id));
         return json({ ok: true });
       }
       if (req.method === "POST") {
@@ -167,6 +171,7 @@ async function route(req: Request, env: ApiEnv, ip: string, now: number): Promis
         if (!sql) throw new ApiError(400, "bad-request");
         const { meta } = await db.prepare(sql).bind(sub, c.id).run();
         if (!meta.changes) throw new ApiError(404, "gone");
+        if (action === "reset") await db.prepare("DELETE FROM class_cards WHERE student_id = ?").bind(sub).run();
         return json({ ok: true });
       }
     }
@@ -189,7 +194,8 @@ async function route(req: Request, env: ApiEnv, ip: string, now: number): Promis
       checkLimit(`join:${ip}`, 200, now);
       count(`join:${ip}`, 3_600_000, now);
       const agent = String(body.agent ?? "");
-      if (!/^[A-Z][a-z]{1,11}[A-Z][a-z]{1,11}\d{2}$/.test(agent)) throw new ApiError(400, "bad-request");
+      // Classmates see this name, so only names the app makes.
+      if (!isAgentName(agent)) throw new ApiError(400, "bad-request");
       const total = await db.prepare("SELECT COUNT(*) AS n FROM students WHERE class_id = ?").bind(c.id).first<{ n: number }>();
       if ((total?.n ?? 0) >= MAX_IN_CLASS) throw new ApiError(403, "full");
       const student = { id: randomHex(12), token: randomHex(32) };
@@ -208,7 +214,7 @@ async function route(req: Request, env: ApiEnv, ip: string, now: number): Promis
     const s = await db.prepare("SELECT * FROM students WHERE token_hash = ?").bind(await secretHash(req)).first<StudentRow>();
     if (!s) throw new ApiError(401, "signed-out");
     if (req.method === "DELETE") {
-      await db.prepare("DELETE FROM students WHERE id = ?").bind(s.id).run();
+      await db.batch(dropStudents(db, "id = ?", s.id));
       return json({ ok: true });
     }
     if (req.method === "PUT") {
@@ -219,6 +225,8 @@ async function route(req: Request, env: ApiEnv, ip: string, now: number): Promis
           .prepare("UPDATE students SET snapshot = ?, updated_at = ? WHERE id = ? AND epoch = ?")
           .bind(asText(body.snapshot, MAX_SNAPSHOT), now, s.id, s.epoch)
           .run();
+        if (body.card !== undefined)
+          await db.prepare("INSERT OR REPLACE INTO class_cards (student_id, card) VALUES (?, ?)").bind(s.id, asText(body.card, MAX_CARD)).run();
       }
       const c = await db.prepare("SELECT * FROM classes WHERE id = ?").bind(s.class_id).first<ClassRow>();
       if (!c) throw new ApiError(401, "signed-out");

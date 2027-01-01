@@ -194,6 +194,15 @@
   }
 }
 
+/* ---------- Profiles ---------- */
+.gold-tile { background: var(--stripes), #ffc93c; }
+.league-tile { background: var(--stripes), linear-gradient(115deg, color-mix(in oklab, var(--league-glow) 75%, white), color-mix(in oklab, var(--league) 70%, white)); }
+.gold-tile, .league-tile { --stripes: linear-gradient(118deg, transparent 22%, rgb(255 255 255 / 0.26) 22% 40%, transparent 40% 47%, rgb(255 255 255 / 0.26) 47% 54%, transparent 54%); background-origin: border-box; }
+/* The words shrink with the tile, so the longest league name fits on a small phone. */
+.stat-tile { container-type: inline-size; }
+.stat-value { font-size: clamp(13px, 10.5cqi, 19px); }
+.stat-label { font-size: clamp(11.5px, 8cqi, 14px); }
+
 /* ---------- Lesson results ---------- */
 .results-title {
   font-size: clamp(2rem, 9.6vw, 2.6rem);

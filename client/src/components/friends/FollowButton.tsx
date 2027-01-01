@@ -3,20 +3,19 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Check, UserPlus, Users } from "lucide-react";
 import { ChunkyButton } from "@/components/cyber/UI";
-import { usePlayer } from "@/contexts/GameContext";
-import { api } from "@/lib/online";
-import { readPlayer, type SeenPlayer } from "@/lib/playerCard";
+import { useSocial } from "@/contexts/useSocial";
+import type { SeenPlayer } from "@/lib/playerCard";
 
 export function FollowButton({ player, onChange, className }: { player: SeenPlayer; onChange: (p: SeenPlayer) => void; className?: string }) {
-  const { kid } = usePlayer();
+  const social = useSocial();
   const [busy, setBusy] = useState(false);
   const { agent, following, followsMe } = player;
 
   const toggle = async () => {
-    if (busy || !kid.account) return;
+    if (busy) return;
     setBusy(true);
     try {
-      const next = readPlayer(await api(following ? "DELETE" : "PUT", `players/${encodeURIComponent(agent)}/follow`, { as: kid.account.token }));
+      const next = await social.follow(agent, !following);
       onChange(next);
       if (next.following && next.followsMe) toast.success(`You and ${agent} are friends! 🎉`);
     } catch (e) {

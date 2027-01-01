@@ -22,6 +22,8 @@ export interface KidProfile {
   joined?: JoinedClass;
   /** Set while Friends is on (useFriends.ts): the secret key to this player's account on the server. */
   account?: { token: string };
+  /** On a teacher's device: ids of the classmates this student follows. */
+  following?: string[];
   createdAt: string;
   progress: KidProgress;
 }

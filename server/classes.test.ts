@@ -29,6 +29,76 @@ beforeEach(() => {
   ip++;
 });
 
+describe("classmates", () => {
+  const card = { xp: 5 };
+  const send = (token: string, xp = 5, epoch = 0) => call("PUT", "me", { as: token, body: { epoch, snapshot: {}, card: { xp } } });
+  const names = (r: { players: { agent: string }[] }) => r.players.map((p) => p.agent);
+  /** A class of students, let in and with a profile. */
+  const room = async (...agents: string[]) => {
+    const c = await makeClass();
+    const students = [];
+    for (const agent of agents) {
+      const s = await join(c.code, agent);
+      await letIn(c.key, s.id);
+      await send(s.token);
+      students.push(s as { id: string; token: string });
+    }
+    return { c, students };
+  };
+
+  it("see and follow each other", async () => {
+    const { students: [a, b] } = await room("SwiftFalcon42", "BraveOtter10");
+    expect(await call("GET", "classmates", { as: a.token })).toMatchObject({ players: [{ agent: "BraveOtter10", card, following: false, followsMe: false }] });
+    expect(await call("PUT", "classmates/BraveOtter10/follow", { as: a.token })).toMatchObject({ status: 200, following: true, followsMe: false });
+    expect(await call("GET", "classmates/SwiftFalcon42", { as: b.token })).toMatchObject({ following: false, followsMe: true });
+    expect(await call("PUT", "classmates/SwiftFalcon42/follow", { as: b.token })).toMatchObject({ following: true, followsMe: true });
+    expect(await call("DELETE", "classmates/BraveOtter10/follow", { as: a.token })).toMatchObject({ following: false, followsMe: true });
+  });
+
+  it("never reach another class, themselves or the Friends players", async () => {
+    const { students: [a] } = await room("SwiftFalcon42");
+    await room("BraveOtter10");
+    await call("POST", "players", { body: { agent: "FrostyFox20", card } });
+    expect(names(await call("GET", "classmates", { as: a.token }))).toEqual([]);
+    for (const other of ["BraveOtter10", "FrostyFox20", "SwiftFalcon42"]) {
+      expect(await call("GET", `classmates/${other}`, { as: a.token })).toMatchObject({ status: 404, error: "no-classmate" });
+      expect((await call("PUT", `classmates/${other}/follow`, { as: a.token })).status).toBe(404);
+    }
+    // A student's key isn't a Friends account, and the other way round.
+    expect((await call("GET", "players?q=fox", { as: a.token })).status).toBe(401);
+  });
+
+  it("have to be let in by the teacher first", async () => {
+    const { c, students: [a] } = await room("SwiftFalcon42");
+    const b = await join(c.code, "BraveOtter10");
+    await send(b.token);
+    expect(await call("GET", "classmates", { as: b.token })).toMatchObject({ status: 403, error: "waiting" });
+    expect((await call("PUT", "classmates/SwiftFalcon42/follow", { as: b.token })).status).toBe(403);
+    expect(names(await call("GET", "classmates", { as: a.token }))).toEqual([]);
+    expect((await call("GET", "classmates")).status).toBe(401);
+  });
+
+  it("disappear when they leave, are removed or are reset", async () => {
+    const { c, students: [a, b, d, e] } = await room("SwiftFalcon42", "BraveOtter10", "FrostyFox20", "LuckyOwl33");
+    for (const n of ["BraveOtter10", "FrostyFox20", "LuckyOwl33"]) await call("PUT", `classmates/${n}/follow`, { as: a.token });
+    await call("DELETE", "me", { as: b.token });
+    await call("DELETE", `class/students/${d.id}`, { as: c.key });
+    await call("POST", `class/students/${e.id}`, { as: c.key, body: { action: "reset" } });
+    expect(names(await call("GET", "classmates", { as: a.token }))).toEqual([]);
+    await send(e.token); // from before the reset: dropped
+    expect(names(await call("GET", "classmates", { as: a.token }))).toEqual([]);
+    await send(e.token, 1, 1);
+    expect(await call("GET", "classmates", { as: a.token })).toMatchObject({ players: [{ agent: "LuckyOwl33", card: { xp: 1 }, following: true }] });
+    await call("DELETE", "class", { as: c.key });
+    for (const t of ["students", "class_cards", "class_follows"]) expect(await db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first()).toEqual({ n: 0 });
+  });
+
+  it("only join under names the app makes", async () => {
+    const { code } = await makeClass();
+    expect((await join(code, "JohnSmith12")).status).toBe(400);
+  });
+});
+
 describe("class codes", () => {
   it("makes a class with a code to share and a separate recovery code", async () => {
     const c = await makeClass();

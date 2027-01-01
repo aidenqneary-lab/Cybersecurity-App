@@ -34,6 +34,7 @@ import StreakSociety from "./pages/StreakSociety";
 import Streak from "./pages/Streak";
 import Friends from "./pages/Friends";
 import Agent from "./pages/Agent";
+import Bot from "./pages/Bot";
 import ChestTest from "./pages/ChestTest";
 import StreakTest from "./pages/StreakTest";
 import ShadowTest from "./pages/ShadowTest";
@@ -104,6 +105,7 @@ function Router() {
         <Route path="/leaderboard">{() => <KidRoute component={Leaderboard} />}</Route>
         <Route path="/friends">{() => <KidRoute component={Friends} />}</Route>
         <Route path="/agent/:name">{() => <KidRoute component={Agent} />}</Route>
+        <Route path="/bot/:league/:name">{() => <KidRoute component={Bot} />}</Route>
         <Route path="/parent">{() => <ParentRoute component={Parent} />}</Route>
         <Route path="/teacher/*?" component={Teacher} />
         <Route path="/join/:code?">{({ code }) => <Join key={code ?? ""} code={code} />}</Route>

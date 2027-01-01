@@ -63,7 +63,7 @@ export function LeagueBoard({
   leagueName,
   seenXp,
   classmates,
-  links = false,
+  profileOf,
   hold = false,
   onSeen,
   onNews,
@@ -72,8 +72,8 @@ export function LeagueBoard({
   leagueName: string;
   /** The player's XP when they last looked at this league. Leave out for a league they aren't in. */
   seenXp?: number;
-  /** Tapping a real player opens their profile. */
-  links?: boolean;
+  /** Where tapping a player goes. Leave out to make the rows plain. */
+  profileOf?: (player: LeagueRanker) => string;
   /** The other players on this device are a class, not a family. */
   classmates?: boolean;
   /** Something is covering the page, so wait. */
@@ -213,8 +213,8 @@ export function LeagueBoard({
                 enterDelay={entering ? i * 45 : undefined}
               />
               {glow && <Landing />}
-              {links && !e.isBot && (
-                <Link href={`/agent/${e.name}`} aria-label={`See ${e.isMe ? "your" : `${e.name}'s`} profile`} className="absolute inset-0 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]" />
+              {profileOf && (
+                <Link href={profileOf(e)} aria-label={`See ${e.isMe ? "your" : `${e.name}'s`} profile`} className="absolute inset-0 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-[#17b8c9]" />
               )}
             </li>
           );

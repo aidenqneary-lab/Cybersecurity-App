@@ -9,7 +9,7 @@
  * is stored. Nobody can search or open a profile without an account of their own.
  */
 import { isAgentName } from "../client/src/lib/agentNames";
-import { ApiError, DAY, KEEP_DAYS, asText, checkLimit, count, hash, json, randomHex, readBody, secretHash, type Db } from "./shared";
+import { ApiError, DAY, KEEP_DAYS, MAX_CARD, asText, checkLimit, count, hash, json, randomHex, readBody, secretHash, type Db } from "./shared";
 
 interface PlayerRow { id: string; agent: string; card: string; seen_at: number }
 /** A player as `me` sees them. */
@@ -18,7 +18,6 @@ interface SeenRow extends PlayerRow { following: number; follows_me: number }
 export const MAX_FOLLOWING = 200;
 export const MIN_SEARCH = 3;
 const MAX_FOUND = 20;
-const MAX_CARD = 4_000;
 
 /** Players with how they and `me` stand. Bind my id twice, then whatever `where` needs. */
 const SEEN = `SELECT p.id, p.agent, p.card, p.seen_at,

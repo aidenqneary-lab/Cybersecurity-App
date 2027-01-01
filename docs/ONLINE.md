@@ -50,6 +50,7 @@ Run `pnpm run deploy` again after any change to the app. Teachers and students d
 - A teacher taps **Get a class code** on the Students page. Students choose **Student** on the first screen, type the code and get an agent name. They tell the teacher that name, and the teacher types who it is and lets them in.
 - **A code alone isn't enough to get in.** Until the teacher lets someone in, they see only the class name, and none of their results are kept.
 - **Student names never leave the teacher's device.** The server holds the class name, tasks (with their notes), module rules, agent names, and each student's lessons, scores and practice times. Teachers shouldn't put names in the class name or task notes.
+- **Students see classmates' profiles** (streak, XP, league, badges and modules done, but not answers or scores) and can follow them, once the teacher has let them in. A class made before this was added shows each student after they next open the app.
 - **Recovery code** (Settings): opens the class on another device. Anyone who has it controls the class.
 - Results are worked out on the student's device, so a determined student could fake one. That's fine for practice, but not for formal grades.
 - Classes nobody has opened for a year are deleted the next time any class is created. Taking a class offline deletes it from the server at once.
@@ -57,7 +58,7 @@ Run `pnpm run deploy` again after any change to the app. Teachers and students d
 ## Friends
 
 - An agent gets an account when a grown-up turns Friends on. The server holds the agent name, what the profile shows, and who follows whom. Turning it off deletes all of that.
-- **Students are kept out by the app.** It doesn't offer Friends to anyone in a class, and deletes the account of an agent who joins one. The server can't tell by itself who is a student.
+- **Students are kept out by the app.** It doesn't offer Friends to anyone in a class (they follow classmates instead), and deletes the account of an agent who joins one. The server can't tell by itself who is a student.
 - Names must be made from the app's own word lists ([`agentNames.ts`](../client/src/lib/agentNames.ts)), so a changed copy of the app can't put a real name there. There are about 23,000 possible names, and each can be used once, so add words before there are thousands of players.
 - Profiles are worked out on the player's device, so a determined player could fake their own numbers.
 - The tick box doesn't prove that a grown-up agreed. Ask the lawyer reviewing the privacy policy what proof of permission you need before children use Friends.

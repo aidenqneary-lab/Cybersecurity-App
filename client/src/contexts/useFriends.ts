@@ -3,10 +3,11 @@
  * them, see their profile (lib/playerCard.ts) and follow them. Off until a grown-up agrees.
  *
  * While it's on, the active agent's profile is sent after each change. Students never have an
- * account, so one is deleted as soon as its agent joins a class.
+ * account (they follow classmates instead: useSocial.ts), so one is deleted as soon as its agent joins a class.
  */
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { toast } from "sonner";
+import { dateKey } from "@/lib/gameRules";
 import { OnlineError, api } from "@/lib/online";
 import { cardOf, isStudent } from "@/lib/playerCard";
 import type { Family, KidProfile } from "@/lib/storage";
@@ -50,7 +51,7 @@ export function useFriends({
           await api("DELETE", "player", { as: token });
           if (stillOn()) patchKid(k.id, { account: undefined });
         } else if (k.id === kidId) {
-          const card = cardOf(k.progress, isVip(fam, k.id));
+          const card = cardOf(k.progress, isVip(fam, k.id), dateKey());
           const text = token + JSON.stringify(card);
           if (text === lastSent.current) continue;
           await api("PUT", "player", { as: token, body: { card } });
@@ -80,7 +81,7 @@ export function useFriends({
       const fam = familyRef.current;
       const k = fam?.kids.find((x) => x.id === id);
       if (!fam || !k || k.account || isStudent(fam, k)) return;
-      const account = await api<{ token: string }>("POST", "players", { body: { agent, card: cardOf(k.progress, isVip(fam, id)) } });
+      const account = await api<{ token: string }>("POST", "players", { body: { agent, card: cardOf(k.progress, isVip(fam, id), dateKey()) } });
       // The agent could have been deleted while waiting.
       if (!familyRef.current?.kids.some((x) => x.id === id)) return closeQuietly(account.token);
       patchKid(id, { account: { token: account.token }, username: agent });
@@ -101,7 +102,16 @@ export function useFriends({
     [familyRef, patchKid],
   );
 
-  return { turnOn, turnOff };
+  /** In a class that shares one device, follows are kept here. */
+  const followLocal = useCallback(
+    (id: string, otherId: string, on: boolean) => {
+      const others = (familyRef.current?.kids.find((k) => k.id === id)?.following ?? []).filter((x) => x !== otherId);
+      patchKid(id, { following: on ? [...others, otherId] : others });
+    },
+    [familyRef, patchKid],
+  );
+
+  return { turnOn, turnOff, followLocal };
 }
 
 export type FriendActions = ReturnType<typeof useFriends>;

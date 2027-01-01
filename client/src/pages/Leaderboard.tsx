@@ -16,8 +16,8 @@
  * - PREVIEW: left/right arrows + dots let you browse every league, each with
  *   its own logo, backdrop and roster.
  * - The other players are practice bots (labelled "Bot") plus any family profiles
- *   on this device, whose rows open their profile. No real strangers, and friends
- *   (pages/Friends.tsx) aren't on the board.
+ *   on this device, No real strangers, and friends
+ *   (pages/Friends.tsx) aren't on the board. Every row opens a profile.
  */
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
@@ -193,7 +193,7 @@ export default function Leaderboard() {
             leagueName={league.name}
             seenXp={isCurrent ? seenXpNow(kid, today) : undefined}
             classmates={classmates}
-            links
+            profileOf={(e) => (e.isMe ? "/profile" : e.isBot ? `/bot/${viewIndex}/${e.name}` : `/agent/${e.name}`)}
             hold={!!streakCelebration(progress.streak, today)}
             onSeen={seeLeague}
             onNews={setNews}
