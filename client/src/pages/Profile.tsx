@@ -3,12 +3,13 @@ import { AppLayout } from "@/components/cyber/AppLayout";
 import { ChunkyButton } from "@/components/cyber/UI";
 import { VipBadge } from "@/components/vip/VipBadge";
 import { MyClass } from "@/components/cyber/MyClass";
+import { Top3Card } from "@/components/friends/PlayerProfile";
 import { HeroPhoto } from "@/components/society/HeroPhoto";
 import { agentTitle } from "@/lib/rankSociety";
 import { heroRing } from "@/lib/heroRing";
 import { usePlayer } from "@/contexts/GameContext";
 import { ASSETS, BADGES, COLLECTIBLES } from "@/lib/gameData";
-import { Flame, Star, Trophy, Lock, LogOut, BookOpenCheck, Pencil } from "lucide-react";
+import { Flame, Star, Trophy, UserPlus, Lock, LogOut, BookOpenCheck, Pencil } from "lucide-react";
 
 export default function Profile() {
   const [, navigate] = useLocation();
@@ -71,6 +72,11 @@ export default function Profile() {
         >
           <Pencil size={12} strokeWidth={3} /> Tap your avatar to change character
         </button>
+        <p>
+          <Link href={`/agent/${name}`} className="text-[13px] font-extrabold text-[#0e8a98] underline">
+            See your profile as others do
+          </Link>
+        </p>
 
         {/* level bar */}
         <div className="mt-3 card-chunky p-3">
@@ -105,6 +111,8 @@ export default function Profile() {
       </div>
 
       <div className="px-5 mt-5 space-y-4 pb-4 text-left">
+        <Top3Card podiums={progress.league.podiums ?? [0, 0, 0]} />
+
         {/* badges preview */}
         <div>
           <div className="flex items-center justify-between">
@@ -148,6 +156,9 @@ export default function Profile() {
         <MyClass />
 
         {/* links */}
+        <ChunkyButton color="teal" className="w-full py-3.5" onClick={() => navigate("/friends")}>
+          <UserPlus size={18} strokeWidth={3} /> Friends
+        </ChunkyButton>
         <ChunkyButton color="sun" className="w-full py-3.5" onClick={() => navigate("/leaderboard")}>
           <Trophy size={18} /> View Leaderboard
         </ChunkyButton>

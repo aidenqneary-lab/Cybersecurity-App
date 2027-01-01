@@ -19,6 +19,7 @@ import * as shadow from "@/lib/shadowSociety";
 import * as society from "@/lib/streakSociety";
 import { applyPractice, type PracticeOutcome } from "@/lib/smartPractice";
 import { VIP_HERO, VIP_XP, isVip, setMember, withVip, type VipPlan } from "@/lib/vip";
+import { closeQuietly, useFriends, type FriendActions } from "./useFriends";
 import { useOnlineClass, type OnlineActions } from "./useOnlineClass";
 import type { AnswerResult, FeedbackRating, KidProgress, LessonOutcome, SkipOutcome } from "@/lib/gameRules";
 import {
@@ -74,6 +75,8 @@ interface GameState {
 
   /** Class codes: the teacher's online class, or the class a student joined. */
   online: OnlineActions;
+  /** Friends: switching it on and off for an agent on this device. */
+  friends: FriendActions;
 
   // gameplay for the active kid
   /** `won` decides boss battles; other lessons use the pass mark. */
@@ -162,6 +165,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     teacherOpen: parentUnlocked && family?.role === "teacher",
   });
   const online: OnlineActions = { ...onlineClass, turnAway: (id) => queueStudent(id, "remove") };
+
+  const friends = useFriends({ family, familyRef, commit, kidId });
 
   /** Apply a rules function to the active kid's progress and save it. */
   const updateKid = useCallback(
@@ -328,9 +333,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const removeKid = useCallback(
     (id: string) => {
-      const { remote, joined } = familyRef.current?.kids.find((k) => k.id === id) ?? {};
+      const { remote, joined, account } = familyRef.current?.kids.find((k) => k.id === id) ?? {};
       if (remote) queueStudent(remote, "remove");
       if (joined) leaveQuietly(joined.token);
+      if (account) closeQuietly(account.token);
       const fam = familyRef.current;
       if (!fam) return;
       commit({
@@ -403,7 +409,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   );
 
   const deleteAllData = useCallback(() => {
-    familyRef.current?.kids.forEach((k) => k.joined && leaveQuietly(k.joined.token));
+    familyRef.current?.kids.forEach((k) => {
+      if (k.joined) leaveQuietly(k.joined.token);
+      if (k.account) closeQuietly(k.account.token);
+    });
     commit(null);
     setKidId(null);
     setParentUnlocked(false);
@@ -614,6 +623,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         deleteAllData,
         setVip,
         online,
+        friends,
         finishLesson,
         finishReview,
         finishPractice,

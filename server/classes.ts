@@ -10,19 +10,14 @@
  *    random token. Both go in the Authorization header, and only hashes are stored.
  *  - A class code alone only lets someone ask to join. They see nothing but the class
  *    name, and send no results, until the teacher lets them in.
+ *  - Friends is separate, in players.ts.
  */
+import { playersApi } from "./players";
+import {
+  ApiError, DAY, KEEP_DAYS, MAX_DOC, MAX_SNAPSHOT, asText, checkLimit, count, hash, isObject, json, randomHex, readBody, secretHash, type Body, type Db,
+} from "./shared";
 
-/** The part of Cloudflare D1's API used here. node.ts provides the same over SQLite. */
-export interface Statement {
-  bind(...values: (string | number | null)[]): Statement;
-  first<T>(): Promise<T | null>;
-  all<T>(): Promise<{ results: T[] }>;
-  run(): Promise<{ meta: { changes: number } }>;
-}
-export interface Db {
-  prepare(sql: string): Statement;
-  batch(statements: Statement[]): Promise<unknown>;
-}
+export { KEEP_DAYS, type Db, type Statement } from "./shared";
 
 export interface ApiEnv {
   db: Db;
@@ -36,28 +31,11 @@ export const CODE_LENGTH = 6;
 export const KEY_LENGTH = 24;
 /** Students plus people waiting to be let in. */
 export const MAX_IN_CLASS = 90;
-const MAX_DOC = 100_000;
-const MAX_SNAPSHOT = 100_000;
-const DAY = 86_400_000;
-/** Classes nobody has used for this long are deleted. */
-export const KEEP_DAYS = 365;
 
 interface ClassRow { id: string; code: string; name: string; doc: string; rev: number; open: number; touched_at: number }
 interface StudentRow {
   id: string; class_id: string; agent: string; approved: number; epoch: number; snapshot: string | null; joined_at: number; updated_at: number;
 }
-
-class ApiError extends Error {
-  constructor(readonly status: number, readonly code: string) {
-    super(code);
-  }
-}
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
-
-const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-const randomHex = (bytes: number) => hex(crypto.getRandomValues(new Uint8Array(bytes)));
 
 function randomCode(length: number) {
   let out = "";
@@ -71,61 +49,8 @@ function randomCode(length: number) {
   return out;
 }
 
-const hash = async (secret: string) => hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret))));
-
 const cleanCode = (s: unknown) => String(s ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const cleanName = (s: unknown) => (typeof s === "string" ? s.replace(/\s+/g, " ").trim().slice(0, 30) : "") || "My class";
-
-/* ----- slowing down guessing: kept in memory only, so no IP address is ever stored ----- */
-
-const tries = new Map<string, { n: number; until: number }>();
-
-/** Refuse once `key` has been counted `max` times, until its window ends. */
-function checkLimit(key: string, max: number, now: number) {
-  const t = tries.get(key);
-  if (t && t.until >= now && t.n >= max) throw new ApiError(429, "slow-down");
-}
-
-function count(key: string, windowMs: number, now: number) {
-  if (tries.size > 5000) tries.forEach((t, k) => t.until < now && tries.delete(k));
-  const t = tries.get(key);
-  if (!t || t.until < now) tries.set(key, { n: 1, until: now + windowMs });
-  else t.n++;
-}
-
-/* ----- requests ----- */
-
-type Body = Record<string, unknown>;
-
-async function readBody(req: Request): Promise<Body> {
-  const max = MAX_DOC + MAX_SNAPSHOT;
-  if (Number(req.headers.get("content-length") ?? 0) > max) throw new ApiError(413, "too-big");
-  const text = await req.text();
-  if (text.length > max) throw new ApiError(413, "too-big");
-  try {
-    const body = JSON.parse(text || "{}");
-    if (isObject(body)) return body;
-  } catch {
-    // not JSON
-  }
-  throw new ApiError(400, "bad-request");
-}
-
-const isObject = (v: unknown): v is Body => typeof v === "object" && v !== null && !Array.isArray(v);
-
-/** A JSON object to store as text, within a size limit. */
-function asText(v: unknown, max: number) {
-  if (!isObject(v)) throw new ApiError(400, "bad-request");
-  const text = JSON.stringify(v);
-  if (text.length > max) throw new ApiError(413, "too-big");
-  return text;
-}
-
-async function secretHash(req: Request) {
-  const secret = /^Bearer (\S{20,100})$/.exec(req.headers.get("authorization") ?? "")?.[1];
-  if (!secret) throw new ApiError(401, "signed-out");
-  return hash(secret);
-}
 
 async function teacherClass(req: Request, db: Db) {
   const row = await db.prepare("SELECT * FROM classes WHERE key_hash = ?").bind(await secretHash(req)).first<ClassRow>();
@@ -150,6 +75,10 @@ async function route(req: Request, env: ApiEnv, ip: string, now: number): Promis
   const on = (method: string, name: string) => req.method === method && area === name;
 
   if (on("GET", "health")) return json({ ok: true });
+
+  /* ----- friends ----- */
+
+  if (area === "player" || area === "players") return playersApi(req, db, url, ip, now);
 
   /* ----- teacher ----- */
 

@@ -20,6 +20,8 @@ export interface KidProfile {
   remote?: string;
   /** On a student's own device: the class they joined with a class code. */
   joined?: JoinedClass;
+  /** Set while Friends is on (useFriends.ts): the secret key to this player's account on the server. */
+  account?: { token: string };
   createdAt: string;
   progress: KidProgress;
 }

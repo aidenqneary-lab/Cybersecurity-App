@@ -10,7 +10,7 @@ const SECTIONS: { heading: string; body: string[] }[] = [
   {
     heading: "The short version",
     body: [
-      "CyberShield Academy keeps your progress on your device. If you join a class with a class code, your teacher also gets your agent name and results through our class server, but never your real name. For personal use, a grown-up signs in with Google so the app knows whose device it is. We don't sell or share any personal information, and there are no ads, analytics or tracking.",
+      "CyberShield Academy keeps your progress on your device. If you join a class with a class code, your teacher also gets your agent name and results through our class server, but never your real name. If a grown-up turns on Friends, other players can see an agent's profile, but never a real name. For personal use, a grown-up signs in with Google so the app knows whose device it is. We don't sell or share any personal information, and there are no ads, analytics or tracking.",
     ],
   },
   {
@@ -20,7 +20,7 @@ const SECTIONS: { heading: string; body: string[] }[] = [
       "If a teacher runs a class here, it also stores the student names the teacher types, the tasks they set and how each student did on them. Teachers can use first names, initials or nicknames.",
       "If a grown-up sets up access, it also stores a scrambled (hashed) copy of their PIN and the date they accepted this policy. The PIN itself is never stored.",
       "When you sign in with Google, the app also stores the Google account's name, email address and account ID on this device, so it can recognise you next time. It does not keep the Google sign-in token.",
-      "This information stays on your device unless a parent or teacher downloads a report, or you use a class code (see below).",
+      "This information stays on your device unless a parent or teacher downloads a report, you use a class code, or Friends is turned on (see below).",
     ],
   },
   {
@@ -35,9 +35,19 @@ const SECTIONS: { heading: string; body: string[] }[] = [
     ],
   },
   {
+    heading: "Friends",
+    body: [
+      "Friends is off until a parent or guardian turns it on for an agent. It lets other players who use Friends search for that agent, see their profile and follow them.",
+      "Our server then stores, and those players can see: the agent name, chosen hero, title, banner, level and XP, league and top 3 finishes, current and best streak and the day the streak runs out, badges, how many lessons are done in each module, and which pages are unlocked, including V.I.P ones. It also stores who follows whom. Only you can see your list of who you follow and who follows you.",
+      "There are no messages, comments or photos, so players can't write to each other. Agent names are made by the app, so nobody can be found by their real name.",
+      "Students in a class can't use Friends. They can't be found or followed, and joining a class turns Friends off and deletes that agent's Friends information.",
+      "Turning Friends off deletes all of it from our server at once. So does removing the agent, as long as the device is online. Anything nobody has used for a year is also deleted.",
+    ],
+  },
+  {
     heading: "What we never ask for",
     body: [
-      "Kids can't type a name, email, address, school, phone number or photo anywhere in the app. Agent names are generated so real names don't end up on leaderboards or on the class server. Student names typed by a teacher appear only in the teacher portal and on the screen where students pick who they are.",
+      "The app never asks kids for a name, email, address, school, phone number or photo. The only thing they can type on the Friends page is an agent name to search for. Agent names are generated so real names don't end up on leaderboards, on profiles or on our server. Student names typed by a teacher appear only in the teacher portal and on the screen where students pick who they are.",
       "Leaderboards only show practice bots and other agent profiles on the same device.",
     ],
   },

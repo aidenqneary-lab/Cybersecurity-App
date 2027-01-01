@@ -32,6 +32,8 @@ import ShadowSociety from "./pages/ShadowSociety";
 import RankSociety from "./pages/RankSociety";
 import StreakSociety from "./pages/StreakSociety";
 import Streak from "./pages/Streak";
+import Friends from "./pages/Friends";
+import Agent from "./pages/Agent";
 import ChestTest from "./pages/ChestTest";
 import StreakTest from "./pages/StreakTest";
 import ShadowTest from "./pages/ShadowTest";
@@ -100,6 +102,8 @@ function Router() {
         <Route path="/badges">{() => <KidRoute component={Badges} />}</Route>
         <Route path="/profile">{() => <KidRoute component={Profile} />}</Route>
         <Route path="/leaderboard">{() => <KidRoute component={Leaderboard} />}</Route>
+        <Route path="/friends">{() => <KidRoute component={Friends} />}</Route>
+        <Route path="/agent/:name">{() => <KidRoute component={Agent} />}</Route>
         <Route path="/parent">{() => <ParentRoute component={Parent} />}</Route>
         <Route path="/teacher/*?" component={Teacher} />
         <Route path="/join/:code?">{({ code }) => <Join key={code ?? ""} code={code} />}</Route>

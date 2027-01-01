@@ -15,8 +15,9 @@
  *   looked, their row climbs to its new place (LeagueBoard, leagueClimb.ts).
  * - PREVIEW: left/right arrows + dots let you browse every league, each with
  *   its own logo, backdrop and roster.
- * - Until online accounts exist, the other players are practice bots (labelled
- *   "Bot") plus any family profiles on this device. No real strangers.
+ * - The other players are practice bots (labelled "Bot") plus any family profiles
+ *   on this device, whose rows open their profile. No real strangers, and friends
+ *   (pages/Friends.tsx) aren't on the board.
  */
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
@@ -192,6 +193,7 @@ export default function Leaderboard() {
             leagueName={league.name}
             seenXp={isCurrent ? seenXpNow(kid, today) : undefined}
             classmates={classmates}
+            links
             hold={!!streakCelebration(progress.streak, today)}
             onSeen={seeLeague}
             onNews={setNews}

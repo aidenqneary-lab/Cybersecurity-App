@@ -1,6 +1,6 @@
-# Putting class codes online
+# Putting class codes and Friends online
 
-Class codes let students join a teacher's class from their own devices. This needs a small server and database, which run on Cloudflare together with the app. The free plan is enough to start: no card is needed.
+Class codes let students join a teacher's class from their own devices. Friends lets everyone else find and follow each other. Both need a small server and database, which run on Cloudflare together with the app. The free plan is enough to start: no card is needed.
 
 **Before real students use it,** have the [privacy policy](../client/src/pages/Privacy.tsx) reviewed by a lawyer or the school, and get the permission your school needs for children under 13 (in the US, see COPPA). Until then, test with made-up students.
 
@@ -54,4 +54,13 @@ Run `pnpm run deploy` again after any change to the app. Teachers and students d
 - Results are worked out on the student's device, so a determined student could fake one. That's fine for practice, but not for formal grades.
 - Classes nobody has opened for a year are deleted the next time any class is created. Taking a class offline deletes it from the server at once.
 
-The server is [`server/classes.ts`](../server/classes.ts) (tests beside it), the database tables are in [`server/migrations`](../server/migrations), and the app's side is [`client/src/lib/online.ts`](../client/src/lib/online.ts).
+## Friends
+
+- An agent gets an account when a grown-up turns Friends on. The server holds the agent name, what the profile shows, and who follows whom. Turning it off deletes all of that.
+- **Students are kept out by the app.** It doesn't offer Friends to anyone in a class, and deletes the account of an agent who joins one. The server can't tell by itself who is a student.
+- Names must be made from the app's own word lists ([`agentNames.ts`](../client/src/lib/agentNames.ts)), so a changed copy of the app can't put a real name there. There are about 23,000 possible names, and each can be used once, so add words before there are thousands of players.
+- Profiles are worked out on the player's device, so a determined player could fake their own numbers.
+- The tick box doesn't prove that a grown-up agreed. Ask the lawyer reviewing the privacy policy what proof of permission you need before children use Friends.
+- After updating a site that is already online, run step 4 again to add the new tables.
+
+The server is [`server/classes.ts`](../server/classes.ts) and [`server/players.ts`](../server/players.ts) (tests beside them), the database tables are in [`server/migrations`](../server/migrations), and the app's side is [`client/src/lib/online.ts`](../client/src/lib/online.ts).

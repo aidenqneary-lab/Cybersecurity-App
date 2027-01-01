@@ -85,8 +85,12 @@ const MESSAGES: Record<string, string> = {
   "slow-down": "Too many tries. Wait a few minutes, then try again.",
   invite: "That invite code isn't right.",
   "signed-out": "No class has that recovery code.",
-  offline: "Can't reach the class server. Check your internet connection and try again.",
-  missing: "Class codes aren't set up on this site yet.",
+  offline: "Can't connect right now. Check your internet connection and try again.",
+  missing: "Playing online isn't set up on this site yet.",
+  "name-taken": "Another player already has that agent name. Roll a new one.",
+  "no-account": "Friends is switched off for this agent.",
+  "no-player": "No agent has that name. They may have switched Friends off.",
+  "follow-limit": "You're following as many agents as you can. Unfollow someone first.",
 };
 
 export class OnlineError extends Error {

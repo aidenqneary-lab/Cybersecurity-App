@@ -181,7 +181,11 @@ function PickAgent({ code, className, onJoined }: { code: string; className: str
               <img src={(CHARACTERS.find((c) => c.id === k.progress.selectedCharacter) ?? CHARACTERS[0]).img} alt="" className="w-12 h-12 object-contain" />
               <span className="min-w-0">
                 <span className="block font-display font-extrabold text-[16px] text-[#15294d]">{k.username}</span>
-                {k.joined && <span className="block text-[13px] font-bold text-[#5b6b85]">Already in {k.joined.classroom.name}</span>}
+                {k.joined ? (
+                  <span className="block text-[13px] font-bold text-[#5b6b85]">Already in {k.joined.classroom.name}</span>
+                ) : (
+                  k.account && <span className="block text-[13px] font-bold text-[#5b6b85]">Joining a class turns off Friends for this agent.</span>
+                )}
               </span>
             </button>
           ))}

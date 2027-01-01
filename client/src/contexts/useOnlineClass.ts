@@ -19,7 +19,7 @@ const WAITING_EVERY = 5_000;
 const STUDENT_EVERY = 30_000;
 
 /** Runs one job at a time; asking again while it runs makes it run once more after. */
-function useSerial(job: () => Promise<void>) {
+export function useSerial(job: () => Promise<void>) {
   const latest = useRef(job);
   latest.current = job;
   const running = useRef<Promise<void> | null>(null);
@@ -40,7 +40,7 @@ function useSerial(job: () => Promise<void>) {
 }
 
 /** Calls `fn` every `ms` while the page is on screen, and whenever it comes back. */
-function useEvery(ms: number | null, fn: () => void) {
+export function useEvery(ms: number | null, fn: () => void) {
   useEffect(() => {
     if (ms === null) return;
     const go = () => {

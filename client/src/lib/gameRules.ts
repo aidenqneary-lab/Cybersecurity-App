@@ -88,7 +88,10 @@ export interface LeagueState {
   lastChange?: { weekKey: string; from: number; to: number };
   /** The player's XP this week when they last looked at the leagues (see leagueClimb.ts). */
   seenXp?: number;
+  /** Weeks finished 1st, 2nd and 3rd, in any league. */
+  podiums?: Podiums;
 }
+export type Podiums = [first: number, second: number, third: number];
 
 export interface KidProgress {
   xp: number;
@@ -268,20 +271,7 @@ export function newProgress(starterId: string, today: string): KidProgress {
   };
 }
 
-const ADJECTIVES = [
-  "Swift", "Brave", "Clever", "Mighty", "Sneaky", "Turbo", "Cosmic", "Pixel",
-  "Laser", "Shadow", "Thunder", "Silver", "Rocket", "Frosty", "Zippy", "Lucky",
-];
-const ANIMALS = [
-  "Falcon", "Otter", "Panda", "Tiger", "Fox", "Owl", "Dolphin", "Lynx",
-  "Badger", "Koala", "Gecko", "Hawk", "Wolf", "Moose", "Raven", "Turtle",
-];
-
-/** Agent names are generated, never typed, so kids can't put real names on leaderboards. */
-export function generateUsername(rand: () => number = Math.random) {
-  const pick = <T,>(list: T[]) => list[Math.floor(rand() * list.length)];
-  return `${pick(ADJECTIVES)}${pick(ANIMALS)}${10 + Math.floor(rand() * 90)}`;
-}
+export { generateUsername } from "./agentNames";
 
 /* ============================================================
  * Worlds and lessons
@@ -1157,7 +1147,8 @@ function finalRank(p: KidProgress, wk: string, others: KidProgress[]) {
  * At the start of a new week, settle last week's league: top 5 promote, bottom 5 demote
  * (never below Bronze). Missing a whole week counts as 0 XP for that week.
  * `others` are the other players on this device. `won` means first place in the top league,
- * in the last week they played there, even if they missed some weeks since.
+ * in the last week they played there, even if they missed some weeks since. That same week
+ * counts as a top 3 finish if they were 1st, 2nd or 3rd.
  */
 export function settleLeague(p: KidProgress, today: string, others: KidProgress[] = []): { progress: KidProgress; changed: boolean; won: boolean } {
   const current = weekKey(today);
@@ -1168,8 +1159,10 @@ export function settleLeague(p: KidProgress, today: string, others: KidProgress[
   if (rank <= PROMOTE_COUNT) to = Math.min(top, to + 1);
   else if (rank > LEAGUE_SIZE - DEMOTE_COUNT) to = Math.max(0, to - 1);
   const lastChange = to !== p.league.index ? { weekKey: current, from: p.league.index, to } : p.league.lastChange;
-  const won = p.league.index === top && finalRank(p, p.league.weekKey, others) === 1;
-  return { progress: { ...p, league: { index: to, weekKey: current, lastChange } }, changed: true, won };
+  const placed = finalRank(p, p.league.weekKey, others);
+  const podiums = placed <= 3 ? ((p.league.podiums ?? [0, 0, 0]).map((n, i) => n + (i === placed - 1 ? 1 : 0)) as Podiums) : p.league.podiums;
+  const league = { index: to, weekKey: current, lastChange, ...(podiums && { podiums }) };
+  return { progress: { ...p, league }, changed: true, won: p.league.index === top && placed === 1 };
 }
 
 /* ============================================================

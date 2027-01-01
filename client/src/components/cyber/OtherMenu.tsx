@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { BarChart3, Crosshair, Flame, RotateCcw, Target, Trophy, Users } from "lucide-react";
+import { BarChart3, Crosshair, Flame, RotateCcw, Target, Trophy, UserPlus, Users } from "lucide-react";
 import { VipBadge } from "@/components/vip/VipBadge";
 import { usePlayer } from "@/contexts/GameContext";
 import { MISSIONS, missionStatus } from "@/lib/gameRules";
@@ -43,6 +43,7 @@ export function useOtherRows(): OtherRow[] {
     },
     { to: "/streak", title: "My Streak", icon: <Flame size={23} strokeWidth={2.6} className="fill-[#ffe25a] text-[#ffe25a]" />, bg: "#ff8a00" },
     { to: "/leaderboard", title: "Shield Leagues", icon: <Trophy size={22} strokeWidth={2.8} className="text-[#5a3a00]" />, bg: "#ffc93c" },
+    { to: "/friends", title: "Friends", icon: <UserPlus size={22} strokeWidth={3} className="text-white" />, bg: "#2f7de4" },
     { to: "/stats", title: "V.I.P Stats Review", icon: <BarChart3 size={23} strokeWidth={3} className="text-[#ffd45e]" />, bg: "#1b2140", vip: true },
     { to: "/practice", title: "Smart Practice", icon: <Crosshair size={23} strokeWidth={2.8} className="text-white" />, bg: "#7a4be0", vip: true },
     // Review has nothing to show until a question has been missed.
